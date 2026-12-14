@@ -24,10 +24,12 @@ save_figure(
 )
 
 all_diff = []
+has_ranked_genes = False
 for cluster in adata.obs["cluster"].cat.categories:
     cluster_dir = out_dir / f"cluster_{cluster}"
     cluster_dir.mkdir(parents=True, exist_ok=True)
     markers = sc.get.rank_genes_groups_df(adata, group=cluster)
+    has_ranked_genes |= (markers["logfoldchanges"] > logfc).any()
     markers = markers[
         (markers["logfoldchanges"].abs() > logfc)
         & (markers["pvals_adj"] < fdr)
@@ -70,7 +72,8 @@ sheet["top_markers"] = sheet["cluster"].map(top).fillna("")
 sheet.to_csv(path, sep="\t", index=False)
 print(f"请逐群核对并填写 {path}")
 
-if not positive.empty:
+# 原图按 logFC 从完整排名选基因，独立于上面差异表的 FDR 和表达比例筛选。
+if has_ranked_genes:
     sc.pl.rank_genes_groups_dotplot(
         adata,
         n_genes=3,

@@ -14,6 +14,8 @@ dependencies:
 - bioconductor-glmgampoi
 - r-dplyr
 - r-ggplot2
+- r-ggrastr
+- r-scattermore
 - r-scales
 - r-rcolorbrewer
 - r-matrix

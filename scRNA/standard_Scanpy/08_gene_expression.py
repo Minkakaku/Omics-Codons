@@ -7,7 +7,7 @@ from settings import processed, results, sequential, save_figure, umap_limits
 
 genes = ["CD3D", "MS4A1", "EPCAM"]
 groupby = "cell_type"
-point_size = 4
+point_size = 0.0001
 vmin, vmax = "p05", "p95"
 adata = sc.read_h5ad(processed / "04_adata_annotated.h5ad")
 out_dir = results / "08-Gene_visualization"

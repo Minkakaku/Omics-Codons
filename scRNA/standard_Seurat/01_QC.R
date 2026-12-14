@@ -6,6 +6,10 @@ min_features <- 200
 min_sample_cells <- 1000
 run_doublet <- TRUE
 run_decontx <- TRUE
+qc_seed <- 1001L
+reuse_qc_cache <- TRUE  # 设为 FALSE 可强制重算全部样本
+cache_dir <- file.path(objects, "qc_samples")
+dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
 thresholds <- data.frame(
   nFeature_RNA_min = 300, nFeature_RNA_max = 10000, percent_mt_max = 10,
   percent_hb_max = 1, nCount_RNA_max = 60000, log10GenesPerUMI_min = 0.8,
@@ -33,9 +37,25 @@ objects_by_sample <- list()
 for (i in seq_len(nrow(samples))) {
   id <- samples$sample[i]
   path <- samples$input[i]
+  if (grepl("[/\\\\]", id) || id %in% c(".", "..")) stop("sample 只能填样本名称。")
+  cache <- file.path(cache_dir, paste0(id, ".qs2"))
+  files <- if (dir.exists(path)) list.files(path, full.names = TRUE) else path
+  cache_key <- list(input = file.info(normalizePath(files))[, c("size", "mtime")],
+                    min_cells = min_cells, min_features = min_features, min_sample_cells = min_sample_cells,
+                    doublet = run_doublet, decontx = run_decontx, seed = qc_seed + i - 1L)
+  if (reuse_qc_cache && file.exists(cache)) {
+    obj <- qs_read(cache)
+    if (identical(obj@misc$qc_input, cache_key)) {
+      message("复用 ", cache)
+      objects_by_sample[[id]] <- obj
+      next
+    }
+  }
+  # 避免复用前面样本的缓存时改变后面样本的随机结果。
+  set.seed(cache_key$seed)
   message("读取 ", id)
   counts <- if (dir.exists(path)) Read10X(path) else Read10X_h5(path)
-  if (is.list(counts)) counts <- counts[["Gene Expression"]]
+  if (is.list(counts)) counts <- if ("Gene Expression" %in% names(counts)) counts[["Gene Expression"]] else counts[[1]]
   obj <- CreateSeuratObject(counts, project = id, min.cells = min_cells, min.features = min_features)
   if (ncol(obj) < min_sample_cells) {
     warning("样本细胞数不足，跳过 ", id)
@@ -45,7 +65,8 @@ for (i in seq_len(nrow(samples))) {
   obj$sample <- id
   obj$samples <- id
   obj$group <- samples$group[i]
-  obj$percent.mt <- PercentageFeatureSet(obj, pattern = "^[Mm][Tt]-")
+  mito <- if (any(grepl("^MT-", rownames(obj)))) "^MT-" else if (any(grepl("^mt-", rownames(obj)))) "^mt-" else "^[Mm][Tt]-"
+  obj$percent.mt <- PercentageFeatureSet(obj, pattern = mito)
   obj$percent.hb <- PercentageFeatureSet(obj, pattern = hb_pattern)
   obj$log10GenesPerUMI <- ifelse(obj$nCount_RNA > 1, log10(obj$nFeature_RNA) / log10(obj$nCount_RNA), NA_real_)
 
@@ -60,6 +81,8 @@ for (i in seq_len(nrow(samples))) {
     decont <- celda::decontX(GetAssayData(obj, assay = "RNA", layer = "counts"))
     obj$Contamination <- decont$contamination
   }
+  obj@misc$qc_input <- cache_key
+  qs_save(obj, cache)
   objects_by_sample[[id]] <- obj
 }
 if (!length(objects_by_sample)) stop("所有样本均低于 min_sample_cells，请核对样本。")
@@ -68,17 +91,18 @@ if (length(objects_by_sample) > 1) {
   sc <- merge(sc, y = objects_by_sample[-1], add.cell.ids = names(objects_by_sample))
 }
 rm(objects_by_sample)
+sc <- sample_groups(sc, required = FALSE)
 qs_save(sc, file.path(objects, "00.sc_before_QC_merged.qs2"))
 
 # 根据本轮数据刷新统计列，已确认的阈值按样本名保留。
 summary_rows <- lapply(split(sc[[]], sc$orig.ident, drop = TRUE), function(x) {
-  q <- function(v, p) round(quantile(v, p, na.rm = TRUE, names = FALSE), 3)
+  q <- function(v, p, digits = 2) round(quantile(v, p, na.rm = TRUE, names = FALSE), digits)
   row <- data.frame(sample = x$orig.ident[1], cells_before_qc = nrow(x),
     obs_nFeature_RNA_p01 = q(x$nFeature_RNA, .01), obs_nFeature_RNA_p99 = q(x$nFeature_RNA, .99),
     obs_nCount_RNA_p99 = q(x$nCount_RNA, .99), obs_percent_mt_p95 = q(x$percent.mt, .95),
-    obs_percent_hb_p95 = q(x$percent.hb, .95), obs_log10GenesPerUMI_p01 = q(x$log10GenesPerUMI, .01))
+    obs_percent_hb_p95 = q(x$percent.hb, .95), obs_log10GenesPerUMI_p01 = q(x$log10GenesPerUMI, .01, 3))
   if (run_decontx) {
-    for (p in c(50, 75, 95, 99)) row[[paste0("obs_contamination_p", p)]] <- q(x$Contamination, p / 100)
+    for (p in c(50, 75, 95, 99)) row[[paste0("obs_contamination_p", p)]] <- q(x$Contamination, p / 100, 4)
   }
   cbind(row, thresholds)
 })

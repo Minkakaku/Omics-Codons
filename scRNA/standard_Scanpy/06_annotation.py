@@ -1,4 +1,6 @@
 """人工注释默认读取 TSV。也可在本文件切换到 PanglaoDB 或 CellTypist。"""
+from importlib import import_module
+
 import matplotlib.pyplot as plt
 import pandas as pd
 import scanpy as sc
@@ -7,6 +9,7 @@ from settings import processed, results, fix_umap_axes, project_colors, save_fig
 database = "manual"
 organism = "human"
 celltypist_model = None
+normalize_celltypist = True  # 若 .raw 已是每细胞 1 万的 log1p 表达，可设为 False 直接使用
 
 adata = sc.read_h5ad(processed / "03_adata_clustered.h5ad")
 out_dir = results / "06-Cell_type_annotation"
@@ -45,11 +48,12 @@ elif database == "celltypist":
     if not celltypist_model:
         raise ValueError("CELLTYPIST_MODEL must be configured for CellTypist annotation")
     matrix = adata.raw.to_adata() if adata.raw is not None else adata.copy()
-    # CellTypist 需要每个细胞总量为 10000 的 log1p 表达。
-    matrix.X = matrix.X.expm1() if hasattr(matrix.X, "expm1") else np.expm1(matrix.X)
-    matrix.uns.pop("log1p", None)
-    sc.pp.normalize_total(matrix, target_sum=1e4)
-    sc.pp.log1p(matrix)
+    if normalize_celltypist:
+        # CellTypist 需要每个细胞总量为 10000 的 log1p 表达。
+        matrix.X = matrix.X.expm1() if hasattr(matrix.X, "expm1") else np.expm1(matrix.X)
+        matrix.uns.pop("log1p", None)
+        sc.pp.normalize_total(matrix, target_sum=1e4)
+        sc.pp.log1p(matrix)
     predictions = celltypist.annotate(
         matrix,
         model=celltypist_model,
@@ -130,3 +134,6 @@ for ax in plt.gcf().axes:
     if ax.get_xlabel().startswith("UMAP"):
         ax.set_aspect("equal")
 save_figure(out_dir / "umap_cluster_celltype")
+
+# 原流程在注释目录同时出比例图。07 也可以单独重画，不必重新注释。
+import_module("07_proportion").plot_proportions(adata, out_dir)

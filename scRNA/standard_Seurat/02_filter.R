@@ -5,9 +5,13 @@ thresholds <- read.csv("config/qc_thresholds.csv", colClasses = c(sample = "char
 stopifnot(!anyDuplicated(thresholds$sample), all(sc$orig.ident %in% thresholds$sample))
 th <- thresholds[match(sc$orig.ident, thresholds$sample), ]
 limits <- c("nFeature_RNA_min", "nFeature_RNA_max", "percent_mt_max", "percent_hb_max",
-            "nCount_RNA_max", "log10GenesPerUMI_min")
+            "nCount_RNA_max", "log10GenesPerUMI_min", "contamination_max")
 if (anyNA(th[limits]) || !all(vapply(th[limits], is.numeric, logical(1)))) {
   stop("请检查 config/qc_thresholds.csv 中的数值阈值。")
+}
+flag <- tolower(trimws(as.character(th$keep_singlet_only)))
+if (!all(flag %in% c("true", "t", "1", "yes", "y", "false", "f", "0", "no", "n"))) {
+  stop("请确认 keep_singlet_only 列为 TRUE 或 FALSE。")
 }
 checks <- data.frame(
   nFeature_min = sc$nFeature_RNA > th$nFeature_RNA_min,
@@ -18,9 +22,10 @@ checks <- data.frame(
   complexity = sc$log10GenesPerUMI > th$log10GenesPerUMI_min
 )
 if ("doublet_class" %in% names(sc[[]])) {
-  checks$singlet <- !as.logical(th$keep_singlet_only) | sc$doublet_class == "singlet"
+  checks$singlet <- !flag %in% c("true", "t", "1", "yes", "y") | sc$doublet_class == "singlet"
 }
 if ("Contamination" %in% names(sc[[]])) {
+  sc$qc_contamination_max <- th$contamination_max
   checks$contamination <- !is.finite(th$contamination_max) | sc$Contamination < th$contamination_max
 }
 checks[is.na(checks)] <- FALSE
@@ -32,11 +37,12 @@ write.csv(criteria, file.path(qc_dir, "QC_filter_criteria_pass_rate.csv"), row.n
 before <- table(sc$orig.ident)
 keep <- rowSums(checks) == ncol(checks)
 if (!any(keep)) stop("没有细胞通过过滤，请核对阈值。")
-sc <- sc[, keep]
+sc <- sample_groups(sc[, keep], required = FALSE)
 after <- table(factor(sc$orig.ident, levels = names(before)))
 retention <- data.frame(sample = names(before), cells_before = as.integer(before),
                         cells_after = as.integer(after), retention_pct = round(100 * as.numeric(after / before), 1))
 write.csv(retention, file.path(qc_dir, "QC_filter_retention_by_sample.csv"), row.names = FALSE)
+write.csv(retention, file.path(qc_dir, "QC_predicted_retention_current_thresholds.csv"), row.names = FALSE)
 qs_save(sc, file.path(objects, "01.sc_after_QC_merged.qs2"))
 
 plot_qc(sc, "after")
