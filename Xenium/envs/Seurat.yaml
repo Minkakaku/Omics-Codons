@@ -1,0 +1,12 @@
+name: r-xenium
+channels:
+  - conda-forge
+dependencies:
+  - r-base
+  - r-seurat>=5.3
+  - r-hdf5r
+  - r-arrow
+  - r-sf
+  - r-ggplot2
+  - r-yaml
+  - r-jsonlite

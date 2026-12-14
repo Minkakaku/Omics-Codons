@@ -57,6 +57,9 @@ __pycache__/
 Thumbs.db
 **/cache/
 **/figures/
+**/config/ROI/
+**/config/qc_thresholds.tsv
+**/config/celltype_annotation_*.tsv
 **/config/qc_thresholds.csv
 **/config/cell_annotation.csv
 **/config/celltype_annotation.tsv
