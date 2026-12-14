@@ -1,0 +1,24 @@
+name: r-smallrna
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base>=4.5
+  - r-yaml
+  - r-ggplot2>=4.0.2
+  - r-cowplot
+  - bioconductor-biostrings
+  - bioconductor-shortread
+  - r-biocmanager
+  - bioconductor-rbowtie
+  - bioconductor-rtracklayer
+  - r-doparallel
+  - r-data.table
+  - r-foreach
+  - r-factoextra
+  - r-factominer
+  - r-reshape2
+  - r-dplyr
+  - r-readr
+  - r-stringr
+  # seqpac 通过 BiocManager 安装，见 README

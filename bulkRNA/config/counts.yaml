@@ -1,0 +1,11 @@
+# matrix 用合并后的原始计数表。featurecounts 或 rsem 用每个样本一份文件。
+input_type: matrix
+matrix: data/raw/counts.tsv
+input_dir: data/raw/counts
+gene_column: null
+count_column: null
+min_counts: 1
+min_samples: 2
+method: deseq2
+padj: 0.05
+log2fc: 1

@@ -1,0 +1,11 @@
+name: bulk-upstream
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - fastp
+  - star
+  - hisat2
+  - samtools
+  - subread>=2.0.2
+  - rsem

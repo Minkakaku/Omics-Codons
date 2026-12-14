@@ -1,0 +1,11 @@
+name: genomics
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.10
+  - pysam
+  - r-base>=4.4
+  - r-yaml
+  - r-ggplot2
+  - r-tidyr

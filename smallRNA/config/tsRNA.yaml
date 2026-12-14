@@ -1,0 +1,10 @@
+input: matrix  # matrix、union 或 seqpac
+matrix: data/raw/counts.tsv
+threads: 1
+parse: default_neb
+trna_fasta: data/reference/tRNA.fa
+trna_ss: data/reference/tRNA.ss
+mismatches: 2
+terminal: 5
+min_loop_width: 4
+top: 15
