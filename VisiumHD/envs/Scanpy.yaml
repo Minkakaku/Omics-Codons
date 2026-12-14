@@ -1,0 +1,24 @@
+name: python-visium-hd
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - scanpy>=1.11,<1.12
+  - anndata>=0.10
+  - squidpy>=1.8,<1.9
+  - spatialdata-io>=0.7,<0.8
+  - pandas>=2.2,<3
+  - pyarrow
+  - scipy
+  - scikit-learn
+  - matplotlib
+  - seaborn
+  - networkx
+  - harmonypy=0.0.10
+  - kneed
+  - pyyaml
+  - python-igraph
+  - leidenalg
+  - pillow
+  - pip

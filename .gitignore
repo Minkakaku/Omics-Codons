@@ -66,3 +66,6 @@ Thumbs.db
 **/config/subcluster_annotation.csv
 **/config/subcluster_annotation_*.csv
 Rplots.pdf
+**/config/qc_thresholds_*.tsv
+**/config/cluster_annotation_*.tsv
+**/config/spaceranger.yaml
