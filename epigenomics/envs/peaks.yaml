@@ -1,0 +1,10 @@
+name: chromatin-peaks
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - samtools
+  - bedtools
+  - macs3
+  - deeptools
+  - pyyaml

@@ -1,0 +1,12 @@
+name: r-epigenomics
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base>=4.4
+  - r-yaml
+  - r-ggplot2
+  - bioconductor-diffbind
+  - bioconductor-biocparallel
+  - bioconductor-edger
+  - bioconductor-deseq2

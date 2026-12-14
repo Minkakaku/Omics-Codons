@@ -1,6 +1,6 @@
 # Omics Codons
 
-公共组学分析脚本。当前收录 [单细胞转录组 scRNA](scRNA/README.md)、[Xenium](Xenium/README.md) 和 [Visium HD](VisiumHD/README.md)。
+按组学和分析方法整理的公共代码库。选择对应目录，先读其中的 README，再按编号运行。每个项目只需复制要使用的组学目录。
 
 | 我想做什么 | 从哪里开始 |
 | --- | --- |
@@ -11,8 +11,20 @@
 | 从 Xenium 输出做质控、聚类、注释和空间分析 | [Xenium 标准流程](Xenium/README.md) |
 | 预览单张 Xenium 视野的计数分布 | [Seurat 空间图](Xenium/preview_Seurat/01_preview.R) |
 | 从 Space Ranger 做 Visium HD 分析 | [Seurat 和 Scanpy 两条路线](VisiumHD/README.md) |
+| 从 FASTQ 或计数表做差异、富集、WGCNA 或 Mfuzz | [Bulk RNA 测序](bulkRNA/README.md) |
+| 做小 RNA 计数、tRNA 匹配和 tRF 分类 | [小 RNA 与 tsRNA](smallRNA/README.md) |
+| 做蛋白和修饰位点的定量、差异和功能分析 | [蛋白组与 PTM](proteomics/README.md) |
+| 做代谢组、脂质组或靶向 PC1 质控 | [代谢组与脂质组](metabolomics/README.md) |
+| 从 ASV 表分析物种组成、α 和 β 多样性 | [微生物组](microbiome/README.md) |
+| 做 ATAC、CUT&Tag、ChIP-seq 峰分析与差异比较 | [表观组与 DiffBind](epigenomics/README.md) |
+| 从 BAM 做比对质控，整理 SnpEff 变异注释 | [基因组](genomics/README.md) |
 
-按分析方案打开文件夹，直接看编号脚本。每一步的参数和主要分析代码放在一起。可选方法独立运行。
+## 使用约定
+
+- R 和 Python 分目录。按方法选择入口，可选分析按需执行。每个目录的 README 列出适用输入、参考库、运行命令和已验证范围。
+- 在项目根目录运行，参数和样本表放在 `config/`，原始输入和中间对象放在 `data/`。图形默认使用 `config/palette.yaml` 中的 Nature/NPG 配色。
+- `results/` 按分析步骤固定编号。重跑写回对应方法和比较组的同名文件，不额外创建轮次目录。切换参数后留意之前生成但本次未更新的文件。
+- `logs/README.md` 是项目的操作总记录。项目数据、个性化修改和结果留在本地。
 
 ## 获取公共库
 

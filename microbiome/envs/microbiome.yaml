@@ -1,0 +1,26 @@
+name: r-microbiome
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base>=4.4
+  - r-yaml
+  - r-ggplot2
+  - r-vegan
+  - r-ape
+  - r-dplyr
+  - r-tidyr
+  - r-ggpubr
+  - r-ggrepel
+  - r-rcolorbrewer
+  - r-optparse
+  - r-pheatmap
+  - r-tidyverse
+  - r-reshape2
+  - r-glue
+  - r-ggforce
+  - r-doby
+  - r-scales
+  - r-rjson
+  - r-igraph
+  - r-psych

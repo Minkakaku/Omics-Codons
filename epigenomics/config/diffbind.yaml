@@ -1,0 +1,6 @@
+group_by: Condition  # 也可以选 Factor
+case: EXP
+control: CON
+min_overlap: 2
+summits: 200
+fdr: 0.05
