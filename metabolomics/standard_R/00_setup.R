@@ -1,0 +1,39 @@
+cfg <- yaml::read_yaml("config/analysis.yaml")
+stopifnot(cfg$workflow %in% c("Metabolomics", "Lipidomics"))
+cfg$results_dir <- file.path("results", cfg$workflow)
+cfg$data_final_table <- file.path(cfg$results_dir, "1-MS_identified_summary",
+  if (cfg$workflow == "Metabolomics") "Table 1.2 MS identified metabolites detail_normalized.xls" else
+  "Table 1.2 MS identified lipids detail_normalized.xlsx")
+# 优先使用项目内的 KEGG 通路列表。联网时仅查询物种代码。
+pathway_ids <- function() {
+  src <- cfg$pathway_list
+  if (!file.exists(src)) src <- paste0("https://rest.kegg.jp/list/pathway/", cfg$organism)
+  sub(paste0("^(path:)?", cfg$organism), "map", data.table::fread(src, header = FALSE)[[1]])
+}
+# 项目内统一使用 Nature/NPG。对照与实验的颜色可按名称设定。
+palette_config <- yaml::read_yaml("config/palette.yaml")
+npg <- unlist(palette_config$categorical)
+diverging <- unlist(palette_config$diverging)
+sequential <- unlist(palette_config$sequential)
+npg_colors <- function(n) {
+  if (n <= length(npg)) return(npg[seq_len(n)])
+  extra <- n - length(npg)
+  c(npg, grDevices::colorRampPalette(npg)(2 * extra + 1)[2 * seq_len(extra)])
+}
+group_colors <- function(groups) {
+  groups <- unique(as.character(groups))
+  colors <- setNames(npg_colors(length(groups)), groups)
+  fixed <- unlist(palette_config$groups)
+  shared <- intersect(groups, names(fixed))
+  colors[shared] <- fixed[shared]
+  colors
+}
+options(
+  ggplot2.discrete.colour = function(...) ggplot2::discrete_scale("colour", palette = npg_colors, ...),
+  ggplot2.discrete.fill = function(...) ggplot2::discrete_scale("fill", palette = npg_colors, ...)
+)
+
+save_pair <- function(plot, stem, width = 7, height = 5) {
+  ggplot2::ggsave(paste0(stem, ".png"), plot = plot, width = width, height = height, bg = "white", dpi = 300)
+  ggplot2::ggsave(paste0(stem, ".pdf"), plot = plot, width = width, height = height, bg = "white")
+}

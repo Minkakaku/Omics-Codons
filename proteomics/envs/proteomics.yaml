@@ -1,0 +1,26 @@
+name: r-proteomics
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base>=4.4
+  - r-yaml
+  - r-ggplot2
+  - r-dplyr
+  - r-tibble
+  - r-tidyr
+  - r-data.table
+  - r-readr
+  - r-stringr
+  - r-ggsci
+  - r-ggrepel
+  - r-gridextra
+  - r-ggpubr
+  - r-pheatmap
+  - r-rcolorbrewer
+  - r-seqinr
+  - r-xml
+  - r-png
+  - r-rcurl
+  - bioconductor-limma
+  - bioconductor-biostrings

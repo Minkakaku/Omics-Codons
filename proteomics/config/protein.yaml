@@ -1,0 +1,17 @@
+level: protein  # protein 或 PTM
+search_soft: MaxQuant
+protein_file: data/raw/proteinGroups.txt
+ptm_file: data/raw/sites.txt
+evidence_file: data/raw/evidence.txt
+summary_file: data/raw/summary.txt
+db_dir: data/reference
+modifications: data/reference/modifications.tsv
+modified_type: Phosphorylation (STY)
+normalized_file: ""  # PTM 可指定配套蛋白归一化表
+matrix: ""  # 已归一化的 log2 定量表，填入后可从 02 开始
+diff_method: limma  # limma 或 significance_B
+paired: false
+adjust: BH
+fdr: 0.01
+fc: 1.5
+allow_string: false

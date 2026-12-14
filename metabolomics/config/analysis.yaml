@@ -1,0 +1,15 @@
+workflow: Metabolomics  # Metabolomics 或 Lipidomics
+organism: hsa
+data_file: data/raw/features.tsv
+istd_file: data/raw/internal_standards.tsv
+pos_png: data/raw/positive.png
+neg_png: data/raw/negative.png
+db_dir: data/reference
+kegg_dir: data/reference/kegg.dir/
+pathway_list: data/reference/pathways.tsv
+pca_scale: true
+diff_method: T test  # T test、Paired-T test 或 significance_B
+p_method: BH
+p_value: 0.05
+logfc: 0
+VIP: 1

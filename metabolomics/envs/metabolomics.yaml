@@ -1,0 +1,30 @@
+name: r-metabolomics
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base>=4.4
+  - r-yaml
+  - r-ggplot2
+  - r-data.table
+  - r-dplyr
+  - r-tibble
+  - r-tidyverse
+  - r-tidyr
+  - r-stringr
+  - r-ggpubr
+  - r-ggrepel
+  - r-ggsci
+  - r-ggh4x
+  - r-rcolorbrewer
+  - r-pheatmap
+  - r-ellipse
+  - r-openxlsx
+  - r-readxl
+  - r-reshape2
+  - r-igraph
+  - r-ggraph
+  - r-png
+  - r-xml
+  - bioconductor-impute
+  - bioconductor-ropls
