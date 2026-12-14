@@ -1,0 +1,10 @@
+# 每次分析只在这里指定母群。相同目标复用同一份注释表和结果目录。
+source("standard_Seurat/00_setup.R")
+target <- c("Monocyte", "Macrophage")
+name <- gsub("[^[:alnum:]_-]+", "_", paste(target, collapse = "_"))
+out <- file.path("results/06_subcluster", name)
+dir.create(out, recursive = TRUE, showWarnings = FALSE)
+sheet <- paste0("config/subcluster_annotation_", name, ".csv")
+clustered <- file.path(objects, paste0("06.", name, ".subcluster_clustered.qs2"))
+markers_file <- file.path(objects, paste0("07.", name, ".subcluster_markers.qs2"))
+annotated <- file.path(objects, paste0("08.", name, ".subcluster_annotated.qs2"))

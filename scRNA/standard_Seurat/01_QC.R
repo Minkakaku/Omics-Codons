@@ -1,0 +1,97 @@
+# 逐样本读取 10x 矩阵，计算质控指标，输出过滤前对象和待确认阈值表。
+source("standard_Seurat/00_setup.R")
+
+min_cells <- 3
+min_features <- 200
+min_sample_cells <- 1000
+run_doublet <- TRUE
+run_decontx <- TRUE
+thresholds <- data.frame(
+  nFeature_RNA_min = 300, nFeature_RNA_max = 10000, percent_mt_max = 10,
+  percent_hb_max = 1, nCount_RNA_max = 60000, log10GenesPerUMI_min = 0.8,
+  keep_singlet_only = TRUE, contamination_max = 0.2
+)
+
+# 样本表为空时优先发现 Cell Ranger 的 H5，其次为 MTX 目录。分组留待人工填写。
+samples <- read.delim("config/samples.tsv", colClasses = "character", check.names = FALSE)
+if (!nrow(samples)) {
+  inputs <- c(list.files("data", "^filtered_feature_bc_matrix[.]h5$", recursive = TRUE, full.names = TRUE),
+              list.dirs("data", recursive = TRUE))
+  inputs <- inputs[basename(dirname(inputs)) == "outs" &
+                   basename(inputs) %in% c("filtered_feature_bc_matrix.h5", "filtered_feature_bc_matrix")]
+  if (!length(inputs)) stop("请填写 config/samples.tsv，或将 Cell Ranger 数据放入 data/。")
+  ids <- basename(dirname(dirname(inputs)))
+  samples <- data.frame(sample = ids, group = "", input = inputs)
+  samples <- samples[!duplicated(samples$sample), ]
+  write.table(samples, "config/samples.tsv", sep = "\t", row.names = FALSE, quote = FALSE)
+}
+stopifnot(all(c("sample", "group", "input") %in% names(samples)), !anyNA(samples$sample),
+          !anyDuplicated(samples$sample), all(nzchar(trimws(samples$sample))), all(file.exists(samples$input)))
+
+hb_pattern <- "^(HBA[0-9]*|HBB|HBD|HBE[0-9]*|HBG[0-9]*|HBM|HBQ[0-9]*|HBZ|Hba-[[:alnum:]]+|Hbb-[[:alnum:]]+|Hba[0-9]*|Hbb[0-9]*|Hbd|Hbe[0-9]*|Hbg[0-9]*|Hbm|Hbq[0-9]*|Hbz)$"
+objects_by_sample <- list()
+for (i in seq_len(nrow(samples))) {
+  id <- samples$sample[i]
+  path <- samples$input[i]
+  message("读取 ", id)
+  counts <- if (dir.exists(path)) Read10X(path) else Read10X_h5(path)
+  if (is.list(counts)) counts <- counts[["Gene Expression"]]
+  obj <- CreateSeuratObject(counts, project = id, min.cells = min_cells, min.features = min_features)
+  if (ncol(obj) < min_sample_cells) {
+    warning("样本细胞数不足，跳过 ", id)
+    next
+  }
+  obj$orig.ident <- id
+  obj$sample <- id
+  obj$samples <- id
+  obj$group <- samples$group[i]
+  obj$percent.mt <- PercentageFeatureSet(obj, pattern = "^[Mm][Tt]-")
+  obj$percent.hb <- PercentageFeatureSet(obj, pattern = hb_pattern)
+  obj$log10GenesPerUMI <- ifelse(obj$nCount_RNA > 1, log10(obj$nFeature_RNA) / log10(obj$nCount_RNA), NA_real_)
+
+  if (run_doublet) {
+    obj <- NormalizeData(obj, verbose = FALSE)
+    obj <- FindVariableFeatures(obj, nfeatures = 3000, verbose = FALSE)
+    sce <- scDblFinder::scDblFinder(as.SingleCellExperiment(obj))
+    obj$doublet_class <- sce$scDblFinder.class
+    obj$doublet_score <- sce$scDblFinder.score
+  }
+  if (run_decontx) {
+    decont <- celda::decontX(GetAssayData(obj, assay = "RNA", layer = "counts"))
+    obj$Contamination <- decont$contamination
+  }
+  objects_by_sample[[id]] <- obj
+}
+if (!length(objects_by_sample)) stop("所有样本均低于 min_sample_cells，请核对样本。")
+sc <- objects_by_sample[[1]]
+if (length(objects_by_sample) > 1) {
+  sc <- merge(sc, y = objects_by_sample[-1], add.cell.ids = names(objects_by_sample))
+}
+rm(objects_by_sample)
+qs_save(sc, file.path(objects, "00.sc_before_QC_merged.qs2"))
+
+# 根据本轮数据刷新统计列，已确认的阈值按样本名保留。
+summary_rows <- lapply(split(sc[[]], sc$orig.ident, drop = TRUE), function(x) {
+  q <- function(v, p) round(quantile(v, p, na.rm = TRUE, names = FALSE), 3)
+  row <- data.frame(sample = x$orig.ident[1], cells_before_qc = nrow(x),
+    obs_nFeature_RNA_p01 = q(x$nFeature_RNA, .01), obs_nFeature_RNA_p99 = q(x$nFeature_RNA, .99),
+    obs_nCount_RNA_p99 = q(x$nCount_RNA, .99), obs_percent_mt_p95 = q(x$percent.mt, .95),
+    obs_percent_hb_p95 = q(x$percent.hb, .95), obs_log10GenesPerUMI_p01 = q(x$log10GenesPerUMI, .01))
+  if (run_decontx) {
+    for (p in c(50, 75, 95, 99)) row[[paste0("obs_contamination_p", p)]] <- q(x$Contamination, p / 100)
+  }
+  cbind(row, thresholds)
+})
+sheet <- do.call(rbind, summary_rows)
+file <- "config/qc_thresholds.csv"
+if (file.exists(file)) {
+  old <- read.csv(file, colClasses = c(sample = "character"))
+  stopifnot(!anyDuplicated(old$sample))
+  idx <- match(sheet$sample, old$sample)
+  cols <- intersect(names(thresholds), names(old))
+  sheet[!is.na(idx), cols] <- old[idx[!is.na(idx)], cols]
+}
+write.csv(sheet, file, row.names = FALSE)
+
+plot_qc(sc, "before")
+message("请检查 config/qc_thresholds.csv，确认后再过滤。")

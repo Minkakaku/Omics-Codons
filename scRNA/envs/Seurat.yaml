@@ -1,0 +1,23 @@
+name: r-scrna
+channels:
+- conda-forge
+- bioconda
+dependencies:
+- r-base
+- r-seurat>=5
+- r-hdf5r
+- bioconductor-pcatools
+- r-nfactors
+- bioconductor-singlecellexperiment
+- bioconductor-scdblfinder
+- bioconductor-celda
+- bioconductor-glmgampoi
+- r-dplyr
+- r-ggplot2
+- r-scales
+- r-rcolorbrewer
+- r-matrix
+- r-harmony
+- r-ggalluvial
+- r-qs2
+- r-yaml

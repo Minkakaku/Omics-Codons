@@ -1,0 +1,13 @@
+name: python-trajectory
+channels:
+- conda-forge
+- bioconda
+dependencies:
+- python=3.11
+- scanpy>=1.10
+- scvelo>=0.3
+- pandas>=2
+- matplotlib>=3.8
+- pyyaml
+- python-igraph
+- leidenalg

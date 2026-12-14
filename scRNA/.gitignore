@@ -1,0 +1,27 @@
+# 本地项目跟踪脚本、配置、人工注释和 logs/README.md。
+/data/
+/results/
+/logs/*
+!/logs/README.md
+/docs/reports/
+*.log
+*.tmp
+*.rds
+*.RDS
+*.qs2
+*.h5ad
+*.h5
+*.loom
+*.mtx*
+*.fastq*
+*.bam
+*.RData
+.Rhistory
+.Rproj.user/
+Rplots.pdf
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.DS_Store
+Thumbs.db
