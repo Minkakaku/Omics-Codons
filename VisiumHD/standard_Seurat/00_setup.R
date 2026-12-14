@@ -65,8 +65,8 @@ npg_palette <- function(labels) {
 }
 
 options(
-  ggplot2.discrete.colour = function(n) unname(npg_palette(seq_len(n))),
-  ggplot2.discrete.fill = function(n) unname(npg_palette(seq_len(n)))
+  ggplot2.discrete.colour = function(...) ggplot2::discrete_scale("colour", palette = function(n) unname(npg_palette(seq_len(n))), ...),
+  ggplot2.discrete.fill = function(...) ggplot2::discrete_scale("fill", palette = function(n) unname(npg_palette(seq_len(n))), ...)
 )
 
 # 输出带时间戳的运行信息，便于在服务器日志中定位步骤。
