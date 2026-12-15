@@ -6,13 +6,13 @@
 | --- | --- | --- |
 | Seurat 标准流程及亚群分析 | `R_scRNA` · [当前入口](standard_Seurat/) | `7fc823479d43d33e8b024153b76c5958bd374d55` |
 | Scanpy 标准流程 | `Python_scRNA` · [当前入口](standard_Scanpy/) | `fcd572719bfbd2238f53de7bc1cd4b9cfee0c2fb` |
-| CellChat | [R_CellChat](https://github.com/Minkakaku/R_CellChat) | [e64b889072](https://github.com/Minkakaku/R_CellChat/tree/e64b889072a424f3cfe49e0925618d5715595814) |
-| CellPhoneDB | [Python_CellPhoneDB](https://github.com/Minkakaku/Python_CellPhoneDB) | [b40460436e](https://github.com/Minkakaku/Python_CellPhoneDB/tree/b40460436e5c17ffa97933c8be90e38f1a16247d) |
-| 富集、GSVA 和 AUCell | [R_Enrichment](https://github.com/Minkakaku/R_Enrichment) | [645d39f33b](https://github.com/Minkakaku/R_Enrichment/tree/645d39f33b8d29dde43fdbe572e4cbede85dea57) |
-| Module score | [Python_Enrichment](https://github.com/Minkakaku/Python_Enrichment) | [cdd2784119](https://github.com/Minkakaku/Python_Enrichment/tree/cdd2784119885d91def8a6950146e173468ac1fd) |
-| Monocle2、Monocle3、Slingshot、tradeSeq 和轨迹重绘 | [R_Trajectory](https://github.com/Minkakaku/R_Trajectory) | [35c07a2b2e](https://github.com/Minkakaku/R_Trajectory/tree/35c07a2b2e5b3e930d7d4e648a58aa4ee9468655) |
-| PAGA 和 scVelo | [Python_Trajectory](https://github.com/Minkakaku/Python_Trajectory) | [fc1ac13a55](https://github.com/Minkakaku/Python_Trajectory/tree/fc1ac13a5557b7f366c372c13db0109183f6a225) |
-| CopyKAT 和 inferCNV | [R_CNV](https://github.com/Minkakaku/R_CNV) | [5546db1168](https://github.com/Minkakaku/R_CNV/tree/5546db116842026ae76e7d4c2dd930038ea57eb4) |
-| infercnvpy | [Python_CNV](https://github.com/Minkakaku/Python_CNV) | [0f4102e3c4](https://github.com/Minkakaku/Python_CNV/tree/0f4102e3c4416ea8e87e543d8e00822bfba0508e) |
-| SCENIC | [R_SCENIC](https://github.com/Minkakaku/R_SCENIC) | [f0fc2dd727](https://github.com/Minkakaku/R_SCENIC/tree/f0fc2dd727b506081f5d9367f2aa83ef36fa0de2) |
-| pySCENIC | [Python_SCENIC](https://github.com/Minkakaku/Python_SCENIC) | [2628dc1164](https://github.com/Minkakaku/Python_SCENIC/tree/2628dc1164bba8b811646bc68e99493342e20f45) |
+| CellChat | `R_CellChat` · [当前入口](communication/R/cellchat.R) | `e64b889072a424f3cfe49e0925618d5715595814` |
+| CellPhoneDB | `Python_CellPhoneDB` · [当前入口](communication/Python/cellphonedb.py) | `b40460436e5c17ffa97933c8be90e38f1a16247d` |
+| 富集、GSVA 和 AUCell | `R_Enrichment` · [当前入口](enrichment/R/) | `645d39f33b8d29dde43fdbe572e4cbede85dea57` |
+| Module score | `Python_Enrichment` · [当前入口](enrichment/Python/module_score.py) | `cdd2784119885d91def8a6950146e173468ac1fd` |
+| Monocle2、Monocle3、Slingshot、tradeSeq 和轨迹重绘 | `R_Trajectory` · [当前入口](trajectory/R/) | `35c07a2b2e5b3e930d7d4e648a58aa4ee9468655` |
+| PAGA 和 scVelo | `Python_Trajectory` · [当前入口](trajectory/Python/) | `fc1ac13a5557b7f366c372c13db0109183f6a225` |
+| CopyKAT 和 inferCNV | `R_CNV` · [当前入口](CNV/R/) | `5546db116842026ae76e7d4c2dd930038ea57eb4` |
+| infercnvpy | `Python_CNV` · [当前入口](CNV/Python/infercnvpy.py) | `0f4102e3c4416ea8e87e543d8e00822bfba0508e` |
+| SCENIC | `R_SCENIC` · [当前入口](SCENIC/R/scenic.R) | `f0fc2dd727b506081f5d9367f2aa83ef36fa0de2` |
+| pySCENIC | `Python_SCENIC` · [当前入口](SCENIC/Python/pyscenic.py) | `2628dc1164bba8b811646bc68e99493342e20f45` |
