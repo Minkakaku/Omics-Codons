@@ -1,0 +1,6 @@
+interface:
+  display_name: "组学项目规范"
+  short_description: "按 Omics-Codons 建本地项目、选择分析步骤并统一配色、结果编号和操作记录"
+  default_prompt: "使用 $omics-project 查看当前组学项目，按实际输入选择编号流程，沿用 Nature/NPG 配色并更新项目操作总记录。"
+policy:
+  allow_implicit_invocation: true
