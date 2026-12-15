@@ -2,6 +2,27 @@
 
 在本地项目根目录运行命令。这里应能看到 `config/`、`standard_Seurat/` 和 [logs/README.md](logs/README.md)。标准流程选 R 或 Python 其中一条即可。已拿到注释对象时可以直接看 [下游方法](METHODS.md)。
 
+## Results
+
+Seurat and Scanpy use the same English folder names from [config/result_dirs.yaml](config/result_dirs.yaml). Each step creates its own folders on demand. Reruns update the same files.
+
+```text
+results/
+├── 00-data/
+├── 01-Data_QC/
+├── 02-Cell_filter/
+├── 03-Dimension_reduction_cluster/
+├── 04-Marker_gene_analysis/
+├── 05-Cell_type_annotation/
+├── 06-Cell_proportion/
+├── 07-Gene_visualization/                # Optional in Scanpy
+└── 08-Subcluster/<parent_cell_type>/     # Optional in Seurat
+```
+
+- `00-data` contains input summaries. Seurat records sample status and cell counts after initial screening in `Seurat_input_summary.csv`. Scanpy records input counts in `cells_per_sample.csv` and can also copy Cell Ranger outputs here. Raw inputs stay in place.
+- `01-Data_QC` contains pre-filter QC plots. `02-Cell_filter` contains post-filter plots and cell retention tables.
+- Folder numbers identify analysis stages. Script names and intermediate object paths stay unchanged. When updating an existing project, include `config/result_dirs.yaml` with the scripts. Existing result folders stay in place.
+
 ## 先准备样本表
 
 在 [config/samples.tsv](config/samples.tsv) 逐行填写样本名、分组和输入路径，三列用制表符分隔。支持 10x 过滤后矩阵目录或 H5 文件。
@@ -20,12 +41,12 @@ S02	EXP	data/raw/S02/outs/filtered_feature_bc_matrix.h5
 
 | 步骤 | 操作和需要确认的内容 | 固定结果目录 |
 | --- | --- | --- |
-| [01_QC.R](standard_Seurat/01_QC.R) | 逐样本计算质控指标、scDblFinder 双细胞和 DecontX 污染比例。查看图和分位数，填写 `config/qc_thresholds.csv` | `01_qc` |
-| [02_filter.R](standard_Seurat/02_filter.R) | 按样本过滤，核对保留细胞数和过滤后分布 | `01_qc` |
-| [03_global_cluster.R](standard_Seurat/03_global_cluster.R) | 默认逐样本 SCT、Harmony、20 个主成分、分辨率 0.4。核对 PCA、UMAP 和样本覆盖 | `02_global_clustering` |
-| [04_markers.R](standard_Seurat/04_markers.R) | 查看各群 marker 和 DotPlot，填写 `config/cell_annotation.csv` 的 `cell_type` 列 | `03_markers` |
-| [05_annotation.R](standard_Seurat/05_annotation.R) | 应用注释，查看分组及分样本 UMAP，导出下游用的 RDS | `04_annotation` |
-| [06_proportion.R](standard_Seurat/06_proportion.R) | 统计各样本和各组的细胞数及比例，绘制堆叠图和桑基图 | `05_proportion` |
+| [01_QC.R](standard_Seurat/01_QC.R) | 逐样本计算质控指标、scDblFinder 双细胞和 DecontX 污染比例。查看图和分位数，填写 `config/qc_thresholds.csv` | `00-data`、`01-Data_QC` |
+| [02_filter.R](standard_Seurat/02_filter.R) | 按样本过滤，核对保留细胞数和过滤后分布 | `02-Cell_filter` |
+| [03_global_cluster.R](standard_Seurat/03_global_cluster.R) | 默认逐样本 SCT、Harmony、20 个主成分、分辨率 0.4。核对 PCA、UMAP 和样本覆盖 | `03-Dimension_reduction_cluster` |
+| [04_markers.R](standard_Seurat/04_markers.R) | 查看各群 marker 和 DotPlot，填写 `config/cell_annotation.csv` 的 `cell_type` 列 | `04-Marker_gene_analysis` |
+| [05_annotation.R](standard_Seurat/05_annotation.R) | 应用注释，查看分组及分样本 UMAP，导出下游用的 RDS | `05-Cell_type_annotation` |
+| [06_proportion.R](standard_Seurat/06_proportion.R) | 统计各样本和各组的细胞数及比例，绘制堆叠图和桑基图 | `06-Cell_proportion` |
 
 - 只有表头时，01 可发现 `data/…/<样本>/outs/` 下的输入，优先 H5。请在 03 前补齐分组。
 - 01 默认跳过初筛后不足 1,000 个细胞的样本。阈值是起点，尤其要核对污染比例。按样本缓存到 `data/processed/rds/qc_samples/`。输入路径、文件大小、修改时间、预筛参数或双细胞与污染检测开关变动时，重算对应样本。按样本表行号和 `qc_seed` 固定随机种子，复用缓存时请保持样本顺序。设 `reuse_qc_cache <- FALSE` 可全部重算。重跑 01 会按样本名保留已填阈值。DecontX 用于估计污染，后续使用保留细胞的原始计数。
@@ -48,7 +69,7 @@ S02	EXP	data/raw/S02/outs/filtered_feature_bc_matrix.h5
 
 从全局注释对象 `data/processed/rds/04.sc_annotated.qs2` 开始。在 [00_target.R](subcluster_Seurat/00_target.R) 填入母群名称，依次执行 [01 聚类](subcluster_Seurat/01_cluster.R) 和 [02 marker](subcluster_Seurat/02_markers.R)。填写 `config/subcluster_annotation_<母群>.csv` 的 `sub_cell_type` 列，再执行 [03 注释](subcluster_Seurat/03_annotation.R) 和 [04 比例](subcluster_Seurat/04_proportion.R)。
 
-结果固定写入 `results/06_subcluster/<母群>/`。比例分母是所选母群中保留的细胞。不同母群分别保存对象和注释表。01 支持 `full`、`pca`、`from_pca` 和 `redraw`。可选 Harmony、CCA 或不校正。输出校正前按样本着色的 UMAP、校正后按群、样本和分组着色的 UMAP。03 另画注释总图、按样本和分组的分面图。
+结果固定写入 `results/08-Subcluster/<parent_cell_type>/`。比例分母是所选母群中保留的细胞。不同母群分别保存对象和注释表。01 支持 `full`、`pca`、`from_pca` 和 `redraw`。可选 Harmony、CCA 或不校正。输出校正前按样本着色的 UMAP、校正后按群、样本和分组着色的 UMAP。03 另画注释总图、按样本和分组的分面图。
 
 ### 全局和亚群的共同选项
 
@@ -63,17 +84,17 @@ S02	EXP	data/raw/S02/outs/filtered_feature_bc_matrix.h5
 
 | 步骤 | 操作和需要确认的内容 | 固定结果目录 |
 | --- | --- | --- |
-| [01_load.py](standard_Scanpy/01_load.py) | 按共有基因合并 10x 矩阵，保留原始条形码 | `01-CellRanger` |
-| [02_QC.py](standard_Scanpy/02_QC.py) | 查看总览和逐样本质控图 | `02-Data_QC` |
-| [03_filter.py](standard_Scanpy/03_filter.py) | 按图调整文件开头的阈值，逐样本运行 Scrublet | `03-Cell_filter` |
-| [04_global_cluster.py](standard_Scanpy/04_global_cluster.py) | 默认 Leiden，可选 Harmony 或 BBKNN | `04-Dimension_reduction_cluster` |
-| [05_markers.py](standard_Scanpy/05_markers.py) | 检查 marker，填写 `config/celltype_annotation.tsv` 的 `cell_type` 列 | `05-Marker_gene_analysis` |
-| [06_annotation.py](standard_Scanpy/06_annotation.py) | 默认人工注释并输出 UMAP 和比例图。可选 PanglaoDB 或 CellTypist，需另备资源或模型 | `06-Cell_type_annotation` |
-| [07_proportion.py](standard_Scanpy/07_proportion.py) | 可单独重画样本及分组比例。两组比较以独立样本为单位 | `07-Cell_proportion` |
-| [08_gene_expression.py](standard_Scanpy/08_gene_expression.py) | 可选，修改基因列表后画 UMAP 和小提琴图 | `08-Gene_visualization` |
+| [01_load.py](standard_Scanpy/01_load.py) | 按共有基因合并 10x 矩阵，保留原始条形码 | `00-data` |
+| [02_QC.py](standard_Scanpy/02_QC.py) | 查看总览和逐样本质控图 | `01-Data_QC` |
+| [03_filter.py](standard_Scanpy/03_filter.py) | 按图调整文件开头的阈值，逐样本运行 Scrublet | `02-Cell_filter` |
+| [04_global_cluster.py](standard_Scanpy/04_global_cluster.py) | 默认 Leiden，可选 Harmony 或 BBKNN | `03-Dimension_reduction_cluster` |
+| [05_markers.py](standard_Scanpy/05_markers.py) | 检查 marker，填写 `config/celltype_annotation.tsv` 的 `cell_type` 列 | `04-Marker_gene_analysis` |
+| [06_annotation.py](standard_Scanpy/06_annotation.py) | 默认人工注释并输出 UMAP 和比例图。可选 PanglaoDB 或 CellTypist，需另备资源或模型 | `05-Cell_type_annotation`、`06-Cell_proportion` |
+| [07_proportion.py](standard_Scanpy/07_proportion.py) | 可单独重画样本及分组比例。两组比较以独立样本为单位 | `06-Cell_proportion` |
+| [08_gene_expression.py](standard_Scanpy/08_gene_expression.py) | 可选，修改基因列表后画 UMAP 和小提琴图 | `07-Gene_visualization` |
 
 - 01 使用所有样本的基因交集。细胞 ID 为 `样本名:条形码`，另存 `obs["barcode"]`。原版 Python 样本表也可沿用 `raw`、`sample`、`group` 列，从 `data/<raw>/outs/` 读取。将 `copy_cellranger_outputs` 改为 `True` 可复制已有的报告、cloupe 和 MTX 目录。
-- 06 的 CellTypist 分支默认将模型输入换算为每细胞总量 10,000 的 log1p 表达。设置 `normalize_celltypist = False` 可直接传入原始对数表达。06 和 07 都输出样本及分组比例表、堆叠图，多组时另画组间比较。仅两组时报告 Mann–Whitney U 检验的原始 p 值，独立样本不足时不宜作显著性解释。
+- 06 的 CellTypist 分支默认将模型输入换算为每细胞总量 10,000 的 log1p 表达。设置 `normalize_celltypist = False` 可直接传入原始对数表达。06 将样本及分组比例表、堆叠图写入 `06-Cell_proportion`，多组时另画组间比较。07 单独重画时更新同一目录。仅两组时报告 Mann–Whitney U 检验的原始 p 值，独立样本不足时不宜作显著性解释。
 
 注释结果为 `data/processed/04_adata_annotated.h5ad`。其中 `.raw` 是过滤后全基因的归一化对数表达，`.X` 是缩放后的高变基因表达，`layers["counts"]` 仅保留高变基因的计数。全基因过滤后计数见 `data/processed/02_adata_filtered.h5ad`。跨语言传递时需按细胞 ID 对齐样本、注释和表达层。
 

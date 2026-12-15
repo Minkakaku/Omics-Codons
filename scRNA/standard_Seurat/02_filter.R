@@ -1,5 +1,7 @@
 # 确认 config/qc_thresholds.csv 后执行。每个细胞使用所属样本的阈值。
 source("standard_Seurat/00_setup.R")
+filter_dir <- result_dirs$filter
+dir.create(filter_dir, recursive = TRUE, showWarnings = FALSE)
 sc <- qs_read(file.path(objects, "00.sc_before_QC_merged.qs2"))
 thresholds <- read.csv("config/qc_thresholds.csv", colClasses = c(sample = "character"))
 stopifnot(!anyDuplicated(thresholds$sample), all(sc$orig.ident %in% thresholds$sample))
@@ -32,7 +34,7 @@ checks[is.na(checks)] <- FALSE
 pass <- colSums(checks)
 criteria <- data.frame(criterion = names(pass), pass_cells = pass,
                        fail_cells = ncol(sc) - pass, pass_pct = round(100 * pass / ncol(sc), 1))
-write.csv(criteria, file.path(qc_dir, "QC_filter_criteria_pass_rate.csv"), row.names = FALSE)
+write.csv(criteria, file.path(filter_dir, "QC_filter_criteria_pass_rate.csv"), row.names = FALSE)
 
 before <- table(sc$orig.ident)
 keep <- rowSums(checks) == ncol(checks)
@@ -41,8 +43,8 @@ sc <- sample_groups(sc[, keep], required = FALSE)
 after <- table(factor(sc$orig.ident, levels = names(before)))
 retention <- data.frame(sample = names(before), cells_before = as.integer(before),
                         cells_after = as.integer(after), retention_pct = round(100 * as.numeric(after / before), 1))
-write.csv(retention, file.path(qc_dir, "QC_filter_retention_by_sample.csv"), row.names = FALSE)
-write.csv(retention, file.path(qc_dir, "QC_predicted_retention_current_thresholds.csv"), row.names = FALSE)
+write.csv(retention, file.path(filter_dir, "QC_filter_retention_by_sample.csv"), row.names = FALSE)
+write.csv(retention, file.path(filter_dir, "QC_predicted_retention_current_thresholds.csv"), row.names = FALSE)
 qs_save(sc, file.path(objects, "01.sc_after_QC_merged.qs2"))
 
-plot_qc(sc, "after")
+plot_qc(sc, "after", filter_dir)

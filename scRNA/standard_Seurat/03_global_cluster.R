@@ -1,5 +1,7 @@
 # 默认从过滤后对象做逐样本 SCT 和 Harmony。分步、重聚类和补图模式见 README。
 source("standard_Seurat/00_setup.R")
+cluster_dir <- result_dirs$cluster
+dir.create(cluster_dir, recursive = TRUE, showWarnings = FALSE)
 mode <- "full"            # full、pca、from_pca、recluster、batch_umap、redraw、contamination
 normalization <- "SCT"    # SCT 或 NormalizeData
 batch_method <- "harmony" # harmony、none、cca 或 sct_integration

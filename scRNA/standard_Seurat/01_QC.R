@@ -85,6 +85,12 @@ for (i in seq_len(nrow(samples))) {
   qs_save(obj, cache)
   objects_by_sample[[id]] <- obj
 }
+# Report post-screening counts for loaded samples. Skipped samples have NA counts.
+dir.create(result_dirs$data, recursive = TRUE, showWarnings = FALSE)
+input_summary <- samples[c("sample", "group")]
+input_summary$cells_after_preselection <- vapply(objects_by_sample, ncol, numeric(1))[samples$sample]
+input_summary$status <- ifelse(is.na(input_summary$cells_after_preselection), "skipped", "loaded")
+write.csv(input_summary, file.path(result_dirs$data, "Seurat_input_summary.csv"), row.names = FALSE)
 if (!length(objects_by_sample)) stop("所有样本均低于 min_sample_cells，请核对样本。")
 sc <- objects_by_sample[[1]]
 if (length(objects_by_sample) > 1) {
@@ -117,5 +123,6 @@ if (file.exists(file)) {
 }
 write.csv(sheet, file, row.names = FALSE)
 
-plot_qc(sc, "before")
+dir.create(result_dirs$qc, recursive = TRUE, showWarnings = FALSE)
+plot_qc(sc, "before", result_dirs$qc)
 message("请检查 config/qc_thresholds.csv，确认后再过滤。")

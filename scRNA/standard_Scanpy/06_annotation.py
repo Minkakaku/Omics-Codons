@@ -4,7 +4,7 @@ from importlib import import_module
 import matplotlib.pyplot as plt
 import pandas as pd
 import scanpy as sc
-from settings import processed, results, fix_umap_axes, project_colors, save_figure, umap_limits
+from settings import processed, result_dirs, fix_umap_axes, project_colors, save_figure, umap_limits
 
 database = "manual"
 organism = "human"
@@ -12,7 +12,7 @@ celltypist_model = None
 normalize_celltypist = True  # 若 .raw 已是每细胞 1 万的 log1p 表达，可设为 False 直接使用
 
 adata = sc.read_h5ad(processed / "03_adata_clustered.h5ad")
-out_dir = results / "06-Cell_type_annotation"
+out_dir = result_dirs["annotation"]
 out_dir.mkdir(parents=True, exist_ok=True)
 
 if database == "manual":
@@ -135,5 +135,5 @@ for ax in plt.gcf().axes:
         ax.set_aspect("equal")
 save_figure(out_dir / "umap_cluster_celltype")
 
-# 原流程在注释目录同时出比例图。07 也可以单独重画，不必重新注释。
-import_module("07_proportion").plot_proportions(adata, out_dir)
+# Use the same folder for proportions during annotation and standalone redraws.
+import_module("07_proportion").plot_proportions(adata)

@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import scanpy as sc
 import scanpy.external as sce
-from settings import processed, results, colors, sequential, fix_umap_axes, save_figure, umap_limits
+from settings import processed, result_dirs, colors, sequential, fix_umap_axes, save_figure, umap_limits
 
 method = "leiden"       # leiden 或 louvain
 batch_method = "none"   # none、harmony 或 bbknn
@@ -36,7 +36,7 @@ def _split_umap(adata, split_col, color, out_path):
 
 
 adata = sc.read_h5ad(processed / "02_adata_filtered.h5ad")
-out_dir = results / "04-Dimension_reduction_cluster"
+out_dir = result_dirs["cluster"]
 out_dir.mkdir(parents=True, exist_ok=True)
 # .raw 保存全基因 log 表达，.X 随后会变为缩放后的高变基因矩阵。
 adata.layers["counts"] = adata.X.copy()

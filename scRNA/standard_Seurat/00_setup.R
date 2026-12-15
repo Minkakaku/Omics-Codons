@@ -8,12 +8,8 @@ set.seed(1001)
 options(future.globals.maxSize = 24 * 1024^3)
 
 objects <- "data/processed/rds"
-qc_dir <- "results/01_qc"
-cluster_dir <- "results/02_global_clustering"
-marker_dir <- "results/03_markers"
-annotation_dir <- "results/04_annotation"
-proportion_dir <- "results/05_proportion"
-for (path in c(objects, qc_dir, cluster_dir, marker_dir, annotation_dir, proportion_dir, "logs")) {
+result_dirs <- yaml::read_yaml("config/result_dirs.yaml")
+for (path in c(objects, "logs")) {
   dir.create(path, recursive = TRUE, showWarnings = FALSE)
 }
 
@@ -71,9 +67,9 @@ save_plot <- function(plot, stem, width = 8, height = 6, aliases = character()) 
 }
 
 # 过滤前后使用同一套图，便于对照。
-plot_qc <- function(obj, stage) {
+plot_qc <- function(obj, stage, out_dir) {
   fields <- c("nFeature_RNA", "nCount_RNA", "percent.mt", "percent.hb", "log10GenesPerUMI")
-  stem <- function(name) file.path(qc_dir, paste0("QC_", name, "_", stage))
+  stem <- function(name) file.path(out_dir, paste0("QC_", name, "_", stage))
   colors <- npg_colors(levels(Idents(obj)))
   save_plot(VlnPlot(obj, features = fields, ncol = 5, pt.size = 0.1, cols = colors), stem("violin"), 16, 5)
   save_plot(FeatureScatter(obj, "nCount_RNA", "nFeature_RNA", cols = colors), stem("scatter_gene_umi"), 10, 5)

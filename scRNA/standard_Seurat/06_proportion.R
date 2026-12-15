@@ -1,5 +1,7 @@
 # 按样本、按组汇总，再分别画指定比较。组比例以该组所有保留细胞为分母。
 source("standard_Seurat/00_setup.R")
+proportion_dir <- result_dirs$proportion
+dir.create(proportion_dir, recursive = TRUE, showWarnings = FALSE)
 sc <- sample_groups(qs_read(file.path(objects, "04.sc_annotated.qs2")))
 meta <- sc[[]]
 colors <- sc@misc$cell_type_colors

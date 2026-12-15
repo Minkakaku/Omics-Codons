@@ -5,12 +5,12 @@ import pandas as pd
 import scanpy as sc
 import seaborn as sns
 from scipy.stats import mannwhitneyu
-from settings import processed, results, colors, palette, save_figure
+from settings import processed, result_dirs, colors, palette, save_figure
 
 group_order = ["CON", "EXP"]  # 其他分组排在后面
 
 
-def plot_proportions(adata, out_dir):
+def plot_proportions(adata, out_dir=result_dirs["proportion"]):
     """供注释步骤和本步骤使用同一套统计与配色。"""
     out_dir.mkdir(parents=True, exist_ok=True)
     for field in ["sample", "group"]:
@@ -132,4 +132,4 @@ def plot_proportions(adata, out_dir):
 
 if __name__ == "__main__":
     adata = sc.read_h5ad(processed / "04_adata_annotated.h5ad")
-    plot_proportions(adata, results / "07-Cell_proportion")
+    plot_proportions(adata)

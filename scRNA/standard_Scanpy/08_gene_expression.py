@@ -3,14 +3,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import scanpy as sc
 from scipy.sparse import issparse
-from settings import processed, results, sequential, save_figure, umap_limits
+from settings import processed, result_dirs, sequential, save_figure, umap_limits
 
 genes = ["CD3D", "MS4A1", "EPCAM"]
 groupby = "cell_type"
 point_size = 0.0001
 vmin, vmax = "p05", "p95"
 adata = sc.read_h5ad(processed / "04_adata_annotated.h5ad")
-out_dir = results / "08-Gene_visualization"
+out_dir = result_dirs["expression"]
 out_dir.mkdir(parents=True, exist_ok=True)
 xlim, ylim = umap_limits(adata)
 use_raw = adata.raw is not None

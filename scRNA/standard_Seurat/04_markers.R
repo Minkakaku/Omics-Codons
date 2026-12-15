@@ -1,5 +1,7 @@
 # 找每个 cluster 的正向 marker。按组织和物种修改这里的参考基因。
 source("standard_Seurat/00_setup.R")
+marker_dir <- result_dirs$markers
+dir.create(marker_dir, recursive = TRUE, showWarnings = FALSE)
 BROAD_MARKER_GENES <- list(
   Epithelial = c("EPCAM", "KRT18", "KRT19"),
   Endothelial = c("PECAM1", "CLDN5", "FLT1"),

@@ -8,7 +8,8 @@ from matplotlib.colors import LinearSegmentedColormap, to_hex
 
 processed = Path("data/processed")
 processed.mkdir(parents=True, exist_ok=True)
-results = Path("results")
+with Path("config/result_dirs.yaml").open(encoding="utf-8") as file:
+    result_dirs = {key: Path(path) for key, path in yaml.safe_load(file).items()}
 palette = yaml.safe_load(Path("config/palette.yaml").read_text(encoding="utf-8"))
 npg = palette["categorical"]
 sequential = LinearSegmentedColormap.from_list("npg_seq", palette["sequential"])

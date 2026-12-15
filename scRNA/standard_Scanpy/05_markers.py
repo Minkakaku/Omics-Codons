@@ -3,12 +3,12 @@ from pathlib import Path
 
 import pandas as pd
 import scanpy as sc
-from settings import processed, results, save_figure, diverging
+from settings import processed, result_dirs, save_figure, diverging
 
 method = "wilcoxon"
 logfc, fdr, pct = 1.0, 0.05, 0.25
 adata = sc.read_h5ad(processed / "03_adata_clustered.h5ad")
-out_dir = results / "05-Marker_gene_analysis"
+out_dir = result_dirs["markers"]
 out_dir.mkdir(parents=True, exist_ok=True)
 sc.tl.rank_genes_groups(
     adata,

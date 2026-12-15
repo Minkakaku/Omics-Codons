@@ -1,5 +1,7 @@
 # 在 config/cell_annotation.csv 逐群填写 cell_type，多个群可以用同一个名称。
 source("standard_Seurat/00_setup.R")
+annotation_dir <- result_dirs$annotation
+dir.create(annotation_dir, recursive = TRUE, showWarnings = FALSE)
 remove_clusters <- character(0)  # 例如 c("8", "12")
 rerun_neighbors_clusters <- FALSE
 rerun_umap <- FALSE

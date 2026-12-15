@@ -1,9 +1,9 @@
 """过滤前的样本质控。线粒体和核糖体基因模式可按物种修改。"""
 import scanpy as sc
-from settings import processed, results, plot_qc
+from settings import processed, result_dirs, plot_qc
 
 adata = sc.read_h5ad(processed / "00_adata_raw.h5ad")
-out_dir = results / "02-Data_QC"
+out_dir = result_dirs["qc"]
 out_dir.mkdir(parents=True, exist_ok=True)
 
 adata.var["mt"] = adata.var_names.str.upper().str.startswith("MT-")

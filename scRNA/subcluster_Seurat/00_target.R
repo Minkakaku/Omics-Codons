@@ -2,7 +2,7 @@
 source("standard_Seurat/00_setup.R")
 target <- c("Monocyte", "Macrophage")
 name <- gsub("[^[:alnum:]_-]+", "_", paste(target, collapse = "_"))
-out <- file.path("results/06_subcluster", name)
+out <- file.path(result_dirs$subcluster, name)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 sheet <- paste0("config/subcluster_annotation_", name, ".csv")
 clustered <- file.path(objects, paste0("06.", name, ".subcluster_clustered.qs2"))

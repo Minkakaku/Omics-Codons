@@ -59,6 +59,7 @@ description: 在 Omics-Codons 公共库或独立的组学项目中使用。适�
 ## 固定结果与操作记录
 
 - 编号对应分析点。同一分析点重跑、调参或补图仍写入原结果目录，更新对应文件。仅新增分析点才分配新编号。按样本、比较组、母群或方法用稳定子目录区分。不要按日期或运行轮次堆目录，也不要清空无关结果。
-- 例如 scRNA 的 Seurat 路线中，`01_QC.R` 和 `02_filter.R` 都写入 `results/01_qc/`，`03_global_cluster.R` 写入 `results/02_global_clustering/`。亚群按 `results/06_subcluster/<母群>/` 保存。其他路线按各自 README 的编号。
+- For new scRNA projects, use the English folder names in `config/result_dirs.yaml` for both Seurat and Scanpy. Under `results/`, use `00-data` for input summaries, `01-Data_QC` for pre-filter QC, `02-Cell_filter` for post-filter QC and retention, then `03-Dimension_reduction_cluster`, `04-Marker_gene_analysis` and `05-Cell_type_annotation`.
+- Save cell proportions in `06-Cell_proportion`, including Scanpy plots generated during annotation or redrawn separately. Use `07-Gene_visualization` for Scanpy gene plots and `08-Subcluster/<parent_cell_type>/` for Seurat subclusters. Keep the original script numbers. Follow the relevant README for other workflows.
 - 根目录 README 用于导航。全项目只在 `logs/README.md` 维护一份操作总记录，按时间追加初始化、检查、代码和环境变动、参数、人工决策、失败、重跑及核对结果。写清时区、脚本或命令、关键输入、版本、状态和输出路径。原始运行日志另存 `logs/`。更正时追加原因，保留历史。
 - 交付前核对本次实际产物、对应支撑表、配色和日志。明确哪些步骤已运行、哪些只做了语法或模拟检查、哪些因缺少真实输入或环境尚未验证。

@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import scanpy as sc
 import seaborn as sns
-from settings import processed, results, save_figure, plot_qc
+from settings import processed, result_dirs, save_figure, plot_qc
 
 min_genes, min_cells = 200, 3
 upper_lim, total_counts = 8000, 50000
@@ -15,7 +15,7 @@ seed = 1234
 
 adata = sc.read_h5ad(processed / "01_adata_qc.h5ad")
 before = adata.obs["sample"].value_counts()
-out_dir = results / "03-Cell_filter"
+out_dir = result_dirs["filter"]
 out_dir.mkdir(parents=True, exist_ok=True)
 sc.pp.filter_cells(adata, min_genes=min_genes)
 sc.pp.filter_genes(adata, min_cells=min_cells)

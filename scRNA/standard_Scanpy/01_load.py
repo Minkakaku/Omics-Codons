@@ -6,7 +6,7 @@ import shutil
 import anndata as ad
 import pandas as pd
 import scanpy as sc
-from settings import colors, project_colors, processed, results
+from settings import colors, project_colors, processed, result_dirs
 
 copy_cellranger_outputs = False  # 开启后同时复制报告、cloupe 和 MTX 目录
 group_patterns = {
@@ -36,7 +36,7 @@ if "input" not in samples and "raw" in samples:
 if not {"group", "input"}.issubset(samples) or samples[["group", "input"]].eq("").any().any():
     raise ValueError("请在 config/samples.tsv 填写分组和矩阵路径。")
 
-out_dir = results / "01-CellRanger"
+out_dir = result_dirs["data"]
 out_dir.mkdir(parents=True, exist_ok=True)
 parts = []
 for row in samples.itertuples(index=False):
