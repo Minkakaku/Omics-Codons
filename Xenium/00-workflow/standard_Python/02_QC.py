@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import scanpy as sc
-from settings import plot_qc_panel, processed, results
+from settings import export_sample_qc, plot_qc_panel, processed, results
 
 min_gene_quantile, max_gene_quantile = 0.05, 0.995
 min_complexity, max_complexity = 0.8, 0.99
@@ -30,7 +30,8 @@ for sample in adata.obs["sample"].drop_duplicates():
     sample_dir.mkdir(parents=True, exist_ok=True)
     tmp = adata[adata.obs["sample"] == sample].copy()
     plot_qc_panel(tmp, sample_dir, "raw")
-    tmp.obs.to_csv(sample_dir / "all_cell_features_raw.tsv", sep="\t")
+    if export_sample_qc:
+        tmp.obs.to_csv(sample_dir / "all_cell_features_raw.tsv", sep="\t")
 
 adata.write_h5ad(processed / "01_adata_qc.h5ad")
 

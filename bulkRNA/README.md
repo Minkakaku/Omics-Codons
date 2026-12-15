@@ -42,7 +42,7 @@ Rscript 00-workflow/standard_R/03_plots.R
 
 | 步骤 | 主要结果 |
 | --- | --- |
-| 01 | `01_expression_qc/` 内有原始和过滤后计数、log2(CPM+1)、文库大小、检出基因数、PCA 和相关性 |
+| 01 | `01_expression_qc/` 内有原始和过滤后计数、log2(CPM+1)、PCA 和相关性。`sample_qc.tsv` 合并样本信息、文库大小和检出基因数 |
 | 02 | `02_differential/<方法>/<case>_vs_<control>/` 中有全表、差异基因和统计摘要。默认至少两个样本计数 ≥ 1，校正 P ≤ 0.05 且绝对 log2FC ≥ 1 |
 | 03 | `03_plots/` 下按同一方法和比较分目录，输出火山图、MA 图和基因热图 |
 

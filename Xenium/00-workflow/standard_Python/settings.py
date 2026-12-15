@@ -8,6 +8,10 @@ import yaml
 from matplotlib.colors import LinearSegmentedColormap, to_hex
 
 resolution_key = "res_0.3"  # 核对 10 的聚类结果后，11 和 20 使用同一列
+# 默认按阶段保留总表。单独交付时可开启拆表。
+export_sample_qc = False
+export_cluster_markers = False
+
 processed = Path("00-data/processed")
 processed.mkdir(parents=True, exist_ok=True)
 results = Path(".")

@@ -72,7 +72,8 @@ def data_qc(
         candidates,
         candidate_quantile,
     )
-    adata.obs.to_csv(out_dir / "all_bin_features_raw.tsv", sep="\t")
+    if cfg.get("export_full_metadata", False):
+        adata.obs.to_csv(out_dir / "all_bin_features_raw.tsv", sep="\t")
     summary = adata.obs.groupby(["sample", "group"], observed=True).agg(
         bins=("total_counts", "size"),
         median_counts=("total_counts", "median"),

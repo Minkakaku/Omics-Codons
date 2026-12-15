@@ -62,10 +62,12 @@ def cluster_plots(adata, cluster_key, out_dir):
         spatial_scatter(tmp, cluster_key, ax=ax, size=2, title=str(sample), palette=palette)
         save_figure(out_dir / f"spatial_{sample}_cluster", fig)
 
-    counts = pd.crosstab(adata.obs[cluster_key], adata.obs["sample"])
-    proportions = pd.crosstab(adata.obs["sample"], adata.obs[cluster_key], normalize="index")
-    counts.to_csv(out_dir / "cluster_counts_by_sample.tsv", sep="\t")
-    proportions.to_csv(out_dir / "cluster_proportions_by_sample.tsv", sep="\t")
+    counts = pd.crosstab(adata.obs["sample"], adata.obs[cluster_key])
+    proportions = counts.div(counts.sum(axis=1), axis=0)
+    long = counts.reset_index().melt(id_vars="sample", var_name="cluster", value_name="bins")
+    long["total_bins"] = long.groupby("sample", observed=True)["bins"].transform("sum")
+    long["proportion"] = long["bins"] / long["total_bins"]
+    long.to_csv(out_dir / "cluster_proportions_by_sample.tsv", sep="\t", index=False)
     pd.DataFrame(adata.obsm["X_umap"], index=adata.obs_names, columns=["UMAP_1", "UMAP_2"]).to_csv(
         out_dir / "umap_coordinates.tsv", sep="\t"
     )
@@ -117,7 +119,8 @@ def marker_genes(adata, cluster_key, out_dir, method="wilcoxon", top_n=5):
         table = sc.get.rank_genes_groups_df(adata, group=cluster)
         table = table[(table["logfoldchanges"] > 0) & (table["pvals_adj"] < 0.05)].copy()
         table["cluster"] = str(cluster)
-        table.to_csv(out_dir / f"cluster_{cluster}_positive_markers.tsv", sep="\t", index=False)
+        if cfg.get("export_cluster_markers", False):
+            table.to_csv(out_dir / f"cluster_{cluster}_positive_markers.tsv", sep="\t", index=False)
         tables.append(table)
     all_markers = pd.concat(tables, ignore_index=True)
     all_markers.to_csv(out_dir / "all_cluster_positive_markers.tsv", sep="\t", index=False)

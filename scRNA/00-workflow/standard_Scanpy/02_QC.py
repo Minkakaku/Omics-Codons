@@ -1,6 +1,6 @@
 """过滤前的样本质控。线粒体和核糖体基因模式可按物种修改。"""
 import scanpy as sc
-from settings import processed, result_dirs, plot_qc
+from settings import export_sample_qc, processed, result_dirs, plot_qc
 
 adata = sc.read_h5ad(processed / "00_adata_raw.h5ad")
 out_dir = result_dirs["qc"]
@@ -23,5 +23,6 @@ for sample in adata.obs["sample"].drop_duplicates():
     sample_dir.mkdir(parents=True, exist_ok=True)
     tmp = adata[adata.obs["sample"] == sample].copy()
     plot_qc(tmp, sample_dir, "raw")
-    tmp.obs.to_csv(sample_dir / "cell_features_raw.csv")
+    if export_sample_qc:
+        tmp.obs.to_csv(sample_dir / "cell_features_raw.csv")
 adata.write_h5ad(processed / "01_adata_qc.h5ad")

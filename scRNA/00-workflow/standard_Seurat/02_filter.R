@@ -44,7 +44,6 @@ after <- table(factor(sc$orig.ident, levels = names(before)))
 retention <- data.frame(sample = names(before), cells_before = as.integer(before),
                         cells_after = as.integer(after), retention_pct = round(100 * as.numeric(after / before), 1))
 write.csv(retention, file.path(filter_dir, "QC_filter_retention_by_sample.csv"), row.names = FALSE)
-write.csv(retention, file.path(filter_dir, "QC_predicted_retention_current_thresholds.csv"), row.names = FALSE)
 qs_save(sc, file.path(objects, "01.sc_after_QC_merged.qs2"))
 
 plot_qc(sc, "after", filter_dir)

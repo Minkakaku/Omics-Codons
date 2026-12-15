@@ -164,30 +164,16 @@ save_figure(
 _split_umap(adata, "group", "cluster", out_dir / "umap_split_group_cluster")
 _split_umap(adata, "sample", "cluster", out_dir / "umap_split_sample_cluster")
 
-adata.obs.to_csv(out_dir / "all_cells_features.csv")
-pd.crosstab(adata.obs["cluster"], adata.obs["sample"]).to_csv(
-    out_dir / "cluster_cells_statistics.csv"
-)
-proportions = pd.crosstab(
-    adata.obs["sample"],
-    adata.obs["cluster"],
-    normalize="index",
-)
-long = proportions.reset_index().melt(
-    id_vars="sample",
-    var_name="cluster",
-    value_name="proportion",
-)
+# 保留细胞 ID 和作图标签。完整细胞属性随对象保存，注释完成后导出一次。
+counts = pd.crosstab(adata.obs["sample"], adata.obs["cluster"])
+long = counts.reset_index().melt(id_vars="sample", var_name="cluster", value_name="cells")
+long["total_cells"] = long.groupby("sample", observed=True)["cells"].transform("sum")
+long["proportion"] = long["cells"] / long["total_cells"]
 groups = adata.obs[["sample", "group"]].drop_duplicates("sample")
-long.merge(groups, on="sample", how="left").to_csv(
-    out_dir / "cluster_proportion_by_sample.csv",
-    index=False,
-)
-pd.DataFrame(
-    adata.obsm["X_umap"],
-    index=adata.obs_names,
-    columns=["UMAP_1", "UMAP_2"],
-).to_csv(out_dir / "data_umap.csv")
+long.merge(groups, on="sample", how="left").to_csv(out_dir / "cluster_proportion_by_sample.csv", index=False)
+umap = adata.obs[["sample", "group", "cluster"]].copy()
+umap[["UMAP_1", "UMAP_2"]] = adata.obsm["X_umap"]
+umap.to_csv(out_dir / "data_umap.csv")
 
 if adata.obs["cluster"].nunique() > 1:
     sc.pl.correlation_matrix(adata, "cluster", show=False)

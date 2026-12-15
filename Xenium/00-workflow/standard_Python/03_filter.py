@@ -2,7 +2,7 @@
 import anndata
 import pandas as pd
 import scanpy as sc
-from settings import plot_qc_panel, processed, results
+from settings import export_sample_qc, plot_qc_panel, processed, results
 
 adata_qc = sc.read_h5ad(processed / "01_adata_qc.h5ad")
 out_dir = results / "02_Cell_filter"
@@ -49,6 +49,7 @@ for sample in adata.obs["sample"].drop_duplicates():
     sample_dir.mkdir(parents=True, exist_ok=True)
     tmp = adata[adata.obs["sample"] == sample].copy()
     plot_qc_panel(tmp, sample_dir, "filtered")
-    tmp.obs.to_csv(sample_dir / "all_cell_features_filtered.tsv", sep="\t")
+    if export_sample_qc:
+        tmp.obs.to_csv(sample_dir / "all_cell_features_filtered.tsv", sep="\t")
 
 adata.write_h5ad(processed / "02_adata_filtered.h5ad")

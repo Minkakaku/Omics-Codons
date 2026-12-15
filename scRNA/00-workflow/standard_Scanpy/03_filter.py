@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import scanpy as sc
 import seaborn as sns
-from settings import processed, result_dirs, save_figure, plot_qc
+from settings import export_sample_qc, processed, result_dirs, save_figure, plot_qc
 
 min_genes, min_cells = 200, 3
 upper_lim, total_counts = 8000, 50000
@@ -84,7 +84,8 @@ for sample in adata.obs["sample"].drop_duplicates():
     sample_dir.mkdir(parents=True, exist_ok=True)
     tmp = adata[adata.obs["sample"] == sample].copy()
     plot_qc(tmp, sample_dir, "filtered")
-    tmp.obs.to_csv(sample_dir / "cell_features_filtered.csv")
+    if export_sample_qc:
+        tmp.obs.to_csv(sample_dir / "cell_features_filtered.csv")
 
 retention = pd.DataFrame(
     {

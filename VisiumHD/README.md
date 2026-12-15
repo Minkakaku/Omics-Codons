@@ -49,6 +49,8 @@ Rscript 00-workflow/standard_Seurat/01_load_QC.R
 | [08 Moran’s I](00-workflow/standard_Seurat/08_spatial_statistics.R) | 每张切片单独计算最多 2,000 个高变基因的空间自相关，输出排名、前 12 个基因和表达图。大切片请提前评估内存 | 08_spatial_statistics |
 | [09 邻域组成](00-workflow/standard_Seurat/09_neighborhood.R) | 每张切片取 20 个邻居，导出相对切片标签背景的 log2 富集与热图 | 09_neighborhood |
 
+04 的注释映射只记录本次使用的群和标签，按样本的 bin 计数见 `annotation_bin_counts.csv`。空间图附表默认保留坐标、样本、组别和作图标签。若需全部元数据，将 `config/Seurat.yaml` 中 `spatial_plot` 下的 `export_full_metadata` 设为 `true`。
+
 06 使用 [dmcable/spacexr](https://github.com/dmcable/spacexr) 的 Reference、SpatialRNA 和 run.RCTD 接口。07 直接调用 [Banksy](https://bioconductor.org/packages/Banksy/) 和 SummarizedExperiment。默认使用邻域均值，设置 `banksy.use_agf: true` 可加入一阶方向梯度。内存用量随 bin 数和高变基因数增加，运行前请预估矩阵大小。
 
 ### 可选的空间通信和 KEGG 富集
@@ -112,7 +114,14 @@ python 00-workflow/standard_Scanpy/02_QC.py
 
 04 只运行一种。GPU 另用 [GPU.yaml](envs/GPU.yaml) 安装 visium-hd-gpu，执行 python 00-workflow/standard_Scanpy/04_cluster_gpu.py --device 0，再切回普通环境。05 和 06 共用 resolution_key，切换后重跑 05 并复核标签。07 至 10 都独立读取 00-data/processed/04_adata_annotated.h5ad。可选 [H&E 工具](00-workflow/standard_Scanpy/spatial_plot_helpers.py) 保留轮廓、孔洞、仿射配准、等面积取景、裁剪、比例尺、共用色阶和带标签及无标签导出。
 
-08 比较样本比例用 Welch t 检验，09 和 10 用 Mann–Whitney U 检验，均仅处理两组并报告原始 p 值。这里假定每张切片来自独立样本。同一供体多张切片时应先按供体汇总或按研究设计建模。bin 的标签是主要表达特征，混合区域须结合组织图和参考细胞复核。
+`config/Scanpy.yaml` 中有两个可选导出开关，默认均为 `false`。
+
+- `export_full_metadata` 开启后另存过滤前后的完整元数据，并展开 `all_bin_annotations.tsv` 的字段。默认保留 QC 汇总、阈值、实际作图抽样行及注释表中的标识、标签和微米坐标，完整信息保存在 h5ad。
+- `export_cluster_markers` 开启后另存逐群 marker 表。默认保存 `all_cluster_positive_markers.tsv`。`cluster_proportions_by_sample.tsv` 包含 `bins`、`total_bins` 和 `proportion`。
+
+08 的 `neighbor_composition.tsv` 按 `unit_id` 保存近邻组成和各套 CN 标签。各簇数的富集、样本比例与图分别保存。
+
+08 比较样本比例用 Welch t 检验，09 和 10 用 Mann–Whitney U 检验，均仅处理两组并报告原始 p 值。无适用比较或全部 p 值缺失时跳过检验表。这里假定每张切片来自独立样本。同一供体多张切片时应先按供体汇总或按研究设计建模。bin 的标签是主要表达特征，混合区域须结合组织图和参考细胞复核。
 
 ### 可选的 GO 富集和组织图视野
 

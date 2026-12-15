@@ -22,7 +22,7 @@ apply_spatial_annotation <- function(obj, path = ANNOTATION_PATH) {
 
   Seurat::Idents(obj) <- "cell_type"
   save_table(
-    mapping,
+    mapping[mapping$cluster %in% obj$cluster_full, , drop = FALSE],
     file.path(ANNOTATION_DIR, "cluster_celltype_mapping.csv")
   )
   obj

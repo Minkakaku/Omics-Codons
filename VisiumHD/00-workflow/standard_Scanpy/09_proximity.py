@@ -112,7 +112,10 @@ def proximity_analysis(adata, out_dir, radius=50, distance_bins=(0, 50, 100, 150
     tests = two_group_tests(radius_table, "proportion", ["source", "target"])
     radius_table.to_csv(out_dir / f"proximity_{radius}um_by_sample.tsv", sep="\t", index=False)
     annulus_table.to_csv(out_dir / "proximity_distance_bins_by_sample.tsv", sep="\t", index=False)
-    tests.to_csv(out_dir / f"proximity_{radius}um_group_tests.tsv", sep="\t", index=False)
+    if not tests.empty and tests["p_value"].notna().any():
+        tests.to_csv(out_dir / f"proximity_{radius}um_group_tests.tsv", sep="\t", index=False)
+    else:
+        print("没有可报告的两组检验，跳过检验表。已有的检验表不适用于本次结果。")
     palette = group_palette(radius_table["group"].drop_duplicates(), group_colors)
 
     for source in radius_table["source"].drop_duplicates():

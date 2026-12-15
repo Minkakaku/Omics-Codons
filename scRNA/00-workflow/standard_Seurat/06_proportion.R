@@ -27,10 +27,16 @@ for (groups in c(list(NULL), comparisons)) {
   }
   for (field in c("sample", "group")) {
     counts <- table(unit = factor(df[[field]]), cell_type = factor(df$cell_type))
-    fractions <- prop.table(counts, margin = 1)
     stem <- paste0(prefix, "_by_", field, suffix)
-    write.csv(as.data.frame.matrix(counts), paste0(stem, "_count.csv"))
-    write.csv(as.data.frame.matrix(fractions), paste0(stem, "_fraction.csv"))
+    # 比较覆盖全体时复用全体表，比较图仍单独保存。
+    if (!length(groups) || nrow(df) < nrow(meta)) {
+      tab <- as.data.frame(counts, responseName = "cells")
+      tab$total_cells <- unname(rowSums(counts)[as.character(tab$unit)])
+      tab$fraction <- tab$cells / tab$total_cells
+      if (field == "sample") tab$group <- df$group[match(tab$unit, df$sample)]
+      names(tab)[1] <- field
+      write.csv(tab, paste0(stem, ".csv"), row.names = FALSE)
+    }
     p <- ggplot(as.data.frame(counts), aes(unit, Freq, fill = cell_type)) +
       geom_bar(stat = "identity", position = "fill") + scale_fill_manual(values = colors) +
       scale_y_continuous(labels = scales::percent) + theme_bw() +

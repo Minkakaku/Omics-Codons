@@ -44,6 +44,7 @@ markers:
   top_n: 5
 
 spatial_plot:
+  export_full_metadata: false  # 需要空间图以外的全部元数据时开启
   point_size_factor: 2.5
   width: 9
   height: 8

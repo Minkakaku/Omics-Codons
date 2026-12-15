@@ -6,6 +6,10 @@ import numpy as np
 import yaml
 from matplotlib.colors import LinearSegmentedColormap, to_hex
 
+# 默认按阶段保留总表。单独交付时可开启拆表。
+export_sample_qc = False
+export_cluster_markers = False
+
 processed = Path("00-data/processed")
 processed.mkdir(parents=True, exist_ok=True)
 with Path("config/result_dirs.yaml").open(encoding="utf-8") as file:

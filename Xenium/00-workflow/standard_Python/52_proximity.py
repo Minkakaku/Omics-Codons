@@ -62,7 +62,10 @@ annulus_table = pd.DataFrame(annulus_rows, columns=[*keys, "distance_range", "di
 radius_table.to_csv(out_dir / f"proximity_{radius}um_by_sample.tsv", sep="\t", index=False)
 annulus_table.to_csv(out_dir / "proximity_distance_bins_by_sample.tsv", sep="\t", index=False)
 tests = two_group_tests(radius_table, "proportion", ["source_celltype", "target_celltype"])
-tests.to_csv(out_dir / f"proximity_{radius}um_group_tests.tsv", sep="\t", index=False)
+if not tests.empty and tests["p_value"].notna().any():
+    tests.to_csv(out_dir / f"proximity_{radius}um_group_tests.tsv", sep="\t", index=False)
+else:
+    print("没有可报告的两组检验，跳过检验表。已有的检验表不适用于本次结果。")
 group_colors = palette["groups"]
 
 for source in radius_table["source_celltype"].drop_duplicates():

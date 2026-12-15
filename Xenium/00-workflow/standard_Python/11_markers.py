@@ -6,7 +6,7 @@ import pandas as pd
 import scanpy as sc
 from matplotlib.pyplot import rc_context
 from settings import (
-    processed, results, resolution_key as res, save_figure, umap_limits,
+    processed, results, export_cluster_markers, resolution_key as res, save_figure, umap_limits,
     fix_umap_axes, spatial_panels, colors, sequential, npg,
 )
 
@@ -59,17 +59,16 @@ if len(groups) > 1:
     fig.tight_layout()
     save_figure(out_dir / "umap_split_group_cluster", fig)
 
-counts = pd.crosstab(adata.obs[res], adata.obs["sample"])
-counts.to_csv(out_dir / "cluster_statistics.tsv", sep="\t")
-adata.obs.to_csv(out_dir / "all_cluster_cell_features.tsv", sep="\t")
-pd.DataFrame(
-    adata.obsm["X_umap"],
-    index=adata.obs_names,
-    columns=["UMAP_1", "UMAP_2"],
-).to_csv(out_dir / "data_umap.tsv", sep="\t")
+counts = pd.crosstab(adata.obs["sample"], adata.obs[res])
+proportions = counts.div(counts.sum(axis=1), axis=0)
+long = counts.reset_index().melt(id_vars="sample", var_name="cluster", value_name="cells")
+long["total_cells"] = long.groupby("sample", observed=True)["cells"].transform("sum")
+long["proportion"] = long["cells"] / long["total_cells"]
+long.to_csv(out_dir / "cluster_cell_proportion.tsv", sep="\t", index=False)
+umap = adata.obs[[key for key in ("sample", "fov", "group", res) if key in adata.obs]].copy()
+umap[["UMAP_1", "UMAP_2"]] = adata.obsm["X_umap"]
+umap.to_csv(out_dir / "data_umap.tsv", sep="\t")
 
-proportions = pd.crosstab(adata.obs["sample"], adata.obs[res], normalize="index")
-proportions.to_csv(out_dir / "cluster_cell_proportion.tsv", sep="\t")
 color_key = f"{res}_colors"
 cluster_colors = adata.uns[color_key]
 palette = dict(zip(adata.obs[res].cat.categories, cluster_colors))
@@ -121,11 +120,12 @@ save_figure(out_dir / "dotplot_top5_marker_gene", dpi=600)
 
 all_markers = []
 for cluster in adata.obs[res].cat.categories:
-    cluster_dir = out_dir / f"cluster_{cluster}"
-    cluster_dir.mkdir(parents=True, exist_ok=True)
     markers = sc.get.rank_genes_groups_df(adata, group=cluster)
     markers = markers[(markers["logfoldchanges"] > 0) & (markers["pvals_adj"] < 0.05)].copy()
-    markers.to_csv(cluster_dir / "differentially_expressed_genes.tsv", sep="\t", index=False)
+    if export_cluster_markers:
+        cluster_dir = out_dir / f"cluster_{cluster}"
+        cluster_dir.mkdir(parents=True, exist_ok=True)
+        markers.to_csv(cluster_dir / "differentially_expressed_genes.tsv", sep="\t", index=False)
 
     markers["cluster"] = str(cluster)
     all_markers.append(markers)
@@ -133,11 +133,6 @@ for cluster in adata.obs[res].cat.categories:
 all_markers = pd.concat(all_markers, ignore_index=True)
 all_markers = all_markers.rename(columns={"names": "Symbol"})
 all_markers.to_csv(out_dir / "all_cluster_markers.tsv", sep="\t", index=False)
-all_markers["cluster"].value_counts().sort_index().to_csv(
-    out_dir / "cluster_marker_counts.tsv",
-    sep="\t",
-    header=["marker_count"],
-)
 
 sheet = pd.DataFrame({"cluster": adata.obs[res].cat.categories.astype(str)})
 sheet["celltype"] = ""
@@ -155,6 +150,7 @@ if path.exists():
         sheet["celltype"] = sheet["cluster"].map(old.set_index("cluster", verify_integrity=True)["celltype"])
 top = all_markers.groupby("cluster", observed=True)["Symbol"].agg(lambda x: ";".join(x.head(10)))
 sheet["top_markers"] = sheet["cluster"].map(top)
+sheet["marker_count"] = sheet["cluster"].map(all_markers["cluster"].value_counts()).fillna(0).astype(int)
 sheet.to_csv(path, sep="\t", index=False)
 print(f"请核对 {res} 的 marker，在 {path} 填写 celltype。")
 
@@ -169,6 +165,7 @@ if run_go:
                  "GO_Molecular_Function_2023": "MF"}
     for cluster, markers in all_markers.groupby("cluster", observed=True):
         cluster_dir = out_dir / f"cluster_{cluster}"
+        cluster_dir.mkdir(parents=True, exist_ok=True)
         try:
             result = gp.enrichr(
                 gene_list=markers["Symbol"].tolist(), gene_sets=list(libraries), background=background,

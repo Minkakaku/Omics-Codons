@@ -58,7 +58,8 @@ if len(groups) > 1:
     save_figure(out_dir / "umap_dimplot_celltype_groups", fig)
 
 spatial_panels(adata, "celltype", out_dir, "celltype")
-mapping[["cluster", "celltype"]].to_csv(out_dir / "celltype_annotation_used.tsv", sep="\t", index=False)
+used = mapping.loc[mapping["cluster"].isin(clusters), ["cluster", "celltype"]]
+used.to_csv(out_dir / "celltype_annotation_used.tsv", sep="\t", index=False)
 adata.obs.to_csv(out_dir / "all_cell_features_celltype.tsv", sep="\t")
 proportions = pd.crosstab(adata.obs["sample"], adata.obs["celltype"], normalize="index")
 proportions.to_csv(out_dir / "celltype_proportion.tsv", sep="\t")

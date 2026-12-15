@@ -95,13 +95,14 @@ if (mode == "recluster") {
 if (mode %in% c("full", "recluster", "pca")) {
   npcs <- min(npcs, length(VariableFeatures(sc)) - 1L, ncol(sc) - 1L)
   sc <- RunPCA(sc, npcs = npcs, verbose = FALSE)
-  save_elbow(sc, cluster_dir)
+  elbow_alias <- character()
   if (mode == "pca") {
     dir.create(step_obj, recursive = TRUE, showWarnings = FALSE)
     dir.create(step_fig, recursive = TRUE, showWarnings = FALSE)
-    save_elbow(sc, step_fig, paste0(route, "_PCA_elbow"))
+    elbow_alias <- file.path(step_fig, paste0(route, "_PCA_elbow"))
     qs_save(sc, pca_file)
   }
+  save_elbow(sc, cluster_dir, aliases = elbow_alias)
 }
 
 # 记录校正前 UMAP，批次补图时保留原有聚类与校正后坐标。
@@ -150,7 +151,6 @@ if (run_cluster) {
   if (reduction == "harmony") params$harmony_dims <- ncol(Embeddings(sc, "harmony"))
   write.csv(data.frame(parameter = names(params), value = unlist(params)),
             file.path(cluster_dir, "clustering_parameters.csv"), row.names = FALSE)
-  write.csv(as.data.frame(table(cluster = sc$seurat_clusters)), file.path(cluster_dir, "cluster_cell_counts.csv"), row.names = FALSE)
   write.csv(as.data.frame(counts), file.path(cluster_dir, "cluster_by_sample_counts.csv"), row.names = FALSE)
   write.csv(coverage, file.path(cluster_dir, "cluster_sample_coverage.csv"), row.names = FALSE)
 }

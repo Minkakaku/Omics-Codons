@@ -162,9 +162,13 @@ spatial_coordinates <- function(obj, image) {
 }
 
 # 合并一个图像的组织坐标和 Seurat metadata，作为空间图支撑表。
-spatial_image_table <- function(obj, image) {
+spatial_image_table <- function(obj, image, group_by = "cell_type") {
   coords <- spatial_coordinates(obj, image)
   meta <- obj[[]]
+  if (!isTRUE(SPATIAL_PLOT$export_full_metadata)) {
+    fields <- c(VISIUM_HD$sample_col, VISIUM_HD$group_col, "cluster_full", "cell_type", group_by)
+    meta <- meta[, intersect(fields, names(meta)), drop = FALSE]
+  }
   meta$cell_id <- rownames(meta)
   dplyr::left_join(coords, meta, by = "cell_id")
 }
@@ -198,7 +202,7 @@ save_spatial_annotation_plots <- function(
       height = SPATIAL_PLOT$height
     )
     save_table(
-      spatial_image_table(obj, image),
+      spatial_image_table(obj, image, group_by),
       file.path(
         output_dir,
         paste0(stem_prefix, "_metadata_", image, ".csv")

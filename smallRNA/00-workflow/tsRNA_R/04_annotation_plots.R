@@ -1,6 +1,7 @@
 source("00-workflow/tsRNA_R/00_setup.R")
 library(seqpac)
 library(ggplot2)
+export_counts_only <- FALSE  # 另存不含注释的计数矩阵
 out <- "04_annotation"
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 obj <- readRDS("00-data/processed/03_pac_trna.rds")
@@ -14,7 +15,7 @@ trf$tRF_type[grepl("3'-tRF",trf$class)] <- "tRF-3"
 trf$tRF_type[grepl("i'-tRF",trf$class)] <- "i-tRF"
 saveRDS(trf,file.path(out,"tRF_annotation.rds"))
 mat <- counts(obj)[rownames(trf),ids,drop=FALSE]
-write.csv(mat,file.path(out,"tRF_sequence_by_sample_counts.csv"))
+if (export_counts_only) write.csv(mat,file.path(out,"tRF_sequence_by_sample_counts.csv"))
 write.csv(data.frame(sequence=rownames(trf),trf,mat,check.names=FALSE),
           file.path(out,"tRF_sequence_by_sample_counts_annotated.csv"),row.names=FALSE)
 if (nrow(trf)) write.csv(rowsum(mat,group=trf$tRF_type),file.path(out,"tRF_type_by_sample.csv"))

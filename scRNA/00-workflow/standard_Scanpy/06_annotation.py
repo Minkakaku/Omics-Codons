@@ -63,11 +63,6 @@ elif database == "celltypist":
     labels = predictions.predicted_labels
     column = "majority_voting" if "majority_voting" in labels else labels.columns[0]
     adata.obs["cell_type"] = pd.Categorical(labels[column].reindex(adata.obs_names))
-    mapping = (
-        adata.obs.groupby("cluster", observed=True)["cell_type"]
-        .agg(lambda x: "|".join(sorted(set(x.astype(str)))))
-        .to_dict()
-    )
 else:
     raise ValueError("database 请选择 manual、panglaodb 或 celltypist。")
 
@@ -78,19 +73,9 @@ if adata.obs["cell_type"].isna().any():
 adata.uns["cell_type_colors"] = project_colors(adata.obs["cell_type"].cat.categories, "cell_types")
 adata.write_h5ad(processed / "04_adata_annotated.h5ad")
 
-pd.DataFrame(
-    sorted(mapping.items()),
-    columns=["cluster", "cell_type"],
-).to_csv(out_dir / "celltype_annotation_used.csv", index=False)
+used = adata.obs.groupby(["cluster", "cell_type"], observed=True).size().reset_index(name="cells")
+used.to_csv(out_dir / "celltype_annotation_used.csv", index=False)
 adata.obs.to_csv(out_dir / "all_cells_features.csv")
-pd.crosstab(adata.obs["cell_type"], adata.obs["sample"]).to_csv(
-    out_dir / "celltype_statistics.csv"
-)
-pd.DataFrame(
-    adata.obsm["X_umap"],
-    index=adata.obs_names,
-    columns=["UMAP_1", "UMAP_2"],
-).to_csv(out_dir / "data_umap.csv")
 
 xlim, ylim = umap_limits(adata)
 sc.pl.umap(

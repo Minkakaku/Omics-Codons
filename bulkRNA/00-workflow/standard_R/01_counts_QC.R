@@ -20,10 +20,10 @@ if (any(!is.finite(counts)) || any(counts < 0) || any(colSums(counts) == 0)) {
 }
 out <- "01_expression_qc"
 write_counts_matrix(counts, out, "counts_matrix.raw.tsv")
-qc <- data.frame(sample_id = ids, group = samples$group, library_size = colSums(counts),
-                 detected_genes = colSums(counts > 0))
+qc <- samples
+qc$library_size <- colSums(counts)
+qc$detected_genes <- colSums(counts > 0)
 write.table(qc, file.path(out, "sample_qc.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
-write.table(samples, file.path(out, "sample_metadata.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 filtered <- filter_counts(counts, cfg$min_counts, cfg$min_samples)
 if (any(colSums(filtered) == 0)) stop("过滤后有空样本，请核对阈值。")
 write_counts_matrix(filtered, out, "counts_matrix.filtered.tsv")

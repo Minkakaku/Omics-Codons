@@ -10,6 +10,8 @@ qc_min_complexity: 0.70
 qc_lower_candidate_quantiles: [0.01, 0.025, 0.05, 0.10, 0.15]
 qc_review_quantile: 0.10
 qc_plot_cells_per_sample: 50000
+export_full_metadata: false  # 另存逐 bin 的完整 QC 和注释字段
+export_cluster_markers: false  # 按群额外拆分 marker 总表
 
 n_top_genes: 3000
 n_neighbors: 20

@@ -53,13 +53,14 @@ if (mode == "redraw") {
   }
   npcs <- min(npcs, length(VariableFeatures(sub)) - 1L, ncol(sub) - 1L)
   sub <- RunPCA(sub, npcs = npcs, verbose = FALSE)
-  save_elbow(sub, out)
+  elbow_alias <- character()
   if (mode == "pca") {
     dir.create(step_obj, recursive = TRUE, showWarnings = FALSE)
     dir.create(step_fig, recursive = TRUE, showWarnings = FALSE)
-    save_elbow(sub, step_fig, paste0(route, "_PCA_elbow"))
+    elbow_alias <- file.path(step_fig, paste0(route, "_PCA_elbow"))
     qs_save(sub, pca_file)
   }
+  save_elbow(sub, out, aliases = elbow_alias)
 }
 
 if (mode != "pca") {

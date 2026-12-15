@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 import scanpy as sc
-from settings import processed, result_dirs, save_figure, diverging
+from settings import export_cluster_markers, processed, result_dirs, save_figure, diverging
 
 method = "wilcoxon"
 logfc, fdr, pct = 1.0, 0.05, 0.25
@@ -27,7 +27,6 @@ all_diff = []
 has_ranked_genes = False
 for cluster in adata.obs["cluster"].cat.categories:
     cluster_dir = out_dir / f"cluster_{cluster}"
-    cluster_dir.mkdir(parents=True, exist_ok=True)
     markers = sc.get.rank_genes_groups_df(adata, group=cluster)
     has_ranked_genes |= (markers["logfoldchanges"] > logfc).any()
     markers = markers[
@@ -35,7 +34,9 @@ for cluster in adata.obs["cluster"].cat.categories:
         & (markers["pvals_adj"] < fdr)
         & (markers["pct_nz_group"] >= pct)
     ].copy()
-    markers.to_csv(cluster_dir / "differentially_expressed_genes.csv", index=False)
+    if export_cluster_markers:
+        cluster_dir.mkdir(parents=True, exist_ok=True)
+        markers.to_csv(cluster_dir / "differentially_expressed_genes.csv", index=False)
     markers["cluster"] = str(cluster)
     all_diff.append(markers)
 
@@ -54,10 +55,6 @@ for cluster in adata.obs["cluster"].cat.categories:
 all_markers = pd.concat(all_diff, ignore_index=True)
 all_markers = all_markers.rename(columns={"names": "Symbol"})
 all_markers.to_csv(out_dir / "all_cluster_marker.csv", index=False)
-all_markers["cluster"].value_counts().sort_index().to_csv(
-    out_dir / "cluster_diff_statistics.csv",
-    header=["marker_count"],
-)
 
 # 保留已填写的标签。重新聚类后，请复核新旧 cluster 的对应关系。
 path = Path("config/celltype_annotation.tsv")
@@ -69,6 +66,7 @@ if path.exists():
 positive = all_markers[all_markers["logfoldchanges"] > logfc]
 top = positive.groupby("cluster", observed=True)["Symbol"].agg(lambda x: ";".join(x.head(10)))
 sheet["top_markers"] = sheet["cluster"].map(top).fillna("")
+sheet["marker_count"] = sheet["cluster"].map(all_markers["cluster"].value_counts()).fillna(0).astype(int)
 sheet.to_csv(path, sep="\t", index=False)
 print(f"请逐群核对并填写 {path}")
 

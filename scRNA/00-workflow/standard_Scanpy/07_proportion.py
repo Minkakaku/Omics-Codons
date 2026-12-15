@@ -14,12 +14,17 @@ def plot_proportions(adata, out_dir=result_dirs["proportion"]):
     """供注释步骤和本步骤使用同一套统计与配色。"""
     out_dir.mkdir(parents=True, exist_ok=True)
     for field in ["sample", "group"]:
-        table = pd.crosstab(
-            adata.obs[field],
-            adata.obs["cell_type"],
-            normalize="index",
-        )
-        table.to_csv(out_dir / f"celltype_proportion_{field}.csv")
+        counts = pd.crosstab(adata.obs[field], adata.obs["cell_type"])
+        table = counts.div(counts.sum(axis=1), axis=0)
+        long = counts.reset_index().melt(id_vars=field, var_name="cell_type", value_name="cells")
+        long["total_cells"] = long.groupby(field, observed=True)["cells"].transform("sum")
+        long["proportion"] = long["cells"] / long["total_cells"]
+        if field == "sample":
+            groups = adata.obs[["sample", "group"]].drop_duplicates("sample")
+            by_sample = long.merge(groups, on="sample", how="left")
+            by_sample.to_csv(out_dir / "celltype_proportion_by_sample.csv", index=False)
+        else:
+            long.to_csv(out_dir / "celltype_proportion_group.csv", index=False)
 
         type_colors = adata.uns["cell_type_colors"]
         type_palette = dict(zip(adata.obs["cell_type"].cat.categories, type_colors))
@@ -46,21 +51,11 @@ def plot_proportions(adata, out_dir=result_dirs["proportion"]):
         )
         save_figure(out_dir / f"celltype_proportion_{field}", ax.figure)
 
-    wide = pd.crosstab(
-        adata.obs["sample"],
-        adata.obs["cell_type"],
-        normalize="index",
-    )
-    long = wide.reset_index().melt(
-        id_vars="sample",
-        var_name="cell_type",
-        value_name="proportion",
-    )
-    groups = adata.obs[["sample", "group"]].drop_duplicates("sample")
-    table = long.merge(groups, on="sample", how="left")
-    table.to_csv(out_dir / "celltype_proportion_by_sample.csv", index=False)
-    if adata.obs["group"].nunique() > 1:
-        observed = table["group"].drop_duplicates().tolist()
+    observed = by_sample["group"].drop_duplicates().tolist()
+    if len(observed) != 2:
+        print("当前分组数不等于 2，跳过两组检验。已有的检验表不适用于本次结果。")
+    if len(observed) > 1:
+        table = by_sample
         groups = [g for g in group_order if g in observed] + [g for g in observed if g not in group_order]
         group_colors = dict(zip(groups, colors(groups, palette["groups"])))
         celltype_order = table["cell_type"].drop_duplicates().tolist()
@@ -83,7 +78,8 @@ def plot_proportions(adata, out_dir=result_dirs["proportion"]):
                     }
                 )
         tests = pd.DataFrame(tests)
-        tests.to_csv(out_dir / "celltype_proportion_group_tests.csv", index=False)
+        if not tests.empty:
+            tests.to_csv(out_dir / "celltype_proportion_group_tests.csv", index=False)
 
         fig, ax = plt.subplots(
             figsize=(max(8, table["cell_type"].nunique() * 0.8), 6)

@@ -25,22 +25,22 @@ for (groups in c(list(NULL), comparisons)) {
   }
   for (field in c("sample", "group")) {
     counts <- table(unit = factor(df[[field]]), sub_cell_type = factor(df$sub_cell_type))
-    fractions <- prop.table(counts, margin = 1)
     stem <- paste0(prefix, "_by_", field, suffix)
-    write.csv(as.data.frame.matrix(counts), paste0(stem, "_count.csv"))
-    write.csv(as.data.frame.matrix(fractions), paste0(stem, "_fraction.csv"))
+    # 比较覆盖全体时复用全体表，比较图仍单独保存。
+    if (!length(groups) || nrow(df) < nrow(meta)) {
+      tab <- as.data.frame(counts, responseName = "cells")
+      tab$total_cells <- unname(rowSums(counts)[as.character(tab$unit)])
+      tab$fraction <- tab$cells / tab$total_cells
+      if (field == "sample") tab$group <- df$group[match(tab$unit, df$sample)]
+      names(tab)[1] <- field
+      write.csv(tab, paste0(stem, ".csv"), row.names = FALSE)
+    }
     p <- ggplot(as.data.frame(counts), aes(unit, Freq, fill = sub_cell_type)) +
       geom_bar(stat = "identity", position = "fill") + scale_fill_manual(values = colors) +
       scale_y_continuous(labels = scales::percent) + theme_bw() +
       labs(x = field, y = "Cell fraction") + theme(axis.text.x = element_text(angle = 45, hjust = 1))
-    save_plot(p, stem, 12, 8)
-    # 保留首版 Omics-Codons 的亚群比例文件名。
-    if (!length(groups)) {
-      alias <- file.path(out, paste0("subcluster_proportion_by_", field))
-      for (ext in c("_count.csv", "_fraction.csv", ".pdf", ".png")) {
-        file.copy(paste0(stem, ext), paste0(alias, ext), overwrite = TRUE)
-      }
-    }
+    alias <- if (!length(groups)) file.path(out, paste0("subcluster_proportion_by_", field)) else character()
+    save_plot(p, stem, 12, 8, aliases = alias)
   }
   if (make_sankey) {
     plot_sankey(df$group, df$sub_cell_type, colors, "sub_cell_type", sankey_min_count,

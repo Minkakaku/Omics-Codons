@@ -61,6 +61,8 @@ description: 在 Omics-Codons 公共库或独立的组学项目中使用。适�
 
 - 结果目录直接放在项目根目录，与 `00-workflow/` 同级。新项目和分析脚本均不创建单独的 `data/` 或 `results/`。按需生成图表目录。Git 跟踪 `00-workflow/`、配置、环境和操作总记录，忽略数据和各编号结果目录。
 - 编号对应分析点。同一分析点重跑、调参或补图仍写入原结果目录，更新对应文件。仅新增分析点才分配新编号。在编号目录下按样本、比较组、母群或方法区分。蛋白组和代谢组也先按步骤编号，再分类型，例如 `02_differential/PTM/` 和 `03-Differential_abundance/Lipidomics/`。不要按日期或运行轮次堆目录，也不要清空无关结果。
+- 默认精简表格。保留关键分析结果、QC 阈值与保留率、实际注释与移除记录、关键参数、作图数据和下游输入。同一统计口径只写一份总表，计数、分母和比例放在同一张长表。逐样本、逐群拆表和额外全量元数据按需导出。不同样本范围、分母或分析阶段有独立意义时分别保留。
+- 比较覆盖全体且统计口径相同时复用全体表，保留比较图。检验未执行或全部 p 值缺失时跳过检验表，注明本次跳过，保留有效的非显著结果。升级前核对下游文件名和列名，保留历史文件，在总记录注明本次有效输出。
 - For new scRNA projects, use the English folder names in `config/result_dirs.yaml` for both Seurat and Scanpy. Use `00-data/summary` for input summaries, `01-Data_QC` for pre-filter QC, `02-Cell_filter` for post-filter QC and retention, then `03-Dimension_reduction_cluster`, `04-Marker_gene_analysis` and `05-Cell_type_annotation`.
 - Save cell proportions in `06-Cell_proportion`, including Scanpy plots generated during annotation or redrawn separately. Use `07-Gene_visualization` for Scanpy gene plots and `08-Subcluster/<parent_cell_type>/` for Seurat subclusters. Keep the original script numbers. Follow the relevant README for other workflows.
 - 根目录 README 用于导航。全项目只在 `logs/README.md` 维护一份操作总记录，按时间追加初始化、检查、代码和环境变动、参数、人工决策、失败、重跑及核对结果。写清时区、脚本或命令、关键输入、版本、状态和输出路径。原始运行日志另存 `logs/`。更正时追加原因，保留历史。

@@ -43,9 +43,14 @@ Idents(sc) <- "cell_type"
 colors <- project_colors(levels(sc$cell_type))
 sc@misc$cell_type_colors <- colors
 
-write.csv(mapping[, c("cluster", "cell_type")], file.path(annotation_dir, "cluster_celltype_mapping.csv"), row.names = FALSE)
-counts <- table(cluster = sc$seurat_clusters, cell_type = sc$cell_type)
-write.csv(as.data.frame(counts), file.path(annotation_dir, "cluster_celltype_count.csv"), row.names = FALSE)
+# 按保留细胞汇总。重聚类后同时记录注释依据的原群号和当前群号。
+used <- data.frame(cluster = sc$seurat_clusters, cell_type = sc$cell_type)
+if (length(remove_clusters) && rerun_neighbors_clusters) {
+  used$current_cluster <- sc$seurat_clusters
+  used$cluster <- sc$global_cluster_before_annotation_cleanup
+}
+counts <- dplyr::count(used, dplyr::across(dplyr::everything()), name = "cells")
+write.csv(counts, file.path(annotation_dir, "cluster_celltype_mapping.csv"), row.names = FALSE)
 p <- DimPlot(sc, reduction = "umap", group.by = "cell_type", cols = colors, label = TRUE, repel = TRUE)
 save_plot(p + coord_fixed(), file.path(annotation_dir, "UMAP_by_celltype"), 12, 9, file.path(annotation_dir, "UMAP_cell_type"))
 for (field in c("sample", "group")) {

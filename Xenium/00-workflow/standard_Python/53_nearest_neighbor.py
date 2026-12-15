@@ -38,7 +38,10 @@ summary = (
 tests = two_group_tests(summary, "median_distance", ["source_type", "neighbor_type"])
 distances.to_csv(out_dir / "nearest_neighbor_cell_distances.tsv", sep="\t", index=False)
 summary.to_csv(out_dir / "nearest_neighbor_sample_medians.tsv", sep="\t", index=False)
-tests.to_csv(out_dir / "nearest_neighbor_group_tests.tsv", sep="\t", index=False)
+if not tests.empty and tests["p_value"].notna().any():
+    tests.to_csv(out_dir / "nearest_neighbor_group_tests.tsv", sep="\t", index=False)
+else:
+    print("没有可报告的两组检验，跳过检验表。已有的检验表不适用于本次结果。")
 
 group_colors = palette["groups"]
 for source in summary["source_type"].drop_duplicates():

@@ -86,7 +86,9 @@ run_one_sample <- function(
   prediction$cell <- prediction[[cell_column]]
   prediction$sample <- sample_name
   prediction$copykat_prediction <- prediction[[pred_column]]
-  write.csv(prediction, file.path(sample_dir, "copykat_predictions.csv"), row.names = FALSE)
+  if (export_sample_tables) {
+    write.csv(prediction, file.path(sample_dir, "copykat_predictions.csv"), row.names = FALSE)
+  }
   list(result = result, prediction = prediction)
 }
 
@@ -166,6 +168,7 @@ run_copykat <- function(
   invisible(list(object = obj, runs = runs, prediction = prediction))
 }
 
+export_sample_tables <- "--export-sample-tables" %in% commandArgs(trailingOnly = TRUE)
 input_rds <- arg_value("--input")
 output_dir <- arg_value("--output")
 object_dir <- arg_value("--object-dir", file.path("00-data/processed", "copykat"))

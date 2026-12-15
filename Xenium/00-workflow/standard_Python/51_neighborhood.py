@@ -30,7 +30,6 @@ for sample, fov, positions in fields(adata):
     counts = np.zeros((len(coords), len(categories)), dtype=np.int32)
     np.add.at(counts, (np.arange(len(coords))[:, None], codes[indices]), 1)
     frame = pd.DataFrame(counts / n, index=adata.obs_names[positions], columns=categories)
-    frame["sample"] = sample
     frames.append(frame)
 if not frames:
     raise ValueError("没有包含两个及以上细胞的视野。")
@@ -47,11 +46,6 @@ for n_clusters in cn_clusters:
     adata.obs[label_col] = pd.Categorical(label_values.reindex(adata.obs_names))
 
     adata.uns[label_col + "_colors"] = colors(adata.obs[label_col].cat.categories)
-    adata.obs.to_csv(out_dir / f"{label_col}_all_cell_features.tsv", sep="\t")
-    composition.assign(**{label_col: label_values}).to_csv(
-        out_dir / f"CNs_{n_clusters}_neighbor_composition.tsv",
-        sep="\t",
-    )
     centers = pd.DataFrame(model.cluster_centers_, columns=categories, index=[f"CN{x}" for x in range(n_clusters)])
     tissue = pd.get_dummies(adata.obs[column].astype(str)).reindex(columns=categories, fill_value=0).mean()
     fold_change = np.log2((centers + 1e-6).div(tissue + 1e-6, axis=1))
@@ -74,4 +68,10 @@ for n_clusters in cn_clusters:
     save_figure(out_dir / f"CNs_{n_clusters}_cell_proportion", fig)
     spatial_panels(adata, label_col, out_dir, label_col)
 
+# 保留参与邻域聚类的细胞，按细胞 ID 对齐各套标签，避免逐套复制全部元数据。
+labels = [f"CNs_{n}" for n in cn_clusters]
+metadata = [key for key in ("sample", "fov", "group", column, *labels) if key in adata.obs]
+composition.columns = [f"fraction_{name}" for name in composition.columns]
+composition[metadata] = adata.obs[metadata]
+composition.to_csv(out_dir / "neighbor_composition.tsv", sep="\t", index_label="cell_id")
 adata.write_h5ad(processed / "05_adata_with_neighborhoods.h5ad")

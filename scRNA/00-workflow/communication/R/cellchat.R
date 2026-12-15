@@ -27,6 +27,7 @@ species <- "human"
 assay <- "RNA"
 celltype_col <- "cell_type"
 analysis_mode <- "two"  # single、two 或 multi
+export_group_tables <- FALSE  # 比较时额外导出分组配体受体表
 sample_col <- "group"
 samples <- c("CON", "EXP")
 min_cells <- 10
@@ -129,12 +130,10 @@ run_cellchat <- function(seurat_obj, dataset_name) {
 
   label <- safe_name(dataset_name)
 
-  # 导出配体-受体层面和通路层面的通讯表。
-  write.csv(
-    subsetCommunication(cellchat),
-    file.path(table_dir, paste0(label, "_ligand_receptor.csv")),
-    row.names = FALSE
-  )
+  if (analysis_mode == "single" || export_group_tables) {
+    write.csv(subsetCommunication(cellchat), file.path(table_dir, paste0(label, "_ligand_receptor.csv")),
+              row.names = FALSE)
+  }
   write.csv(
     subsetCommunication(cellchat, slot.name = "netP"),
     file.path(table_dir, paste0(label, "_pathway.csv")),
@@ -454,6 +453,7 @@ if (analysis_mode == "single") {
     "# CellChat 分析结果",
     "",
     paste0("- 分析模式：", ifelse(analysis_mode == "two", "双样本比较", "多样本比较")),
+    "- 各组配体受体结果见 tables/all_groups_ligand_receptor.csv，按 dataset 区分。",
     paste0("- 比较顺序：", paste(names(cellchat_list), collapse = " → ")),
     paste0("- 共同细胞类型：", paste(shared_celltypes, collapse = ", ")),
     "- 差异图命名为 第二组_vs_第一组；红色表示第二组增强，蓝色表示第一组增强。"

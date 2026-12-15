@@ -43,7 +43,15 @@ def annotate_bins(adata, cluster_key, annotation_file, out_dir):
 
     proportions = pd.crosstab(adata.obs["sample"], adata.obs["celltype"], normalize="index")
     proportions.to_csv(out_dir / "annotation_proportions_by_sample.tsv", sep="\t")
-    adata.obs.to_csv(out_dir / "all_bin_annotations.tsv", sep="\t")
+    annotations = adata.obs
+    if not cfg.get("export_full_metadata", False):
+        fields = ["barcode", "sample", "group", "analysis_unit", cluster_key, "celltype",
+                  "pxl_col_in_fullres", "pxl_row_in_fullres"]
+        annotations = annotations.loc[:, [key for key in fields if key in annotations]]
+    if "spatial_um" in adata.obsm:
+        x_um, y_um = np.asarray(adata.obsm["spatial_um"]).T
+        annotations = annotations.assign(x_um=x_um, y_um=y_um)
+    annotations.to_csv(out_dir / "all_bin_annotations.tsv", sep="\t")
     ax = proportions.plot(
         kind="bar",
         stacked=True,

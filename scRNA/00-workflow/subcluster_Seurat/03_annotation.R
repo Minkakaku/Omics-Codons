@@ -49,6 +49,7 @@ for (field in c("group", "samples")) {
   p <- DimPlot(sub, reduction = "umap", group.by = "sub_cell_type", split.by = field, ncol = 3, cols = colors)
   save_plot(p & coord_fixed(), file.path(out, paste0("UMAP_split_by_", field)), 12, 9)
 }
-write.csv(unique(data.frame(cluster_id = sub$cluster_id, sub_cell_type = sub$sub_cell_type)),
-          file.path(out, "subcluster_celltype_mapping.csv"), row.names = FALSE)
-write.csv(mapping[, c("cluster_id", "sub_cell_type")], file.path(out, "subcluster_annotation_mapping.csv"), row.names = FALSE)
+used <- data.frame(cluster_id = sub$cluster_id, sub_cell_type = sub$sub_cell_type)
+if (length(remove_clusters) && rerun_neighbors_clusters) used$current_cluster <- sub$seurat_clusters
+counts <- dplyr::count(used, dplyr::across(dplyr::everything()), name = "cells")
+write.csv(counts, file.path(out, "subcluster_celltype_mapping.csv"), row.names = FALSE)

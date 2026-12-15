@@ -32,10 +32,10 @@ python 00-workflow/standard_Python/02_QC.py
 | 步骤 | 操作 | 固定结果目录或中间对象 |
 | --- | --- | --- |
 | [01 读取](00-workflow/standard_Python/01_load.py) | 按视野读取，按需拆分 ROI。默认逐个读取，可调 `workers` | `00_adata_raw.h5ad` |
-| [02 质控](00-workflow/standard_Python/02_QC.py) | 所有样本及各样本的小提琴图、散点图、细胞表。生成并保留已填写的 `config/qc_thresholds.tsv` | `01_Data_QC`、`01_adata_qc.h5ad` |
+| [02 质控](00-workflow/standard_Python/02_QC.py) | 全体和逐样本小提琴图、散点图，全体细胞表。生成并保留已填写的 `config/qc_thresholds.tsv` | `01_Data_QC`、`01_adata_qc.h5ad` |
 | [03 过滤](00-workflow/standard_Python/03_filter.py) | 按样本应用阈值，检查过滤后分布和保留率 | `02_Cell_filter`、`02_adata_filtered.h5ad` |
 | 10 [GPU](00-workflow/standard_Python/10_cluster_gpu.py) 或 [CPU](00-workflow/standard_Python/10_cluster_cpu.py) | 任选一个。归一化、按样本选高变基因、PCA、UMAP 和多分辨率 Leiden 聚类 | `03_adata_clustered.h5ad` |
-| [11 聚类图及 marker](00-workflow/standard_Python/11_markers.py) | 聚类和分组 UMAP、各视野空间图、比例图、各群差异表、Top 5 DotPlot、可选 GO | `03_Dimension_reduction_cluster`、`04_Marker_gene_analysis` |
+| [11 聚类图及 marker](00-workflow/standard_Python/11_markers.py) | 聚类和分组 UMAP、各视野空间图、比例图、含群号的差异总表、Top 5 DotPlot、可选 GO | `03_Dimension_reduction_cluster`、`04_Marker_gene_analysis` |
 | [20 人工注释](00-workflow/standard_Python/20_annotation.py) | 先填 `config/celltype_annotation.tsv` 的 `celltype` 列，再输出注释 UMAP、分组 UMAP、各视野空间图及比例图表 | `05_Cell_type_annotation`、`04_adata_annotated.h5ad` |
 
 02 默认以各样本基因数的 5% 和 99.5% 分位数、复杂度 0.8 和 0.99 生成建议值。03 严格排除等于边界的细胞。10 还会按 50 个总计数和 30 个表达细胞筛选，需结合面板大小核对。聚类对象的 `.raw` 保存这次筛选后的全基因对数表达，`.X`、`layers["counts"]` 和 `layers["scaled"]` 只对应高变基因。
@@ -49,6 +49,8 @@ python 00-workflow/standard_Python/10_cluster_gpu.py --device 0 --resolution 0.3
 conda activate python-xenium
 python 00-workflow/standard_Python/11_markers.py
 ```
+
+02 和 03 各保存一份全体 QC 明细。11 的 `cluster_cell_proportion.tsv` 合并计数、分母与比例，`all_cluster_markers.tsv` 汇总各群 marker，注释模板的 `marker_count` 记录命中数。需要拆表时，在 [settings.py](00-workflow/standard_Python/settings.py) 将 `export_sample_qc` 或 `export_cluster_markers` 设为 `True`。20 的 `celltype_annotation_used.tsv` 只记录本次使用的群和标签。
 
 **选择分辨率。** 默认生成 `res_0.3`、`res_0.6`、`res_0.8`、`res_1`，11 和 20 默认选择 `res_0.3`。切换时先重跑 11 并核对注释表。即使编号相同，重聚类后也需重新核对 marker。DotPlot 用 Nature 连续色、白底和外框，关闭内网格。
 
@@ -67,7 +69,9 @@ python 00-workflow/standard_Python/11_markers.py
 
 50 在不同坐标上建立三角网。坐标完全相同的细胞彼此相邻，并共享周围的邻居。少于三个不同坐标、坐标共线或仅含一个细胞类型的视野跳过中心性计算。
 
-52 和 53 仅在两组时进行样本级 Mann–Whitney U 检验，报告未经多重校正的 p 值。最近邻密度图描述细胞分布。独立样本过少时不宜作显著性解释。
+51 将同一套近邻的组成和不同簇数的标签合并到 `neighbor_composition.tsv`，按 `cell_id` 关联注释。各簇数的富集、样本比例和图分别保留。
+
+52 和 53 仅在两组时进行样本级 Mann–Whitney U 检验，报告未经多重校正的 p 值。无适用比较或没有可报告的 p 值时跳过检验表。最近邻密度图描述细胞分布。独立样本过少时不宜作显著性解释。
 
 ## R 单视野预览
 

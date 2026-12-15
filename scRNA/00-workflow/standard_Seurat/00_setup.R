@@ -89,7 +89,7 @@ plot_qc <- function(obj, stage, out_dir) {
 }
 
 # PCA 拐点只作参考，实际用哪些主成分由聚类脚本指定。
-save_elbow <- function(sc, folder, prefix = "PCA_elbow") {
+save_elbow <- function(sc, folder, prefix = "PCA_elbow", aliases = character()) {
   variance <- Stdev(sc, reduction = "pca")^2
   pct <- variance / sum(variance) * 100
   stats <- data.frame(pc = seq_along(pct), variance, variance_percent = pct,
@@ -108,7 +108,7 @@ save_elbow <- function(sc, folder, prefix = "PCA_elbow") {
          subtitle = paste0("PCAtools recommendation: PC", selected$pc[1])) +
     theme_classic(base_size = 13) +
     theme(plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5))
-  save_plot(p, file.path(folder, prefix))
+  save_plot(p, file.path(folder, prefix), aliases = aliases)
 }
 
 # 标注表只刷新 top_markers。重新聚类后需逐行复核旧标签。

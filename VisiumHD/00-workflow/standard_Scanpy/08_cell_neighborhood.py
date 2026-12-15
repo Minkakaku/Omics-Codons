@@ -117,13 +117,15 @@ def cell_neighborhoods(
     n_clusters=10,
     group_colors=None,
     seed=0,
+    composition=None,
 ):
     import seaborn as sns
     from sklearn.cluster import MiniBatchKMeans
 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    composition = neighborhood_composition(adata, label_col, k)
+    if composition is None:
+        composition = neighborhood_composition(adata, label_col, k)
     model = MiniBatchKMeans(n_clusters=n_clusters, random_state=seed, n_init="auto")
     cn = pd.Categorical([f"CN{x}" for x in model.fit_predict(composition)], ordered=False)
     cn_col = f"CNs_{n_clusters}"
@@ -136,9 +138,6 @@ def cell_neighborhoods(
     )
     tissue = pd.get_dummies(adata.obs[label_col].astype(str)).reindex(columns=composition.columns, fill_value=0).mean()
     enrichment = np.log2((centers + 1e-6).div(tissue + 1e-6, axis=1))
-    composition.assign(**{cn_col: cn}).to_csv(
-        out_dir / f"CNs_{n_clusters}_neighbor_composition.tsv", sep="\t"
-    )
     enrichment.to_csv(out_dir / f"CNs_{n_clusters}_log2_enrichment.tsv", sep="\t")
     grid = sns.clustermap(
         enrichment,
@@ -159,7 +158,10 @@ def cell_neighborhoods(
     long["proportion"] = long["n_cells"] / long.groupby("sample")["n_cells"].transform("sum")
     long.to_csv(out_dir / f"CNs_{n_clusters}_proportions_by_sample.tsv", sep="\t", index=False)
     tests = cn_group_comparison(long, out_dir, n_clusters, group_colors)
-    tests.to_csv(out_dir / f"CNs_{n_clusters}_group_tests.tsv", sep="\t", index=False)
+    if not tests.empty and tests["p_value"].notna().any():
+        tests.to_csv(out_dir / f"CNs_{n_clusters}_group_tests.tsv", sep="\t", index=False)
+    else:
+        print("没有可报告的两组检验，跳过检验表。已有的检验表不适用于本次结果。")
 
     cn_palette = categorical_palette([f"CN{x}" for x in range(n_clusters)])
     for sample in adata.obs["sample"].drop_duplicates():
@@ -176,12 +178,20 @@ def cell_neighborhoods(
 
 if __name__ == "__main__":
     adata = sc.read_h5ad(processed / "04_adata_annotated.h5ad")
+    out_dir = results / "07_Cell_neighborhood"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    composition = neighborhood_composition(adata, k=cfg["cn_neighbors"])
     for n_clusters in cfg["cn_clusters"]:
         adata = cell_neighborhoods(
             adata,
-            results / "07_Cell_neighborhood",
-            k=cfg["cn_neighbors"],
+            out_dir,
+            composition=composition,
             n_clusters=n_clusters,
             group_colors=palette["groups"],
         )
+    # 同一套近邻只保存一次，按 bin ID 对齐不同簇数的标签。
+    labels = [f"CNs_{n}" for n in cfg["cn_clusters"]]
+    composition.columns = [f"fraction_{name}" for name in composition.columns]
+    composition[["sample", "group", *labels]] = adata.obs[["sample", "group", *labels]]
+    composition.to_csv(out_dir / "neighbor_composition.tsv", sep="\t", index_label="unit_id")
     adata.write(processed / "05_adata_with_neighborhoods.h5ad")
