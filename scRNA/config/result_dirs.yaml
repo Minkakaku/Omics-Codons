@@ -1,10 +1,10 @@
 # Shared scRNA output paths, relative to the project root.
-data: results/00-data
-qc: results/01-Data_QC
-filter: results/02-Cell_filter
-cluster: results/03-Dimension_reduction_cluster
-markers: results/04-Marker_gene_analysis
-annotation: results/05-Cell_type_annotation
-proportion: results/06-Cell_proportion
-expression: results/07-Gene_visualization
-subcluster: results/08-Subcluster
+data: 00-data/summary
+qc: 01-Data_QC
+filter: 02-Cell_filter
+cluster: 03-Dimension_reduction_cluster
+markers: 04-Marker_gene_analysis
+annotation: 05-Cell_type_annotation
+proportion: 06-Cell_proportion
+expression: 07-Gene_visualization
+subcluster: 08-Subcluster

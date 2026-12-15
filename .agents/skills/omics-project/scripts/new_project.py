@@ -53,7 +53,8 @@ def main():
                      ".gitignore", f"{SKILL}/SKILL.md"):
             if not (project / name).is_file():
                 parser.error(f"提交 {commit} 缺少模板文件 {name}")
-        for name in ("data/raw", "data/reference", "data/processed", "results", "docs/reports"):
+        for name in ("00-data/raw", "00-data/reference", "00-data/processed",
+                     "00-data/summary", "docs/reports"):
             (project / name).mkdir(parents=True, exist_ok=True)
         git(project, "init", "-q", "-b", "main")
         timestamp = datetime.now().astimezone().isoformat(timespec="seconds")
@@ -61,7 +62,7 @@ def main():
         with (project / "logs/README.md").open("a", encoding="utf-8", newline="\n") as log:
             log.write(f"| {timestamp} | 初始化 {label}，new_project.py | {args.omics} 模板，"
                       f"Nature/NPG | Omics-Codons `{commit}`，Python {sys.version.split()[0]} "
-                      "| 本地 Git 已初始化，尚未运行分析 | config/palette.yaml，results/ |\n")
+                      "| 本地 Git 已初始化，尚未运行分析 | config/palette.yaml，00-workflow/，00-data/ |\n")
         git(project, "add", "--", ".")
         project.rename(dest)
     print(f"{dest}\nOmics-Codons {commit}\n模板已暂存到本地 Git，未创建远程仓库。")

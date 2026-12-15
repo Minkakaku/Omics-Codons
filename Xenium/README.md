@@ -1,6 +1,6 @@
 # Xenium 空间转录组
 
-从公共库复制整个 `Xenium/` 作为本地项目，在能看到 `config/` 和 `standard_Python/` 的目录执行命令。常规分析用 Python。只看单个视野的计数分布，可以直接用下方的 Seurat 预览。
+从公共库复制整个 `Xenium/` 作为本地项目，从项目根目录运行 [00-workflow/](00-workflow/) 中的脚本。常规分析用 Python。只看单个视野的计数分布，可以直接用下方的 Seurat 预览。
 
 ## 样本和视野
 
@@ -13,7 +13,7 @@ output-02	F02	S02	EXP
 output-03	F03	S02	EXP
 ```
 
-- `raw` 填 Xenium 输出目录，可相对 `data/raw/` 或使用绝对路径。保留原始的 `experiment.xenium`、`cell_feature_matrix.h5`、`cells.parquet` 和 `cells.zarr.zip`。01 仅读取分析用的细胞表、表达矩阵和微米坐标。
+- `raw` 填 Xenium 输出目录，可相对 `00-data/raw/` 或使用绝对路径。保留原始的 `experiment.xenium`、`cell_feature_matrix.h5`、`cells.parquet` 和 `cells.zarr.zip`。01 仅读取分析用的细胞表、表达矩阵和微米坐标。
 - `fov` 是唯一的视野名。一个 `sample` 可以有多个视野，只能属于一个 `group`。空间邻居在同一样本、同一视野内计算。
 - 一个视野拆成多个样本时，把 Xenium Explorer 导出的细胞选择 CSV 放入 `config/ROI/`。例如将样本列写为 `left.csv_S01,right.csv_S02`，分组列写为 `CON,EXP`，并在 01 开启 `apply_roi`。CSV 前两行是说明，第三行包含 `Cell ID` 或 `cell_id`。只保留选中细胞，同一视野有重叠归属时暂停供人工核对。
 - 合并时保留共有基因和原始 `cell_id`，按 `fov:cell_id` 对齐细胞。不同面板应先检查基因交集。结果配色从 [Nature/NPG 配置](config/palette.yaml) 读取，按名称追加新类别。
@@ -23,31 +23,31 @@ output-03	F03	S02	EXP
 ```sh
 conda env create -f envs/Python.yaml
 conda activate python-xenium
-python standard_Python/01_load.py
-python standard_Python/02_QC.py
+python 00-workflow/standard_Python/01_load.py
+python 00-workflow/standard_Python/02_QC.py
 ```
 
-先确认各样本 QC 图和阈值，再运行 03。步骤参数放在各自脚本中，11 和 20 共用 [settings.py](standard_Python/settings.py) 的 `resolution_key`。
+先确认各样本 QC 图和阈值，再运行 03。步骤参数放在各自脚本中，11 和 20 共用 [settings.py](00-workflow/standard_Python/settings.py) 的 `resolution_key`。
 
 | 步骤 | 操作 | 固定结果目录或中间对象 |
 | --- | --- | --- |
-| [01 读取](standard_Python/01_load.py) | 按视野读取，按需拆分 ROI。默认逐个读取，可调 `workers` | `00_adata_raw.h5ad` |
-| [02 质控](standard_Python/02_QC.py) | 所有样本及各样本的小提琴图、散点图、细胞表。生成并保留已填写的 `config/qc_thresholds.tsv` | `01_Data_QC`、`01_adata_qc.h5ad` |
-| [03 过滤](standard_Python/03_filter.py) | 按样本应用阈值，检查过滤后分布和保留率 | `02_Cell_filter`、`02_adata_filtered.h5ad` |
-| 10 [GPU](standard_Python/10_cluster_gpu.py) 或 [CPU](standard_Python/10_cluster_cpu.py) | 任选一个。归一化、按样本选高变基因、PCA、UMAP 和多分辨率 Leiden 聚类 | `03_adata_clustered.h5ad` |
-| [11 聚类图及 marker](standard_Python/11_markers.py) | 聚类和分组 UMAP、各视野空间图、比例图、各群差异表、Top 5 DotPlot、可选 GO | `03_Dimension_reduction_cluster`、`04_Marker_gene_analysis` |
-| [20 人工注释](standard_Python/20_annotation.py) | 先填 `config/celltype_annotation.tsv` 的 `celltype` 列，再输出注释 UMAP、分组 UMAP、各视野空间图及比例图表 | `05_Cell_type_annotation`、`04_adata_annotated.h5ad` |
+| [01 读取](00-workflow/standard_Python/01_load.py) | 按视野读取，按需拆分 ROI。默认逐个读取，可调 `workers` | `00_adata_raw.h5ad` |
+| [02 质控](00-workflow/standard_Python/02_QC.py) | 所有样本及各样本的小提琴图、散点图、细胞表。生成并保留已填写的 `config/qc_thresholds.tsv` | `01_Data_QC`、`01_adata_qc.h5ad` |
+| [03 过滤](00-workflow/standard_Python/03_filter.py) | 按样本应用阈值，检查过滤后分布和保留率 | `02_Cell_filter`、`02_adata_filtered.h5ad` |
+| 10 [GPU](00-workflow/standard_Python/10_cluster_gpu.py) 或 [CPU](00-workflow/standard_Python/10_cluster_cpu.py) | 任选一个。归一化、按样本选高变基因、PCA、UMAP 和多分辨率 Leiden 聚类 | `03_adata_clustered.h5ad` |
+| [11 聚类图及 marker](00-workflow/standard_Python/11_markers.py) | 聚类和分组 UMAP、各视野空间图、比例图、各群差异表、Top 5 DotPlot、可选 GO | `03_Dimension_reduction_cluster`、`04_Marker_gene_analysis` |
+| [20 人工注释](00-workflow/standard_Python/20_annotation.py) | 先填 `config/celltype_annotation.tsv` 的 `celltype` 列，再输出注释 UMAP、分组 UMAP、各视野空间图及比例图表 | `05_Cell_type_annotation`、`04_adata_annotated.h5ad` |
 
 02 默认以各样本基因数的 5% 和 99.5% 分位数、复杂度 0.8 和 0.99 生成建议值。03 严格排除等于边界的细胞。10 还会按 50 个总计数和 30 个表达细胞筛选，需结合面板大小核对。聚类对象的 `.raw` 保存这次筛选后的全基因对数表达，`.X`、`layers["counts"]` 和 `layers["scaled"]` 只对应高变基因。
 
-**选择聚类路线。** 有 NVIDIA GPU 时按 [GPU.yaml](envs/GPU.yaml) 准备独立环境，运行原版 RAPIDS 路线。没有 GPU 时在 `python-xenium` 环境运行 `python standard_Python/10_cluster_cpu.py`。两条路线写入同一对象，结果可能不同。完成 GPU 步骤后切回普通环境再运行 11。
+**选择聚类路线。** 有 NVIDIA GPU 时按 [GPU.yaml](envs/GPU.yaml) 准备独立环境，运行原版 RAPIDS 路线。没有 GPU 时在 `python-xenium` 环境运行 `python 00-workflow/standard_Python/10_cluster_cpu.py`。两条路线写入同一对象，结果可能不同。完成 GPU 步骤后切回普通环境再运行 11。
 
 ```sh
 conda env create -f envs/GPU.yaml
 conda activate xenium-gpu
-python standard_Python/10_cluster_gpu.py --device 0 --resolution 0.3 0.6 0.8 1.0
+python 00-workflow/standard_Python/10_cluster_gpu.py --device 0 --resolution 0.3 0.6 0.8 1.0
 conda activate python-xenium
-python standard_Python/11_markers.py
+python 00-workflow/standard_Python/11_markers.py
 ```
 
 **选择分辨率。** 默认生成 `res_0.3`、`res_0.6`、`res_0.8`、`res_1`，11 和 20 默认选择 `res_0.3`。切换时先重跑 11 并核对注释表。即使编号相同，重聚类后也需重新核对 marker。DotPlot 用 Nature 连续色、白底和外框，关闭内网格。
@@ -56,14 +56,14 @@ python standard_Python/11_markers.py
 
 ## 可独立运行的空间分析
 
-以下脚本都从 20 的注释对象开始。需要哪项就运行哪项，例如 `python standard_Python/52_proximity.py`。
+以下脚本都从 20 的注释对象开始。需要哪项就运行哪项，例如 `python 00-workflow/standard_Python/52_proximity.py`。
 
 | 入口 | 默认算法与解释 | 固定结果目录 |
 | --- | --- | --- |
-| [50 中心性](standard_Python/50_spatial.py) | 逐视野建立 Delaunay 图，输出度中心性、平均聚类系数和接近中心性。多视野按细胞类型取视野均值，再按样本比较 | `06_Spatial_statistics` |
-| [51 细胞邻域](standard_Python/51_neighborhood.py) | 统计 10 个最近邻的组成，用 MiniBatchKMeans 分别拟合 10 和 15 类 CN，输出富集热图、样本比例、空间图和 `05_adata_with_neighborhoods.h5ad` | `07_Cell_neighborhood` |
-| [52 邻近度](standard_Python/52_proximity.py) | 求 50 µm 内各类型邻居比例的样本均值，另算 0 至 200 µm 每 50 µm 环带内的邻居数中位数。环带左开右闭，保留零计数 | `08_Proximity_analysis` |
-| [53 最近邻](standard_Python/53_nearest_neighbor.py) | 找每个细胞最近的其他细胞，输出逐细胞距离、分布图、样本中位距离和组间箱线图 | `09_Nearest_neighbor` |
+| [50 中心性](00-workflow/standard_Python/50_spatial.py) | 逐视野建立 Delaunay 图，输出度中心性、平均聚类系数和接近中心性。多视野按细胞类型取视野均值，再按样本比较 | `06_Spatial_statistics` |
+| [51 细胞邻域](00-workflow/standard_Python/51_neighborhood.py) | 统计 10 个最近邻的组成，用 MiniBatchKMeans 分别拟合 10 和 15 类 CN，输出富集热图、样本比例、空间图和 `05_adata_with_neighborhoods.h5ad` | `07_Cell_neighborhood` |
+| [52 邻近度](00-workflow/standard_Python/52_proximity.py) | 求 50 µm 内各类型邻居比例的样本均值，另算 0 至 200 µm 每 50 µm 环带内的邻居数中位数。环带左开右闭，保留零计数 | `08_Proximity_analysis` |
+| [53 最近邻](00-workflow/standard_Python/53_nearest_neighbor.py) | 找每个细胞最近的其他细胞，输出逐细胞距离、分布图、样本中位距离和组间箱线图 | `09_Nearest_neighbor` |
 
 50 在不同坐标上建立三角网。坐标完全相同的细胞彼此相邻，并共享周围的邻居。少于三个不同坐标、坐标共线或仅含一个细胞类型的视野跳过中心性计算。
 
@@ -71,8 +71,8 @@ python standard_Python/11_markers.py
 
 ## R 单视野预览
 
-用 [Seurat.yaml](envs/Seurat.yaml) 创建并激活 `r-xenium`，执行 `Rscript preview_Seurat/01_preview.R`。默认读取样本表的第一个完整视野，可在[脚本](preview_Seurat/01_preview.R)开头改 `fov`。请保留细胞边界、转录本和细胞元数据。沿用 `LoadXenium`、细胞分割、`flip.xy = TRUE`、反向 Y 轴和 95% 分位数色阶上限，输出细胞表和 `nCount_Xenium` 空间图到 `results/01_Data_QC/Seurat/<视野>/`。这一步独立于 Python 的 ROI 拆分。
+用 [Seurat.yaml](envs/Seurat.yaml) 创建并激活 `r-xenium`，执行 `Rscript 00-workflow/preview_Seurat/01_preview.R`。默认读取样本表的第一个完整视野，可在[脚本](00-workflow/preview_Seurat/01_preview.R)开头改 `fov`。请保留细胞边界、转录本和细胞元数据。沿用 `LoadXenium`、细胞分割、`flip.xy = TRUE`、反向 Y 轴和 95% 分位数色阶上限，输出细胞表和 `nCount_Xenium` 空间图到 `01_Data_QC/Seurat/<视野>/`。这一步独立于 Python 的 ROI 拆分。
 
 ## 项目记录
 
-中间对象在 `data/processed/`，图表在 `results/` 的固定分析点目录。重跑复用同名文件，切换参数后只解读本次选择的样本、群和方法。图同时保存 PNG 和 PDF。按时间把参数、命令、人工判断和核对结果写入 [logs/README.md](logs/README.md)。版本和改动见[代码来源](SOURCES.md)。
+中间对象在 `00-data/processed/`，图表保存在项目根目录下的固定编号目录。重跑复用同名文件，切换参数后只解读本次选择的样本、群和方法。图同时保存 PNG 和 PDF。按时间把参数、命令、人工判断和核对结果写入 [logs/README.md](logs/README.md)。版本和改动见[代码来源](SOURCES.md)。

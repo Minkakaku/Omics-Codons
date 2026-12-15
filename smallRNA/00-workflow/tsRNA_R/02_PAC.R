@@ -1,0 +1,10 @@
+source("00-workflow/tsRNA_R/00_setup.R")
+library(seqpac)
+mat <- readRDS("00-data/processed/01_counts.rds")
+stopifnot(identical(colnames(mat),ids))
+# 按完整 Sample_ID 对齐，避免 S1 误匹配到 S10。
+pheno <- data.frame(Sample_ID=ids, Group=samples$Group, row.names=ids)
+pac <- make_PAC(pheno=pheno, counts=as.data.frame(mat,check.names=FALSE))
+pac <- PAC_norm(pac)
+pac <- PAC_summary(pac, norm="cpm", type="means", pheno_target=list("Group"), merge_pac=TRUE)
+saveRDS(pac,"00-data/processed/02_PAC.rds")

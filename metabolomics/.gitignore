@@ -1,6 +1,11 @@
 # 本地项目跟踪脚本、配置和 logs/README.md。
 /data/
 /results/
+/[0-9][0-9][-_]*/
+!/00-workflow/
+/Metabolomics/
+/Lipidomics/
+/targeted/
 /logs/*
 !/logs/README.md
 /docs/reports/

@@ -6,12 +6,12 @@
 
 | 我想做什么 | 从哪里开始 |
 | --- | --- |
-| 从 10x 矩阵做常规分析，使用 R | [Seurat 标准流程](scRNA/standard_Seurat/) |
-| 细分一类或几类已注释的细胞 | [Seurat 亚群分析](scRNA/subcluster_Seurat/) |
-| 用 Python 做常规分析 | [Scanpy 标准流程](scRNA/standard_Scanpy/) |
+| 从 10x 矩阵做常规分析，使用 R | [Seurat 标准流程](scRNA/00-workflow/standard_Seurat/) |
+| 细分一类或几类已注释的细胞 | [Seurat 亚群分析](scRNA/00-workflow/subcluster_Seurat/) |
+| 用 Python 做常规分析 | [Scanpy 标准流程](scRNA/00-workflow/standard_Scanpy/) |
 | 做通讯、富集、轨迹、CNV 或调控网络 | [单细胞下游分析](scRNA/METHODS.md) |
 | 从 Xenium 输出做质控、聚类、注释和空间分析 | [Xenium 标准流程](Xenium/README.md) |
-| 预览单张 Xenium 视野的计数分布 | [Seurat 空间图](Xenium/preview_Seurat/01_preview.R) |
+| 预览单张 Xenium 视野的计数分布 | [Seurat 空间图](Xenium/00-workflow/preview_Seurat/01_preview.R) |
 | 从 Space Ranger 做 Visium HD 分析 | [Seurat 和 Scanpy 两条路线](VisiumHD/README.md) |
 | 从 FASTQ 或计数表做差异、富集、WGCNA 或 Mfuzz | [Bulk RNA 测序](bulkRNA/README.md) |
 | 做小 RNA 计数、tRNA 匹配和 tRF 分类 | [小 RNA 与 tsRNA](smallRNA/README.md) |
@@ -23,10 +23,36 @@
 
 ## 使用约定
 
-- R 和 Python 分目录。按方法选择入口，可选分析按需执行。每个目录的 README 列出适用输入、参考库、运行命令和已验证范围。
-- 在项目根目录运行，参数和样本表放在 `config/`，原始输入和中间对象放在 `data/`。图形默认使用 `config/palette.yaml` 中的 Nature/NPG 配色。
-- `results/` 按分析步骤固定编号。重跑写回对应方法和比较组的同名文件，不额外创建轮次目录。切换参数后留意之前生成但本次未更新的文件。
+- 分析代码放在项目根目录的 `00-workflow/`，每套方法一个子目录。R 和 Python 分目录。按方法选择入口，可选分析按需执行。每个目录的 README 列出适用输入、参考库、运行命令和已验证范围。
+- 在项目根目录运行，参数和样本表放在 `config/`，原始输入、参考库、中间对象和输入汇总统一放在 `00-data/`。图形默认使用 `config/palette.yaml` 中的 Nature/NPG 配色。
+- 按分析点把固定编号目录直接放在项目根目录，运行到该步时才创建。重跑写回对应方法和比较组的同名文件，不额外创建轮次目录。切换参数后留意之前生成但本次未更新的文件。
 - `logs/README.md` 是项目的操作总记录。项目数据、个性化修改和结果留在本地。
+
+### 单细胞项目示例
+
+```text
+<project>/
+├── 00-data/
+│   ├── raw/
+│   ├── reference/
+│   ├── processed/
+│   └── summary/
+├── 00-workflow/
+│   ├── standard_Seurat/
+│   ├── standard_Scanpy/
+│   ├── subcluster_Seurat/
+│   └── ...
+├── 01-Data_QC/
+├── 02-Cell_filter/
+├── ...
+├── config/
+├── docs/reports/
+├── envs/
+├── logs/README.md
+└── README.md
+```
+
+在项目根目录执行 `Rscript 00-workflow/standard_Seurat/01_QC.R`。单细胞的 `00-data/summary/` 保存输入汇总，`01-Data_QC/` 保存过滤前的质控图。数据与编号结果目录由 Git 忽略。已有项目继续使用原来记录的版本，更新公共库不会搬动历史输出。
 
 ## 获取公共库
 
@@ -46,7 +72,7 @@ git clone https://github.com/Minkakaku/Omics-Codons.git
 python .agents/skills/omics-project/scripts/new_project.py scRNA 'D:\Projects\study_a'
 ```
 
-脚本从本地已提交的同一版本导出指定组学和 `omics-project` skill，建立本地 Git，暂存模板，在 `logs/README.md` 登记来源提交。项目内已有样本表模板、Nature/NPG 配色、数据目录和结果目录。它不会联网、启动分析或覆盖已有项目。需要最新模板时先同步公共库。
+脚本从本地已提交的同一版本导出指定组学和 `omics-project` skill，建立本地 Git，暂存模板，在 `logs/README.md` 登记来源提交。项目包含 `00-workflow/`、`00-data/` 下的四个子目录、样本表模板、Nature/NPG 配色和操作总记录。它不会联网、启动分析或覆盖已有项目。需要最新模板时先同步公共库。
 
 在 Codex 中打开新项目根目录即可继续用 `$omics-project`。已有项目可以单独复制整个 [omics-project 目录](.agents/skills/omics-project/) 到项目的 `.agents/skills/omics-project/`，先核对已有版本。只需要代码模板时也可手动导出。
 
@@ -56,6 +82,7 @@ python .agents/skills/omics-project/scripts/new_project.py scRNA 'D:\Projects\st
 
 ```sh
 mkdir my_project && git -C Omics-Codons archive HEAD:scRNA | tar -x -C my_project
+mkdir -p my_project/00-data/{raw,reference,processed,summary} my_project/docs/reports
 git -C my_project init
 git -C Omics-Codons rev-parse HEAD
 ```

@@ -1,5 +1,5 @@
-counts: data/raw/asv_counts.tsv
-taxonomy: data/raw/taxonomy.tsv
+counts: 00-data/raw/asv_counts.tsv
+taxonomy: 00-data/raw/taxonomy.tsv
 permutations: 999
 seed: 123
 contrast: all  # 也可以填 EXP-vs-CON
@@ -7,7 +7,7 @@ contrast: all  # 也可以填 EXP-vs-CON
 metric: observed_features  # 或 shannon
 color: group
 rarefaction_step: 200
-alpha_table: results/02_alpha/indices.tsv
+alpha_table: 02_alpha/indices.tsv
 table_pairwise_test_method: wilcox.test
 table_pairwise_test_p_adjust_method: BH
 plot_pairwise_test: "False"
@@ -17,8 +17,8 @@ plot_pairwise_test_p_adjust_method: BH
 plot_global_test: "False"
 plot_global_test_method: kruskal.test
 group: all
-reabundance: results/01_ASV/genus_relative.tsv
+reabundance: 01_ASV/genus_relative.tsv
 p_cutoff: 0.05
 r_cutoff: 0.6
-funguild_results: data/raw/funguild.tsv
-fastp_json: data/raw/sample_fastp.json
+funguild_results: 00-data/raw/funguild.tsv
+fastp_json: 00-data/raw/sample_fastp.json

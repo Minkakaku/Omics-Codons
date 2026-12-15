@@ -1,12 +1,12 @@
 workflow: Metabolomics  # Metabolomics 或 Lipidomics
 organism: hsa
-data_file: data/raw/features.tsv
-istd_file: data/raw/internal_standards.tsv
-pos_png: data/raw/positive.png
-neg_png: data/raw/negative.png
-db_dir: data/reference
-kegg_dir: data/reference/kegg.dir/
-pathway_list: data/reference/pathways.tsv
+data_file: 00-data/raw/features.tsv
+istd_file: 00-data/raw/internal_standards.tsv
+pos_png: 00-data/raw/positive.png
+neg_png: 00-data/raw/negative.png
+db_dir: 00-data/reference
+kegg_dir: 00-data/reference/kegg.dir/
+pathway_list: 00-data/reference/pathways.tsv
 pca_scale: true
 diff_method: T test  # T test、Paired-T test 或 significance_B
 p_method: BH

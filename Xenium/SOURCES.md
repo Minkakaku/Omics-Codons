@@ -2,9 +2,9 @@
 
 | 入口 | 来源 | 版本 |
 | --- | --- | --- |
-| [Python 标准流程](standard_Python/) | Minkakaku/Python_Xenium 的主分支，含读取、QC、过滤、RAPIDS、marker、注释和四项空间分析 | `6c6cab8134a05fa2c5e1f6ae1ee977dc7c479fe3` |
-| [DotPlot](standard_Python/11_markers.py) | 同仓库 `agent/standardize-analysis-template` 分支的 NPG 连续色、最小点面积、外框和关闭内网格 | `53cefb1fabd9069295d3174a5a3660a6fa1ae3e1` |
-| [Seurat 预览](preview_Seurat/01_preview.R) | [bio-coding 的 Xenium_fun.R](https://github.com/Minkakaku/bio-coding/blob/73eb4aee584d0f2e6ff9a99cb66a2eb5bc20af39/transcriptomics/spatial/Spatial_transcriptom/Xenium_fun.R) | `73eb4aee584d0f2e6ff9a99cb66a2eb5bc20af39` |
+| [Python 标准流程](00-workflow/standard_Python/) | Minkakaku/Python_Xenium 的主分支，含读取、QC、过滤、RAPIDS、marker、注释和四项空间分析 | `6c6cab8134a05fa2c5e1f6ae1ee977dc7c479fe3` |
+| [DotPlot](00-workflow/standard_Python/11_markers.py) | 同仓库 `agent/standardize-analysis-template` 分支的 NPG 连续色、最小点面积、外框和关闭内网格 | `53cefb1fabd9069295d3174a5a3660a6fa1ae3e1` |
+| [Seurat 预览](00-workflow/preview_Seurat/01_preview.R) | [bio-coding 的 Xenium_fun.R](https://github.com/Minkakaku/bio-coding/blob/73eb4aee584d0f2e6ff9a99cb66a2eb5bc20af39/transcriptomics/spatial/Spatial_transcriptom/Xenium_fun.R) | `73eb4aee584d0f2e6ff9a99cb66a2eb5bc20af39` |
 
 整理时把原有步骤展开为编号脚本，保留原有九个结果目录、GPU 参数和中间对象名。新增 Scanpy CPU 路线，按样本保留 QC 阈值，按分辨率区分注释表。原来自动运行的 Enrichr 富集改为显式开启。
 

@@ -1,11 +1,11 @@
 level: protein  # protein 或 PTM
 search_soft: MaxQuant
-protein_file: data/raw/proteinGroups.txt
-ptm_file: data/raw/sites.txt
-evidence_file: data/raw/evidence.txt
-summary_file: data/raw/summary.txt
-db_dir: data/reference
-modifications: data/reference/modifications.tsv
+protein_file: 00-data/raw/proteinGroups.txt
+ptm_file: 00-data/raw/sites.txt
+evidence_file: 00-data/raw/evidence.txt
+summary_file: 00-data/raw/summary.txt
+db_dir: 00-data/reference
+modifications: 00-data/reference/modifications.tsv
 modified_type: Phosphorylation (STY)
 normalized_file: ""  # PTM 可指定配套蛋白归一化表
 matrix: ""  # 已归一化的 log2 定量表，填入后可从 02 开始

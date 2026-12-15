@@ -2,7 +2,7 @@
 
 从 [原 seqpac 脚本](https://github.com/Minkakaku/bio-coding/tree/73eb4aee584d0f2e6ff9a99cb66a2eb5bc20af39/transcriptomics/small_rna/seqac%E5%8C%85tsRNA%E5%88%86%E7%B1%BB%E5%88%86%E6%9E%90) 整理。按完整样本名匹配计数和分组，保留取并集的计数方法及注释表，按每组比较保存三联图。
 
-从公共库导出本目录后，在独立项目根目录执行命令。先按文件表头填写 [config](config/) 里的空表，保留列名和大小写。
+从项目根目录运行 [00-workflow/](00-workflow/) 中的脚本。先按文件表头填写 [config](config/) 里的空表，保留列名和大小写。
 
 ~~~bash
 conda env create -f envs/smallRNA.yaml
@@ -21,22 +21,22 @@ Rscript -e 'BiocManager::install("seqpac", ask=FALSE, update=FALSE)'
 
 | `input` | 输入与处理 |
 | --- | --- |
-| `matrix` | `data/raw/counts.tsv` 第一列是唯一序列，其余列是与样本名匹配的非负整数计数。此时样本表的 fastq 可留空 |
+| `matrix` | `00-data/raw/counts.tsv` 第一列是唯一序列，其余列是与样本名匹配的非负整数计数。此时样本表的 fastq 可留空 |
 | `union` | 每个样本提供已去接头的单端 FASTQ，ShortRead 按序列取并集，未检出填 0 |
 | `seqpac` | 每个样本提供原始单端 .fastq 或 .fastq.gz。按实际建库方式设置 `parse`，默认 `default_neb`。不同样本的文件基本名必须唯一。seqpac 默认仅保留至少两个独立样本检出的序列，与 union 对低频序列的处理不同 |
 
-将同一版本、标识符相互匹配的 tRNA 序列和二级结构放在 `data/reference/tRNA.fa` 与 `data/reference/tRNA.ss`。配置中可调比对错配数、末端范围、环宽和显示数量。
+将同一版本、标识符相互匹配的 tRNA 序列和二级结构放在 `00-data/reference/tRNA.fa` 与 `00-data/reference/tRNA.ss`。配置中可调比对错配数、末端范围、环宽和显示数量。
 
 ~~~bash
-Rscript tsRNA_R/01_counts.R
-Rscript tsRNA_R/02_PAC.R
-Rscript tsRNA_R/03_tRNA_class.R
-Rscript tsRNA_R/04_annotation_plots.R
+Rscript 00-workflow/tsRNA_R/01_counts.R
+Rscript 00-workflow/tsRNA_R/02_PAC.R
+Rscript 00-workflow/tsRNA_R/03_tRNA_class.R
+Rscript 00-workflow/tsRNA_R/04_annotation_plots.R
 ~~~
 
-01 写出 `results/01_counts/` 中的计数表、样本质控和读数图。02 建立 PAC 对象并做 CPM 归一化。03 匹配 tRNA 并分类。中间对象位于 `data/processed/`，其中 03 可直接用于重复作图。
+01 写出 `01_counts/` 中的计数表、样本质控和读数图。02 建立 PAC 对象并做 CPM 归一化。03 匹配 tRNA 并分类。中间对象位于 `00-data/processed/`，其中 03 可直接用于重复作图。
 
-04 在 `results/04_annotation/` 保存完整注释、逐序列 tRF 原始计数、带注释的矩阵和类型汇总。每个比较各有一张表达量、log2FC 与类别占比的三联图。log2FC 按 Case/Control 描述表达变化，未做差异显著性检验。
+04 在 `04_annotation/` 保存完整注释、逐序列 tRF 原始计数、带注释的矩阵和类型汇总。每个比较各有一张表达量、log2FC 与类别占比的三联图。log2FC 按 Case/Control 描述表达变化，未做差异显著性检验。
 
 用 seqpac 示例参考构造了 6 个模拟样本，分别包含 S1 和 S10。本次模拟中每条序列都在至少两个样本出现。矩阵、已去接头 FASTQ 和带 NEB 接头的 FASTQ 三种入口的计数完全一致。188 条序列完成分类，176 条归入 tRF，逐样本原始计数和类别合计均与输入核对。
 

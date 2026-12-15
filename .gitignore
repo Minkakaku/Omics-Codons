@@ -3,6 +3,8 @@
 !**/data/**/.gitkeep
 **/results/**
 !**/results/.gitkeep
+/*/[0-9][0-9][-_]*/
+!/*/00-workflow/
 **/logs/**
 !**/logs/.gitkeep
 !**/logs/README.md
