@@ -142,11 +142,12 @@ obj <- Seurat::RunPCA(
 elbow <- save_pca_elbow(
   obj, file.path(CLUSTER_DIR, "PCA_elbow")
 )
-dims <- intersect(resolve_cluster_dims(elbow), seq_len(ncol(Embeddings(obj, "pca"))))
+all_pcs <- seq_len(ncol(Embeddings(obj, "pca")))
+dims <- intersect(resolve_cluster_dims(elbow), all_pcs)
 if (length(dims) < 2L) stop("可用 PC 少于 2 个，请检查数据与 dims。")
 cluster_reduction <- "pca"
 
-# 多样本时可在 sketch PCA 上做 Harmony；单样本跳过。
+# 多样本 Harmony 使用实际算出的全部 PC，建图和 UMAP 再按 dims 选维。
 if (CLUSTER$batch_method == "harmony" &&
     length(unique(obj[[]][[CLUSTER$batch_col]])) > 1) {
   require_optional("harmony")
@@ -154,7 +155,7 @@ if (CLUSTER$batch_method == "harmony" &&
     obj,
     group.by.vars = CLUSTER$batch_col,
     reduction.use = "pca",
-    dims.use = dims,
+    dims.use = all_pcs,
     reduction.save = "harmony"
   )
   cluster_reduction <- "harmony"
@@ -176,7 +177,7 @@ if (cluster_reduction != "pca") {
   obj <- Seurat::RunUMAP(
     obj,
     reduction = cluster_reduction,
-    dims = seq_along(dims),
+    dims = dims,
     reduction.name = "umap.cluster",
     seed.use = SEED
   )
@@ -186,7 +187,7 @@ if (cluster_reduction != "pca") {
 obj <- Seurat::FindNeighbors(
   obj,
   reduction = cluster_reduction,
-  dims = if (cluster_reduction == "harmony") seq_along(dims) else dims,
+  dims = dims,
   verbose = FALSE
 )
 obj <- Seurat::FindClusters(
@@ -297,7 +298,7 @@ save_results_note(
       "；HVG = ", CLUSTER$nfeatures, "。"
     ),
     paste0(
-      "- 自动选择 PC：",
+      "- 聚类和 UMAP 使用的 PC 为 ",
       paste(settings$dims, collapse = ", "), "。"
     ),
     paste0(
@@ -305,7 +306,7 @@ save_results_note(
       "；resolution = ", settings$resolution, "。"
     ),
     "- PCAtools 和 nFactors 结果见 PCA_elbow_selection.csv。",
-    "- ProjectData 使用带 feature loadings 的 PCA 投射全部 bin。",
-    "- Harmony 如启用，只用于多样本 sketch 聚类；投射模型仍使用 PCA。"
+    if (cluster_reduction == "harmony") paste0("- Harmony 使用实际算出的全部 ", length(all_pcs), " 个 PC 整合。"),
+    if (use_sketch) "- ProjectData 使用带 feature loadings 的 PCA 投射全部 bin。"
   )
 )

@@ -8,8 +8,8 @@ nfeatures <- 3000
 regress <- "percent.mt"
 scale_features <- "variable"  # NormalizeData 可选 all
 sct_method <- ""              # 可指定 glmGamPoi
-npcs <- 30
-dims <- 1:30
+npcs <- 30  # PCA 计算上限，Harmony 使用实际算出的全部 PC
+dims <- 1:30  # 建图和 UMAP 选维，CCA 也使用此设置
 resolution <- 0.5
 stopifnot(mode %in% c("full", "pca", "from_pca", "redraw"),
           normalization %in% c("SCT", "NormalizeData"), batch_method %in% c("none", "harmony", "cca"))
@@ -63,7 +63,8 @@ if (mode == "redraw") {
 }
 
 if (mode != "pca") {
-  dims <- intersect(dims, seq_len(ncol(Embeddings(sub, "pca"))))
+  all_pcs <- seq_len(ncol(Embeddings(sub, "pca")))
+  dims <- intersect(dims, all_pcs)
   if (!length(dims)) stop("请检查 PCA 维数。")
   if (mode != "redraw" || !"umap.pca" %in% Reductions(sub)) {
     sub <- RunUMAP(sub, reduction = "pca", dims = dims, reduction.name = "umap.pca",
@@ -77,7 +78,7 @@ if (mode != "pca") {
     reduction <- "pca"
     if (length(unique(sub[[batch_col, drop = TRUE]])) < 2) batch_method <- "none"
     if (batch_method == "harmony") {
-      sub <- harmony::RunHarmony(sub, group.by.vars = batch_col, reduction.use = "pca", dims.use = dims)
+      sub <- harmony::RunHarmony(sub, group.by.vars = batch_col, reduction.use = "pca", dims.use = all_pcs)
       reduction <- "harmony"
     } else if (batch_method == "cca") {
       reduction <- "subcluster.integrated.cca"

@@ -12,8 +12,8 @@ sct_method <- ""           # 可指定 glmGamPoi
 nfeatures <- 3000
 regress <- "percent.mt"
 scale_features <- "variable" # NormalizeData 可选 all
-npcs <- 20
-dims <- 1:20
+npcs <- 20  # PCA 计算上限，Harmony 使用实际算出的全部 PC
+dims <- 1:20  # 建图和 UMAP 选维，锚点整合和 CCA 也使用此设置
 resolution <- 0.4
 stopifnot(mode %in% c("full", "pca", "from_pca", "recluster", "batch_umap", "redraw", "contamination"),
           normalization %in% c("SCT", "NormalizeData"), batch_method %in% c("harmony", "none", "cca", "sct_integration"))
@@ -107,7 +107,8 @@ if (mode %in% c("full", "recluster", "pca")) {
 # 记录校正前 UMAP，批次补图时保留原有聚类与校正后坐标。
 run_cluster <- mode %in% c("full", "recluster", "from_pca")
 if (run_cluster || mode == "batch_umap") {
-  dims <- intersect(dims, seq_len(ncol(Embeddings(sc, "pca"))))
+  all_pcs <- seq_len(ncol(Embeddings(sc, "pca")))
+  dims <- intersect(dims, all_pcs)
   if (!length(dims)) stop("请检查 PCA 维数。")
   sc <- RunUMAP(sc, reduction = "pca", dims = dims, reduction.name = "umap.pca",
                 reduction.key = "UMAPPCA_", seed.use = 1001, verbose = FALSE)
@@ -116,7 +117,7 @@ if (run_cluster || mode == "batch_umap") {
 if (run_cluster) {
   reduction <- "pca"
   if (batch_method == "harmony") {
-    sc <- harmony::RunHarmony(sc, group.by.vars = batch_col, reduction.use = "pca", dims.use = dims)
+    sc <- harmony::RunHarmony(sc, group.by.vars = batch_col, reduction.use = "pca", dims.use = all_pcs)
     reduction <- "harmony"
   } else if (batch_method == "cca") {
     reduction <- "integrated.cca"
@@ -144,8 +145,9 @@ if (run_cluster) {
   dim_range <- if (all(diff(dims) == 1)) paste0(min(dims), ":", max(dims)) else paste(dims, collapse = ",")
   params <- list(cells = ncol(sc), samples = length(unique(sc$orig.ident)), normalization = normalization,
                  sct_features = nfeatures, regress_vars = paste(regress, collapse = ","),
-                 batch_method = batch_method, batch_group = batch_col, pca_dims = ncol(Embeddings(sc, "pca")),
+                 batch_method = batch_method, batch_group = batch_col, pca_dims = length(all_pcs),
                  clustering_dims = dim_range, resolution = resolution, clusters = nrow(counts))
+  if (reduction == "harmony") params$harmony_dims <- ncol(Embeddings(sc, "harmony"))
   write.csv(data.frame(parameter = names(params), value = unlist(params)),
             file.path(cluster_dir, "clustering_parameters.csv"), row.names = FALSE)
   write.csv(as.data.frame(table(cluster = sc$seurat_clusters)), file.path(cluster_dir, "cluster_cell_counts.csv"), row.names = FALSE)

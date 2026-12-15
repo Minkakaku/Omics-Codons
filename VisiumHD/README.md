@@ -20,6 +20,8 @@ S02	EXP	00-data/raw/S02/outs	bins	NA	NA	NA
 python 00-workflow/standard_Scanpy/00_spaceranger.py --config config/spaceranger.yaml --dry-run
 ~~~
 
+Seurat 和 Scanpy 标准聚类默认最多计算 50 个 PC。启用 Harmony 时，整合使用实际算出的全部 PC。建图和 UMAP 按拐点或手动设置的维度选择，Seurat 使用 `dims`，Scanpy 使用 `n_pcs`。Seurat 的 ProjectData 仍用 PCA 投射。
+
 ## R · Seurat
 
 ~~~sh

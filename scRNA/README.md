@@ -93,6 +93,7 @@ S02	EXP	00-data/raw/S02/outs/filtered_feature_bc_matrix.h5
 
 ### 全局和亚群的共同选项
 
+- `npcs` 控制 PCA 计算上限，全局默认 20，亚群默认 30。Harmony 默认整合对象中实际算出的全部 PC，`from_pca` 也按保存的 PCA 列数整合。例如算出 50 个 PC，设 `dims <- 1:20`，Harmony 用全部 50 个，建图和 UMAP 用前 20 个。全局聚类的 `clustering_parameters.csv` 分别记录 `pca_dims`、启用 Harmony 时的 `harmony_dims` 和 `clustering_dims`。
 - 分步运行的图在各自结果目录的 `stepwise/`，对象在 `00-data/processed/rds/stepwise/`，亚群对象按母群分开。
 - 全局 05 和亚群 03 默认保留所有群。用 `remove_clusters <- c("8", "12")` 指定要移除的群，再按需开启 `rerun_neighbors_clusters` 和 `rerun_umap`。对象会保留清理前的群编号，注释沿用原编号对应的标签。移除的群和细胞数写入 `*_removed_clusters.csv`。
 - 全局 06 和亚群 04 都先输出全体的样本、分组堆叠图、计数表、比例表和桑基图，再按 `comparisons` 单独生成每组比较。例如 `list(c("CON", "EXP"), c("CON", "Drug"))` 输出带 `CON_vs_EXP` 和 `CON_vs_Drug` 后缀的两套结果。缺组时提示并跳过该比较。只要全体结果可设为 `list()`。
@@ -114,6 +115,7 @@ S02	EXP	00-data/raw/S02/outs/filtered_feature_bc_matrix.h5
 | [08_gene_expression.py](00-workflow/standard_Scanpy/08_gene_expression.py) | 可选，修改基因列表后画 UMAP 和小提琴图 | `07-Gene_visualization` |
 
 - 01 使用所有样本的基因交集。细胞 ID 为 `样本名:条形码`，另存 `obs["barcode"]`。原版 Python 样本表也可沿用 `raw`、`sample`、`group` 列，从 `00-data/raw/<raw>/outs/` 读取。将 `copy_cellranger_outputs` 改为 `True` 可复制已有的报告、cloupe 和 MTX 目录。
+- 04 使用 Scanpy 默认的 PCA 计算数，通常为 50，数据较小时以 `adata.obsm["X_pca"].shape[1]` 为准。启用 Harmony 时传入完整的 `X_pca`，再用 `n_pcs` 指定的维数建图，默认取前 30 个。
 - 06 的 CellTypist 分支默认将模型输入换算为每细胞总量 10,000 的 log1p 表达。设置 `normalize_celltypist = False` 可直接传入原始对数表达。06 将样本及分组比例表、堆叠图写入 `06-Cell_proportion`，多组时另画组间比较。07 单独重画时更新同一目录。仅两组时报告 Mann–Whitney U 检验的原始 p 值，独立样本不足时不宜作显著性解释。
 
 注释结果为 `00-data/processed/04_adata_annotated.h5ad`。其中 `.raw` 是过滤后全基因的归一化对数表达，`.X` 是缩放后的高变基因表达，`layers["counts"]` 仅保留高变基因的计数。全基因过滤后计数见 `00-data/processed/02_adata_filtered.h5ad`。跨语言传递时需按细胞 ID 对齐样本、注释和表达层。
