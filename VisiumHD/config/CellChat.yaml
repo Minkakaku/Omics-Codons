@@ -1,0 +1,11 @@
+# 一个或多个完整切片合建通信网络，距离按切片分别计算。
+species: human   # human 或 mouse
+samples: []      # 留空使用全部切片。按组分别跑时每次只选同一组的样本名。
+analysis: all    # 结果子目录名。按组运行时用组名区分。
+min_bins: 10
+interaction_range_um: 250
+nboot: 100
+patterns: 3
+# 空列表表示用全部检出的通路或配体受体对。可手动指定来控制图的数量。
+pathways: []
+pairs: []

@@ -26,6 +26,7 @@ MARKERS$assay <- VISIUM_HD$assay
 SPATIAL_PLOT <- cfg$spatial_plot
 SPATIAL_FEATURES <- unlist(cfg$spatial_features)
 BANKSY <- cfg$banksy
+BANKSY$use_agf <- isTRUE(BANKSY$use_agf)
 RCTD <- cfg$rctd
 SPATIAL_STATS <- cfg$spatial_stats
 NEIGHBORHOOD <- cfg$neighborhood

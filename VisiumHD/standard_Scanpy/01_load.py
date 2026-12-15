@@ -54,10 +54,13 @@ def read_binned_sample(spaceranger_dir, sample, group, bin_size=8, microns_per_u
 
 # 从 Space Ranger scalefactors 中读取像素到 µm 的换算；显式配置可覆盖该值。
 def read_microns_per_pixel(outs, bin_size=None):
-    candidates = sorted((Path(outs) / "binned_outputs").glob("square_*um/spatial/scalefactors_json.json"))
+    candidates = [Path(outs) / "segmented_outputs/spatial/scalefactors_json.json"]
+    candidates.extend(sorted((Path(outs) / "binned_outputs").glob("square_*um/spatial/scalefactors_json.json")))
     if bin_size is not None:
         candidates = [Path(outs) / "binned_outputs" / f"square_{int(bin_size):03d}um/spatial/scalefactors_json.json"]
     for path in candidates:
+        if not path.is_file():
+            continue
         value = json.loads(path.read_text(encoding="utf-8")).get("microns_per_pixel")
         if value is not None:
             return float(value)
@@ -74,9 +77,15 @@ def read_segmented_sample(spaceranger_dir, sample, group, table_key, shape_key, 
         load_segmentations_only=True,
         load_all_images=False,
     )
+    if table_key not in sdata.tables or shape_key not in sdata.shapes:
+        raise ValueError(f"{sample} 分割表可选 {list(sdata.tables)}，轮廓可选 {list(sdata.shapes)}")
     adata = sdata.tables[str(table_key)].copy()
     shapes = sdata.shapes[str(shape_key)]
-    instance_key = adata.uns.get("spatialdata_attrs", {}).get("instance_key", "instance_id")
+    attrs = adata.uns.get("spatialdata_attrs", {})
+    region_key = attrs.get("region_key")
+    if region_key and set(adata.obs[region_key].astype(str)) != {shape_key}:
+        raise ValueError(f"{sample} 的分割计数与所选轮廓不对应。")
+    instance_key = attrs.get("instance_key", "instance_id")
     centroids = shapes.geometry.centroid
     centroid_table = pd.DataFrame(
         {"x": centroids.x.to_numpy(), "y": centroids.y.to_numpy()},

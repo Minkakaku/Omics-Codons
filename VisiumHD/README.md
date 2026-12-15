@@ -43,11 +43,46 @@ Rscript standard_Seurat/01_load_QC.R
 | 方法 | 输入与输出 | 固定结果目录 |
 | --- | --- | --- |
 | [06 RCTD](standard_Seurat/06_RCTD.R) | 准备 data/reference/scrna_reference.rds，默认取 RNA counts 和 cell_type。使用 spacexr 的 doublet 模式，输出首选标签、两类权重、图和对象 | 06_rctd |
-| [07 BANKSY](standard_Seurat/07_BANKSY.R) | 默认 λ 为 0.8，k 为 50。按样本计算组织域，输出空间图、域计数与 RDS | 07_banksy_domains |
+| [07 BANKSY](standard_Seurat/07_BANKSY.R) | 默认 λ 为 0.8，k 为 50。各切片单独建邻域再联合聚类，保留原聚类，输出空间图、域计数与 RDS | 07_banksy_domains |
 | [08 Moran’s I](standard_Seurat/08_spatial_statistics.R) | 每张切片单独计算最多 2,000 个高变基因的空间自相关，输出排名、前 12 个基因和表达图。大切片请提前评估内存 | 08_spatial_statistics |
 | [09 邻域组成](standard_Seurat/09_neighborhood.R) | 每张切片取 20 个邻居，导出相对切片标签背景的 log2 富集与热图 | 09_neighborhood |
 
-06 使用 [dmcable/spacexr](https://github.com/dmcable/spacexr) 的 Reference、SpatialRNA 和 run.RCTD 接口。07 需另装 [Banksy](https://bioconductor.org/packages/Banksy/) 和 [SeuratWrappers](https://github.com/satijalab/seurat-wrappers)。这两个步骤独立于主流程。
+06 使用 [dmcable/spacexr](https://github.com/dmcable/spacexr) 的 Reference、SpatialRNA 和 run.RCTD 接口。07 直接调用 [Banksy](https://bioconductor.org/packages/Banksy/) 和 SummarizedExperiment。默认使用邻域均值，设置 `banksy.use_agf: true` 可加入一阶方向梯度。内存用量随 bin 数和高变基因数增加，运行前请预估矩阵大小。
+
+### 可选的空间通信和 KEGG 富集
+
+空间通信从 04 的注释对象开始。核对 [CellChat.yaml](config/CellChat.yaml) 的物种、样本和分析名。默认联合所选切片估计一套分泌信号网络，距离按切片分别计算。各片的图展示该网络在对应切片上的位置。若要分组建网，逐组填写 `samples` 和 `analysis`，每组从 10 开始运行。输出在 `results/10_spatial_CellChat/<analysis>/`。bin 可能混合多类细胞，网络结果需要结合组织学解释。
+
+| 步骤 | 依赖与输出 |
+| --- | --- |
+| [10 空间 CellChat](optional_Seurat/10_spatial_CellChat.R) | 从 04 读取完整空间表达，按条形码对齐坐标。保存网络对象、互作表、通路清单、数量和强度矩阵 |
+| [11 网络图](optional_Seurat/11_CellChat_networks.R) | 读取 10 的对象，画总网络、分发送者环图、传出和传入热图 |
+| [12 切片通信图](optional_Seurat/12_CellChat_spatial.R) | 读取 10 的对象和互作表。每片画通路图和配体受体表达图。单基因配体与受体另画二值图，阈值 0.05 |
+| [13 通信模式](optional_Seurat/13_CellChat_patterns.R) | 读取 10 的对象，输出 NMF 贡献热图、河流图、点图、功能与结构相似性全图和分面图 |
+| [14 marker KEGG](optional_Seurat/14_marker_KEGG.R) | 只需要 03 的 marker，逐群导出富集表和前 10 条显著通路的 DotPlot，保存在 `results/03_markers/KEGG/` |
+
+12 默认画全部通路和互作，图量较大时从 10 的表中选择 `pathways` 和 `pairs`。13 的 `patterns` 至少为 2，不能超过标签数或通路数，少于 5 条通路时跳过相似性嵌入。
+
+14 默认读取本地制表符分隔的 `data/reference/KEGG.tsv`，列为 `pathway`、`term`、`gene`，每行一个通路编号、名称和基因符号。背景为参考中有注释的基因。使用完整参考，避免只提供待测基因。需要从 KEGG 下载物种注释时显式加 `--online human` 或 `--online mouse`，另装对应的 org.Hs.eg.db 或 org.Mm.eg.db。
+
+按需在 R 中安装相应依赖。CellChat 绘图使用 2.2 系列接口。
+
+~~~r
+remotes::install_github("dmcable/spacexr")  # 06
+BiocManager::install(c("Banksy", "SummarizedExperiment"))  # 07
+BiocManager::install(c("ComplexHeatmap", "BiocNeighbors"))  # 10 至 13
+install.packages(c("NMF", "ggalluvial", "uwot"))
+remotes::install_github("jinworks/CellChat")
+BiocManager::install("clusterProfiler")  # 14
+~~~
+
+例如从 04 生成网络和总览图，另从 03 做本地 KEGG 富集。
+
+~~~sh
+Rscript optional_Seurat/10_spatial_CellChat.R
+Rscript optional_Seurat/11_CellChat_networks.R
+Rscript optional_Seurat/14_marker_KEGG.R
+~~~
 
 ## Python · Scanpy
 
@@ -58,7 +93,7 @@ python standard_Scanpy/01_load.py
 python standard_Scanpy/02_QC.py
 ~~~
 
-参数见 [Scanpy.yaml](config/Scanpy.yaml)。方形 bin 按条形码对齐表达矩阵和坐标。分析 Space Ranger v4 分割结果时将 input_mode 改为 segmented，填入本次 spatialdata_io 读取产生的 table_key、shape_key 和每坐标单位的微米数 microns_per_unit。两种单元需分开分析。图像位置保存在 spatial，距离统计使用 spatial_um。
+参数见 [Scanpy.yaml](config/Scanpy.yaml)。方形 bin 按条形码对齐表达矩阵和坐标。分析 Space Ranger v4 分割结果时将 input_mode 改为 segmented，填写 spatialdata_io 产生的 table_key、shape_key。分割模式优先从 segmented_outputs 的比例文件读取 microns_per_pixel，缺失时查找方形 bin 的比例文件。可在样本表用 microns_per_unit 明确指定换算值。两种单元需分开分析。图像位置保存在 spatial，距离统计使用 spatial_um。
 
 | 步骤 | 内容 | 固定结果目录或中间对象 |
 | --- | --- | --- |
@@ -68,13 +103,30 @@ python standard_Scanpy/02_QC.py
 | 04 [CPU](standard_Scanpy/04_cluster_cpu.py) 或 [GPU](standard_Scanpy/04_cluster_gpu.py) | 标准化、HVG、PCA 自动拐点、可选 Harmony、UMAP 和四档 Leiden | 03_Dimension_reduction_cluster |
 | [05 聚类与 marker](standard_Scanpy/05_cluster_markers.py) | 总体和分组 UMAP、逐片空间图、计数、比例、Wilcoxon 正向 marker 和 DotPlot | 04_Marker_gene_analysis |
 | [06 人工注释](standard_Scanpy/06_annotation.py) | 默认填写 config/cluster_annotation_Scanpy_res_0.7.tsv 的 celltype。输出注释图、比例表和 spatial_genes 表达图 | 05_Bin_annotation |
-| [07 空间统计](standard_Scanpy/07_spatial_statistics.py) | 每片 kNN 中心性，可在 moran_genes 填待查基因做 Moran’s I | 06_Spatial_statistics |
+| [07 空间统计](standard_Scanpy/07_spatial_statistics.py) | 每片 kNN 中心性，按组等权汇总有该标签的切片并记录片数。可在 moran_genes 填待查基因做 Moran’s I | 06_Spatial_statistics |
 | [08 细胞邻域](standard_Scanpy/08_cell_neighborhood.py) | k 为 10，分别聚为 10 和 15 类。输出组成、富集热图、空间图、箱线图、组内合并比例流图和对象 | 07_Cell_neighborhood |
-| [09 邻近度](standard_Scanpy/09_proximity.py) | 50 µm 内标签比例、0 至 200 µm 的 50 µm 环带计数中位数，保留零计数 | 08_Proximity_analysis |
+| [09 邻近度](standard_Scanpy/09_proximity.py) | 50 µm 内标签比例、按片有向邻接计数矩阵和热图、0 至 200 µm 的 50 µm 环带计数中位数，保留零计数 | 08_Proximity_analysis |
 | [10 最近邻](standard_Scanpy/10_nearest_neighbor.py) | 每个单元到每类目标的最近距离、逐样本中位数与组间比较 | 09_Nearest_neighbor |
 
 04 只运行一种。GPU 另用 [GPU.yaml](envs/GPU.yaml) 安装 visium-hd-gpu，执行 python standard_Scanpy/04_cluster_gpu.py --device 0，再切回普通环境。05 和 06 共用 resolution_key，切换后重跑 05 并复核标签。07 至 10 都独立读取 data/processed/04_adata_annotated.h5ad。可选 [H&E 工具](standard_Scanpy/spatial_plot_helpers.py) 保留轮廓、孔洞、仿射配准、等面积取景、裁剪、比例尺、共用色阶和带标签及无标签导出。
 
 08 比较样本比例用 Welch t 检验，09 和 10 用 Mann–Whitney U 检验，均仅处理两组并报告原始 p 值。这里假定每张切片来自独立样本。同一供体多张切片时应先按供体汇总或按研究设计建模。bin 的标签是主要表达特征，混合区域须结合组织图和参考细胞复核。
+
+### 可选的 GO 富集和组织图视野
+
+[11 marker GO](standard_Scanpy/11_marker_GO.py) 读取 05 的正向 marker，在 `results/04_Marker_gene_analysis/GO/` 分群保存表和每个本体最多 5 条显著结果的柱状图。默认使用本地 `data/reference/GO.tsv`，每行包含 `GO`（BP、CC 或 MF）、`term` 和 `gene` 三列，用制表符分隔。背景为参考表的全部基因符号。**仅当明确允许把 marker 基因列表提交给 Enrichr 时**，才加 `--online human` 或 `--online mouse` 使用 GO 2023 和相应物种的 BioMart 背景。
+
+[12 组织图视野](standard_Scanpy/12_HE_fields.py) 读取 06 的对象和 Space Ranger 组织图。确认使用 H&E 图像并与全分辨率坐标对齐。先找 hires，再找 lowres。分割单元按质心展示。整片、随机和指定中心的结果分别在 `results/05_Bin_annotation/HE_fields/<sample>/` 下的固定子目录，包含坐标表、有标签和无标签两版图。同一基因共用全部切片的色阶。未选基因时展示组织图和细胞类型。
+
+~~~sh
+python standard_Scanpy/11_marker_GO.py
+python standard_Scanpy/12_HE_fields.py
+python standard_Scanpy/12_HE_fields.py --sample S01 --side-um 500 --fields 4 --genes EPCAM COL1A1
+python standard_Scanpy/12_HE_fields.py --sample S01 --side-um 500 --center 1500 2400 --genes EPCAM
+~~~
+
+局部视野以图像左上角为原点，横坐标向右，纵坐标向下，单位为微米。按实际组织范围替换示例坐标。随机取景固定种子，使用非空且不重叠的等大窗口。
+
+## 项目记录
 
 两条路线都复用 results 下的同名目录，图成对保存为 PNG 和 PDF，旧参数独有的文件不会自动清空。每次操作追加到 [logs/README.md](logs/README.md)。原版与改动见[代码来源](SOURCES.md)。

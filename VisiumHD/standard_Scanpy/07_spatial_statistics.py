@@ -1,9 +1,10 @@
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import scanpy as sc
-from settings import cfg, processed, results, save_figure, write_result_readme
+from settings import cfg, processed, results, save_figure, write_result_readme, safe_label, categorical_palette, palette
 
 
 def spatial_statistics(adata, out_dir, label_col="celltype", moran_genes=(), n_neighbors=10):
@@ -51,9 +52,26 @@ def spatial_statistics(adata, out_dir, label_col="celltype", moran_genes=(), n_n
             moran_tables.append(moran)
 
     if score_tables:
-        pd.concat(score_tables, ignore_index=True).to_csv(
-            out_dir / "centrality_scores_by_sample.tsv", sep="\t", index=False
-        )
+        scores = pd.concat(score_tables, ignore_index=True)
+        scores.to_csv(out_dir / "centrality_scores_by_sample.tsv", sep="\t", index=False)
+        # 先按片建图，再对各片等权平均。该标签缺失的切片不当作零。
+        metrics = [c for c in scores if c not in (label_col, "sample", "group")]
+        grouped = scores.groupby(["group", label_col], observed=True, sort=False)
+        means = grouped[metrics].mean()
+        means["n_samples"] = grouped["sample"].nunique()
+        means = means.reset_index()
+        means.to_csv(out_dir / "centrality_scores_by_group.tsv", sep="\t", index=False)
+        colors = categorical_palette(adata.obs[label_col].cat.categories, palette["cell_types"])
+        for group, table in means.groupby("group", observed=True):
+            fig, axes = plt.subplots(1, len(metrics), sharey=True, squeeze=False,
+                                     figsize=(5 * len(metrics), max(3, 1.5 + 0.38 * len(table))))
+            names = table[label_col].astype(str)
+            for ax, metric in zip(axes[0], metrics):
+                ax.barh(names, table[metric], color=[colors[x] for x in names])
+                ax.set_title(metric.replace("_", " "))
+                ax.spines[["top", "right"]].set_visible(False)
+            fig.suptitle(str(group))
+            save_figure(out_dir / f"{safe_label(group)}_centrality_scores_plot", fig)
     if moran_tables:
         pd.concat(moran_tables, ignore_index=True).to_csv(
             out_dir / "moran_by_sample.tsv", sep="\t", index=False
@@ -61,7 +79,7 @@ def spatial_statistics(adata, out_dir, label_col="celltype", moran_genes=(), n_n
     write_result_readme(
         out_dir,
         "06 Spatial statistics",
-        "每个切片独立建立 kNN 空间图，再计算注释网络中心性；配置的基因可额外计算 Moran's I。Moran's I 衡量空间自相关，不是组间差异表达。",
+        "每个切片独立建立 kNN 空间图，每组按切片等权汇总中心性，n_samples 是实际检出该标签的切片数。Moran's I 用于衡量指定基因的空间自相关。",
     )
 
 if __name__ == "__main__":

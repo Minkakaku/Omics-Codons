@@ -1,61 +1,61 @@
 source("standard_Seurat/00_setup.R")
 
-# BANKSY 空间组织域
-# BANKSY 把邻域平均表达和表达梯度加入聚类，适合识别 Visium HD 的连续组织域。
-
-# 从每个 Seurat image 提取坐标，写入 BANKSY 需要的 metadata 列。
-add_banksy_coordinates <- function(obj) {
-  coords <- lapply(Seurat::Images(obj), function(image) {
-    out <- spatial_coordinates(obj, image)
-    rownames(out) <- out$cell_id
-    out <- out[, 1:2, drop = FALSE]
-    colnames(out) <- c("banksy_x", "banksy_y")
-    out
-  })
-  coords <- do.call(rbind, coords)
-  obj$banksy_x <- coords[colnames(obj), "banksy_x"]
-  obj$banksy_y <- coords[colnames(obj), "banksy_y"]
-  obj
-}
-
-# 按 Seurat Visium HD 官方示例运行 BANKSY、PCA 和组织域聚类。
+# 每张切片在原始坐标系中独立计算邻域。所有切片使用同一批高变基因，再联合降维。
 run_banksy_domains <- function(obj) {
   require_optional("Banksy")
-  require_optional("SeuratWrappers")
-
   full_assay <- VISIUM_HD$assay
-  obj <- add_banksy_coordinates(obj)
-  obj <- SeuratObject::JoinLayers(obj, assay = full_assay)
-  Seurat::DefaultAssay(obj) <- full_assay
-
-  obj <- SeuratWrappers::RunBanksy(
-    obj,
-    lambda = BANKSY$lambda,
-    verbose = TRUE,
-    assay = full_assay,
-    slot = "data",
-    features = "variable",
-    k_geom = BANKSY$k_geom,
-    dimx = "banksy_x",
-    dimy = "banksy_y",
-    group = VISIUM_HD$sample_col
-  )
-
-  Seurat::DefaultAssay(obj) <- "BANKSY"
+  DefaultAssay(obj) <- full_assay
+  features <- VariableFeatures(obj[[full_assay]])
+  if (!length(features)) stop("缺少完整 assay 的高变基因，请检查 02 的结果。")
+  expr <- SeuratObject::LayerData(obj, assay = full_assay, layer = "data")
+  slices <- lapply(Images(obj), function(image) {
+    xy <- spatial_coordinates(obj, image)
+    cells <- xy$cell_id
+    if (length(cells) <= BANKSY$k_geom) stop(image, " 的 bin 数必须大于 k_geom。")
+    rownames(xy) <- cells
+    # Banksy 的公开接口按切片处理选定基因，避免稀疏矩阵直接与复数权重相乘。
+    se <- SummarizedExperiment::SummarizedExperiment(
+      assays = list(expr = expr[features, cells, drop = FALSE]), colData = xy[c("x", "y")]
+    )
+    se <- Banksy::computeBanksy(se, assay_name = "expr", coord_names = c("x", "y"),
+                                k_geom = BANKSY$k_geom, compute_agf = BANKSY$use_agf)
+    harmonic <- as.integer(BANKSY$use_agf)
+    data <- Banksy::getBanksyMatrix(se, M = harmonic, lambda = BANKSY$lambda)
+    scaled <- Banksy::getBanksyMatrix(se, M = harmonic, lambda = BANKSY$lambda, scale = TRUE)
+    rownames(data) <- rownames(scaled) <- sub("_H([0-9]+)$", ".m\\1", rownames(data))
+    list(data = data, scaled = scaled, coords = xy)
+  })
+  xy <- do.call(rbind, lapply(slices, "[[", "coords"))
+  cells <- colnames(obj)
+  stopifnot(!anyDuplicated(xy$cell_id), setequal(cells, xy$cell_id))
+  obj$banksy_x <- xy[cells, "x"]
+  obj$banksy_y <- xy[cells, "y"]
+  data <- do.call(cbind, lapply(slices, "[[", "data"))[, cells, drop = FALSE]
+  scaled <- do.call(cbind, lapply(slices, "[[", "scaled"))[, cells, drop = FALSE]
+  rm(slices)
+  banksy <- SeuratObject::CreateAssayObject(data = data)
+  SeuratObject::LayerData(banksy, layer = "scale.data") <- scaled
+  obj[["BANKSY"]] <- banksy
+  DefaultAssay(obj) <- "BANKSY"
+  npcs <- min(BANKSY$npcs, nrow(banksy) - 1L, ncol(banksy) - 1L)
+  dims <- intersect(BANKSY$dims, seq_len(npcs))
+  if (length(dims) < 2) stop("BANKSY 可用 PC 数不足，请核对维度配置。")
   obj <- Seurat::RunPCA(
     obj,
     assay = "BANKSY",
     reduction.name = "pca.banksy",
     features = rownames(obj[["BANKSY"]]),
-    npcs = BANKSY$npcs,
+    npcs = npcs,
     verbose = FALSE
   )
   obj <- Seurat::FindNeighbors(
     obj,
     reduction = "pca.banksy",
-    dims = BANKSY$dims,
+    dims = dims,
     verbose = FALSE
   )
+  original_clusters <- obj$seurat_clusters
+  original_idents <- Seurat::Idents(obj)
   obj <- Seurat::FindClusters(
     obj,
     cluster.name = BANKSY$cluster_col,
@@ -64,6 +64,8 @@ run_banksy_domains <- function(obj) {
     verbose = FALSE
   )
 
+  obj$seurat_clusters <- original_clusters
+  Seurat::Idents(obj) <- original_idents
   Seurat::DefaultAssay(obj) <- full_assay
   obj@misc$banksy <- BANKSY
   obj

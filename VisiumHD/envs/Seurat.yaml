@@ -17,6 +17,8 @@ dependencies:
   - r-png
   - r-arrow
   - r-remotes
+  - r-biocmanager
+  - r-tidyr
   - r-data.table
 
   # 多样本校正、自动 PCA 拐点和 kNN 邻域
@@ -25,4 +27,4 @@ dependencies:
   - r-nfactors
   - r-rann
 
-  # spacexr、Banksy 和 SeuratWrappers 按 README 的可选步骤安装
+  # spacexr、Banksy、CellChat、clusterProfiler 按 README 的可选步骤安装

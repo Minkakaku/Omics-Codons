@@ -10,7 +10,7 @@ from settings import palette, two_group_tests, group_palette, safe_label
 
 def proximity_sample_summary_fast(adata, radius=50, distance_bins=(0, 50, 100, 150, 200),
                                   celltype_col="celltype", coord_key="spatial", workers=1,
-                                  return_cell_proportions=False):
+                                  return_cell_proportions=False, interaction_rows=None):
     """与Xenium模板proximity_sample_summary同口径的低内存实现。
 
     坐标单位µm；各样本独立KD树。半径比例先逐细胞计算，再对来源类型求均值；
@@ -63,6 +63,11 @@ def proximity_sample_summary_fast(adata, radius=50, distance_bins=(0, 50, 100, 1
             n = int(selected.sum())
             if not n:
                 continue
+            # 复用半径查询结果，避免为 HD 大切片展开所有邻接边。
+            if interaction_rows is not None:
+                for target, count in zip(levels, radius_counts[selected].sum(axis=0)):
+                    interaction_rows.append(dict(sample=sample, group=group, source=source,
+                                                 target=target, directed_edges=int(count)))
             for target, value in zip(levels, proportions[selected].mean(axis=0)):
                 radius_rows.append(dict(sample=sample, group=group, source_celltype=source,
                     target_celltype=target, proportion=float(value), source_cells=n))
@@ -78,10 +83,10 @@ def proximity_sample_summary_fast(adata, radius=50, distance_bins=(0, 50, 100, 1
 
 
 def proximity_sample_summary(adata, radius=50, distance_bins=(0, 50, 100, 150, 200),
-                             label_col="celltype", coord_key="spatial_um"):
+                             label_col="celltype", coord_key="spatial_um", interaction_rows=None):
     # 沿用原版结果列与单位，切换到同仓库的按目标类型累积计数实现。
     radius_table, rings = proximity_sample_summary_fast(
-        adata, radius, distance_bins, celltype_col=label_col, coord_key=coord_key
+        adata, radius, distance_bins, celltype_col=label_col, coord_key=coord_key, interaction_rows=interaction_rows
     )
     labels = {"source_celltype": "source", "target_celltype": "target"}
     return (radius_table.rename(columns=labels).drop(columns="source_cells"),
@@ -93,7 +98,17 @@ def proximity_analysis(adata, out_dir, radius=50, distance_bins=(0, 50, 100, 150
 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    radius_table, annulus_table = proximity_sample_summary(adata, radius, distance_bins)
+    interactions = []
+    radius_table, annulus_table = proximity_sample_summary(adata, radius, distance_bins, interaction_rows=interactions)
+    edges = pd.DataFrame(interactions)
+    edges.to_csv(out_dir / f"interaction_matrix_{radius}um_by_sample.tsv", sep="\t", index=False)
+    for sample, frame in edges.groupby("sample", observed=True):
+        matrix = frame.pivot(index="source", columns="target", values="directed_edges")
+        size = max(5, 2 + 0.35 * len(matrix))
+        fig, ax = plt.subplots(figsize=(size, size))
+        sns.heatmap(matrix, cmap="npg_sequential", square=True, ax=ax, cbar_kws={"label": "Directed edges"})
+        ax.set_title(f"{sample} · {radius} µm")
+        save_figure(out_dir / f"{safe_label(sample)}_interaction_matrix_{radius}um", fig)
     tests = two_group_tests(radius_table, "proportion", ["source", "target"])
     radius_table.to_csv(out_dir / f"proximity_{radius}um_by_sample.tsv", sep="\t", index=False)
     annulus_table.to_csv(out_dir / "proximity_distance_bins_by_sample.tsv", sep="\t", index=False)
@@ -120,7 +135,7 @@ def proximity_analysis(adata, out_dir, radius=50, distance_bins=(0, 50, 100, 150
     write_result_readme(
         out_dir,
         "08 Proximity analysis",
-        "在每张切片的 µm 坐标中计算固定半径邻近比例和多个距离环带。原代码的逐 bin 显著性检验改为先按样本汇总。",
+        "在每张切片的 µm 坐标中计算固定半径邻近比例和多个距离环带。组间比较以样本为单位。邻接矩阵记录半径内的有向邻接数，排除自身。同类的每对相邻单元贡献两条边。",
     )
     return radius_table, annulus_table, tests
 
