@@ -1,6 +1,0 @@
-interface:
-  display_name: "组学项目规范"
-  short_description: "按组学创建本地项目，统一 00-data、00-workflow 和固定结果编号"
-  default_prompt: "使用 $omics-project 查看当前组学项目，按实际输入选择编号流程，按 00-data 和 00-workflow 组织新项目，沿用 Nature/NPG 配色，把编号结果放在根目录并更新操作总记录。"
-policy:
-  allow_implicit_invocation: true

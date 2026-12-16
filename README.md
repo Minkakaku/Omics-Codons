@@ -2,8 +2,6 @@
 
 按组学和分析方法整理的公共代码库。选择对应目录，先读其中的 README，再按编号运行。每个项目只需复制要使用的组学目录。
 
-在 Codex 中打开本仓库可使用 [`$omics-project` 组学项目规范](.agents/skills/omics-project/SKILL.md)。它会按组学选择流程，沿用项目配色、固定结果编号和操作总记录。也可以直接说「用 $omics-project 新建一个以 R 为主的单细胞项目，只建框架」。
-
 | 我想做什么 | 从哪里开始 |
 | --- | --- |
 | 从 10x 矩阵做常规分析，使用 R | [Seurat 标准流程](scRNA/00-workflow/standard_Seurat/) |
@@ -66,18 +64,6 @@ git clone https://github.com/Minkakaku/Omics-Codons.git
 以后在公共库目录运行 `git pull --ff-only`。Windows 也可以下载 [sync-windows.ps1](sync-windows.ps1)，在下载目录打开 PowerShell，执行 `powershell.exe -NoProfile -File .\sync-windows.ps1`。默认同步到 `D:\Omics-Codons`，可用 `-Destination` 指定其他目录。脚本只从 GitHub 下载，遇到本地改动会停止。
 
 ## 开始一个独立项目
-
-在公共库根目录运行[建项目脚本](.agents/skills/omics-project/scripts/new_project.py)，需要 Python 3.9 及以上版本和 Git 2.28 及以上版本。第一个参数为组学目录名，第二个参数为尚未创建的项目路径。以下为 Windows 示例。
-
-```powershell
-python .agents/skills/omics-project/scripts/new_project.py scRNA 'D:\Projects\study_a'
-```
-
-脚本从本地已提交的同一版本导出指定组学和 `omics-project` skill，建立本地 Git，暂存模板，在 `logs/README.md` 登记来源提交。项目包含 `00-workflow/`、`00-data/` 下的四个子目录、样本表模板、Nature/NPG 配色和操作总记录。它不会联网、启动分析或覆盖已有项目。需要最新模板时先同步公共库。
-
-在 Codex 中打开新项目根目录即可继续用 `$omics-project`。已有项目可以单独复制整个 [omics-project 目录](.agents/skills/omics-project/) 到项目的 `.agents/skills/omics-project/`，先核对已有版本。只需要代码模板时也可手动导出。
-
-### 手动导出
 
 从公共库的上级目录运行以下命令。把 `my_project` 换成新的本地目录名。示例使用 Bash 或 Git Bash。将 `HEAD:scRNA` 中的 scRNA 换成对应组学的目录名，例如 `HEAD:VisiumHD`。
 
