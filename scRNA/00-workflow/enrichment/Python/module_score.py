@@ -63,6 +63,7 @@ def calculate_scores(
     ctrl_size: int,
     n_bins: int,
     seed: int,
+    min_genes: int = 3,
 ) -> tuple[list[str], pd.DataFrame]:
     records = []
     score_columns = []
@@ -71,7 +72,7 @@ def calculate_scores(
         records.append(
             {"gene_set": name, "input_genes": len(genes), "matched_genes": len(matched)}
         )
-        if len(matched) < 3:
+        if len(matched) < min_genes:
             continue
         column = f"score_{name}"
         sc.tl.score_genes(

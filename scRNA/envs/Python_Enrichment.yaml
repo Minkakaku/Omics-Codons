@@ -4,10 +4,12 @@ channels:
 - bioconda
 dependencies:
 - python=3.11
-- scanpy>=1.10
+- scanpy>=1.10,<1.12
+- anndata
+- numpy
 - pandas>=2
 - matplotlib>=3.8
-- seaborn
+- seaborn>=0.13
 - scipy
 - statsmodels
 - pyyaml

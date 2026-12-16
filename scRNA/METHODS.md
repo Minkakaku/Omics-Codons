@@ -27,6 +27,34 @@ python 00-workflow/enrichment/Python/module_score.py --input 00-data/processed/0
 
 另有可选的 [AUCell](00-workflow/enrichment/R/aucell_scores.R) 片段。在 R 中加载该文件后，用 `aucell_score_block(expr, gene_sets, auc_max_rank)` 给指定的基因集打分，输入为基因 × 细胞的原始表达矩阵、命名基因集列表和指定的排名上限。
 
+### 一次运行全部基因集打分
+
+[统一打分入口](00-workflow/enrichment/Python/score_all.py) 直接读取注释对象和 GMT。全局分析和亚群分析共用入口。无需先跑差异分析、GO 或 GSEA。按实际对象选择下面一条命令。
+
+```sh
+python 00-workflow/enrichment/Python/score_all.py --input 00-data/processed/rds/04.sc_annotated.qs2 --gmt 00-data/reference/signatures.gmt
+python 00-workflow/enrichment/Python/score_all.py --input 00-data/processed/04_adata_annotated.h5ad --gmt 00-data/reference/signatures.gmt
+```
+
+- 使用 [Python 环境](envs/Python_Enrichment.yaml)，完整运行需同时准备 [R 环境](envs/R_Enrichment.yaml)。若 Rscript 不在 PATH，用 `--rscript` 指定 R 环境的 Rscript 可执行文件。[R 后端](00-workflow/enrichment/R/scores.R) 通过临时稀疏矩阵交换数据，需预留磁盘空间。保留原对象和原 UMAP。
+- Seurat 的 .qs2 和 .rds 默认读取 RNA 的 data 层。H5AD 默认读取本模板的全基因 .raw.X。外部对象务必核对输入为库大小归一化后自然对数 log1p 表达，必要时用 `--layer X` 或指定层名。不要传入原始计数、缩放残差或仅含高变基因的矩阵。
+- 默认列为 sample、group、cell_type。可用 `--sample-col`、`--group-col`、`--celltype-col` 指定。亚群对象使用 `--celltype-col sub_cell_type --output 08-Subcluster/<母群>/23_Gene_set_scoring`，先替换母群占位符。
+- GMT 使用无方向的正向集合。基因名区分大小写，每个集合内去重，集合名不能重复。默认至少命中 3 个基因且不覆盖整个基因背景。用 `--min-genes` 调整。逐细胞分块默认 256，内存不足时调小 `--block`。只跑部分方法可加 `--methods UCell AUCell AddModuleScore`。大型 GMT 可加 `--no-plots`。
+
+| 计算层级 | 方法 | 说明 |
+| --- | --- | --- |
+| 逐细胞 | Mean、MeanZ、VISION、SCSE | 分别为平均表达、逐基因标准化后的均值、[VISION 正向集合公式](https://github.com/YosefLab/VISION/blob/master/vignettes/Signatures.Rmd)的细胞内标准化均值、还原线性表达后的集合占比 |
+| 逐细胞 | AddModuleScore、Scanpy | 调用 Seurat 和 Scanpy 的表达匹配背景评分，默认种子 1001 |
+| 逐细胞 | AUCell、UCell、singscore、JASMINE | AUCell 取前 5% 并遮蔽未检出基因，UCell 最多取前 1500 名。singscore 用正向集合。[JASMINE](https://github.com/NNoureen/JASMINE) 使用非零表达秩和检出优势比，零分母按 1 处理，常量分量记作 0 |
+| 逐细胞 | ssGSEA_cell、VIPER | ssGSEA 各块共用全体分数范围归一化。VIPER 用正向等权成员做富集，不据此推断调控方向 |
+| 样本 × 细胞类型 | GSVA、ssGSEA、Zscore、PLAGE | 先按样本和细胞类型求平均 log 表达，再用 GSVA 包的四种方法打分。PLAGE 的奇异向量符号不固定，比较方向需结合表达核对 |
+
+结果写入 `23_Gene_set_scoring/`。先看 `methods.csv` 中本次各方法的计算层级、完成状态、出图和检验数量。部分失败时继续其他方法，最终返回非零退出码。重跑不清空旧文件，仅以本次状态和有效列为准。
+
+- `gene_sets.csv` 记录集合编号、名称、命中与缺失基因。表头及图名用集合编号，避免名称中的路径符号造成重名。`cells.csv.gz` 保存细胞 ID、分组、细胞类型及可用的 UMAP 坐标。
+- 每种方法单独保存 `sample_scores.csv` 和各集合的样本箱线图及散点。逐细胞方法另存 `cell_scores.csv.gz`，按样本和细胞类型取均值，有坐标时按全体分数的 5%–95% 分位显示 UMAP。图片均输出 PNG 和 PDF。
+- 假定 sample 为独立重复。同一细胞类型中 CON 和 EXP 各至少 2 个样本才输出 `CON_EXP.csv`，采用双侧 Mann–Whitney U 检验，按方法对所有有效比较作 BH 校正，差值为 EXP 减 CON。其他分组保留描述图表。配对实验需另按配对设计分析。不同算法的原始分数不可直接相加或比较数值大小。
+
 ## 轨迹
 
 [Monocle2](00-workflow/trajectory/R/monocle2.R)、[Monocle3](00-workflow/trajectory/R/monocle3.R) 和 [Slingshot](00-workflow/trajectory/R/slingshot.R) 是独立方案。[tradeSeq](00-workflow/trajectory/R/tradeseq.R) 可从注释对象内部拟合 Slingshot。按研究问题选择相关谱系和有依据的起始群，示例中的 `Progenitor` 需要替换。Monocle3 的 RDS 适合查看本次结果，若需保留近邻索引，请另用包内的 `save_monocle_objects()`。

@@ -1,6 +1,6 @@
 # 单细胞转录组
 
-在本地项目根目录运行命令。这里应能看到 `config/`、`00-workflow/standard_Seurat/` 和 [logs/README.md](logs/README.md)。标准流程选 R 或 Python 其中一条即可。已拿到注释对象时可以直接看 [下游方法](METHODS.md)。
+在本地项目根目录运行命令。这里应能看到 `config/`、`00-workflow/standard_Seurat/` 和 [logs/README.md](logs/README.md)。标准流程选 R 或 Python 其中一条即可。已拿到注释对象时可以直接看 [下游方法](METHODS.md)。用同一份 GMT 比较打分方法时，运行[全部基因集打分](00-workflow/enrichment/Python/score_all.py)，详见 [16 种打分入口和输出说明](METHODS.md#一次运行全部基因集打分)。
 
 ## Project layout
 

@@ -7,7 +7,12 @@ dependencies:
 - r-seurat>=5
 - r-ggplot2
 - r-pheatmap
-- bioconductor-gsva
+- r-qs2
+- r-matrix
+- bioconductor-gsva>=1.50
+- bioconductor-ucell
+- bioconductor-singscore
+- bioconductor-viper
 - bioconductor-gseabase
 - bioconductor-biocparallel
 - bioconductor-aucell
