@@ -2,7 +2,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import scanpy as sc
+from composition import summarize_composition
 import seaborn as sns
 from scipy.stats import mannwhitneyu
 from settings import processed, result_dirs, colors, palette, save_figure
@@ -15,10 +15,7 @@ def plot_proportions(adata, out_dir=result_dirs["proportion"]):
     out_dir.mkdir(parents=True, exist_ok=True)
     for field in ["sample", "group"]:
         counts = pd.crosstab(adata.obs[field], adata.obs["cell_type"])
-        table = counts.div(counts.sum(axis=1), axis=0)
-        long = counts.reset_index().melt(id_vars=field, var_name="cell_type", value_name="cells")
-        long["total_cells"] = long.groupby(field, observed=True)["cells"].transform("sum")
-        long["proportion"] = long["cells"] / long["total_cells"]
+        table, long = summarize_composition(counts, out_dir / f"celltype_proportion_{field}_roe", "cell_type")
         if field == "sample":
             groups = adata.obs[["sample", "group"]].drop_duplicates("sample")
             by_sample = long.merge(groups, on="sample", how="left")
@@ -32,8 +29,8 @@ def plot_proportions(adata, out_dir=result_dirs["proportion"]):
             kind="bar",
             stacked=True,
             color=[type_palette[x] for x in table.columns],
-            edgecolor="black",
-            linewidth=0.3,
+            edgecolor="none",
+            linewidth=0,
             width=0.8,
             figsize=(
                 max(6, len(table) * 1.2),
@@ -127,5 +124,7 @@ def plot_proportions(adata, out_dir=result_dirs["proportion"]):
 
 
 if __name__ == "__main__":
+    import scanpy as sc
+
     adata = sc.read_h5ad(processed / "04_adata_annotated.h5ad")
     plot_proportions(adata)

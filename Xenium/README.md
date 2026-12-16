@@ -52,6 +52,8 @@ python 00-workflow/standard_Python/11_markers.py
 
 02 和 03 各保存一份全体 QC 明细。11 的 `cluster_cell_proportion.tsv` 合并计数、分母与比例，`all_cluster_markers.tsv` 汇总各群 marker，注释模板的 `marker_count` 记录命中数。需要拆表时，在 [settings.py](00-workflow/standard_Python/settings.py) 将 `export_sample_qc` 或 `export_cluster_markers` 设为 `True`。20 的 `celltype_annotation_used.tsv` 只记录本次使用的群和标签。
 
+**比例与 ROE**　11、20 和 51 分别按样本统计聚类、注释类型和细胞邻域。20 保留原比例宽表，另写 `celltype_proportion_roe.tsv`。长表中的 `expected` 为当前样本或组的总数乘以该类别在本次统计范围内的总体占比，`roe` 为观察数除以期望数。期望数为正时，观察数为零记作 0。至少两个样本或组时输出 `*_roe.png` 和 `*_roe.pdf`，蓝色低于 1，白色等于 1，红色高于 1。ROE 仅描述相对富集程度，不代表统计显著性。
+
 **选择分辨率。** 默认生成 `res_0.3`、`res_0.6`、`res_0.8`、`res_1`，11 和 20 默认选择 `res_0.3`。切换时先重跑 11 并核对注释表。即使编号相同，重聚类后也需重新核对 marker。DotPlot 用 Nature 连续色、白底和外框，关闭内网格。
 
 **可选 GO。** 11 默认关闭联网查询。核对物种、面板背景和数据共享要求后，可将 `run_go` 改为 `True`。这会向 Enrichr 提交每群的正向显著基因名，输出 GO 2023 的 BP、CC、MF 表和条形图。原版使用物种基因组背景，靶向面板分析需确认该背景是否适用。

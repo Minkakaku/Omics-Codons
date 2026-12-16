@@ -3,6 +3,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from composition import summarize_composition
 
 import scanpy as sc
 from settings import (
@@ -41,7 +42,9 @@ def annotate_bins(adata, cluster_key, annotation_file, out_dir):
         spatial_scatter(tmp, "celltype", ax=ax, size=2, title=str(sample), palette=colors)
         save_figure(out_dir / f"spatial_{sample}_annotation", fig)
 
-    proportions = pd.crosstab(adata.obs["sample"], adata.obs["celltype"], normalize="index")
+    counts = pd.crosstab(adata.obs["sample"], adata.obs["celltype"])
+    proportions, long = summarize_composition(counts, out_dir / "annotation_proportions_by_sample_roe", "celltype", "bins")
+    long.to_csv(out_dir / "annotation_proportions_by_sample_roe.tsv", sep="\t", index=False)
     proportions.to_csv(out_dir / "annotation_proportions_by_sample.tsv", sep="\t")
     annotations = adata.obs
     if not cfg.get("export_full_metadata", False):
@@ -55,6 +58,7 @@ def annotate_bins(adata, cluster_key, annotation_file, out_dir):
     ax = proportions.plot(
         kind="bar",
         stacked=True,
+        edgecolor="none", linewidth=0,
         figsize=(max(6, len(proportions) * 0.9), 4.5),
         width=0.9,
         color=[colors.get(x) for x in proportions.columns],

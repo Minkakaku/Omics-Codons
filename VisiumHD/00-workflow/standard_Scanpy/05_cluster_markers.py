@@ -3,6 +3,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from composition import summarize_composition
 from matplotlib.colors import LinearSegmentedColormap
 
 import scanpy as sc
@@ -63,10 +64,7 @@ def cluster_plots(adata, cluster_key, out_dir):
         save_figure(out_dir / f"spatial_{sample}_cluster", fig)
 
     counts = pd.crosstab(adata.obs["sample"], adata.obs[cluster_key])
-    proportions = counts.div(counts.sum(axis=1), axis=0)
-    long = counts.reset_index().melt(id_vars="sample", var_name="cluster", value_name="bins")
-    long["total_bins"] = long.groupby("sample", observed=True)["bins"].transform("sum")
-    long["proportion"] = long["bins"] / long["total_bins"]
+    proportions, long = summarize_composition(counts, out_dir / "cluster_proportions_by_sample_roe", "cluster", "bins")
     long.to_csv(out_dir / "cluster_proportions_by_sample.tsv", sep="\t", index=False)
     pd.DataFrame(adata.obsm["X_umap"], index=adata.obs_names, columns=["UMAP_1", "UMAP_2"]).to_csv(
         out_dir / "umap_coordinates.tsv", sep="\t"
@@ -74,6 +72,7 @@ def cluster_plots(adata, cluster_key, out_dir):
     ax = proportions.plot(
         kind="bar",
         stacked=True,
+        edgecolor="none", linewidth=0,
         figsize=(max(6, len(proportions) * 0.8), 4.5),
         width=0.9,
         color=[palette.get(x) for x in proportions.columns],

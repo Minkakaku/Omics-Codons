@@ -114,6 +114,8 @@ python 00-workflow/standard_Scanpy/02_QC.py
 
 04 只运行一种。GPU 另用 [GPU.yaml](envs/GPU.yaml) 安装 visium-hd-gpu，执行 python 00-workflow/standard_Scanpy/04_cluster_gpu.py --device 0，再切回普通环境。05 和 06 共用 resolution_key，切换后重跑 05 并复核标签。07 至 10 都独立读取 00-data/processed/04_adata_annotated.h5ad。可选 [H&E 工具](00-workflow/standard_Scanpy/spatial_plot_helpers.py) 保留轮廓、孔洞、仿射配准、等面积取景、裁剪、比例尺、共用色阶和带标签及无标签导出。
 
+**比例与 ROE**　05、06 和 08 分别按样本统计聚类、注释类型和细胞邻域，08 另按组合并计数。单位与原图一致，bin 表示空间单元。06 保留原比例宽表，另写 `annotation_proportions_by_sample_roe.tsv`。长表中的 `expected` 为当前样本或组的总数乘以该类别在本次统计范围内的总体占比，`roe` 为观察数除以期望数。期望数为正时，观察数为零记作 0。至少两个样本或组时输出 `*_roe.png` 和 `*_roe.pdf`，蓝色低于 1，白色等于 1，红色高于 1。ROE 仅描述相对富集程度，不代表统计显著性。
+
 `config/Scanpy.yaml` 中有两个可选导出开关，默认均为 `false`。
 
 - `export_full_metadata` 开启后另存过滤前后的完整元数据，并展开 `all_bin_annotations.tsv` 的字段。默认保留 QC 汇总、阈值、实际作图抽样行及注释表中的标识、标签和微米坐标，完整信息保存在 h5ad。

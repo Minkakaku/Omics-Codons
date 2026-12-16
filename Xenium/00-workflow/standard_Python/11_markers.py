@@ -3,6 +3,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
+from composition import summarize_composition
 import scanpy as sc
 from matplotlib.pyplot import rc_context
 from settings import (
@@ -60,10 +61,7 @@ if len(groups) > 1:
     save_figure(out_dir / "umap_split_group_cluster", fig)
 
 counts = pd.crosstab(adata.obs["sample"], adata.obs[res])
-proportions = counts.div(counts.sum(axis=1), axis=0)
-long = counts.reset_index().melt(id_vars="sample", var_name="cluster", value_name="cells")
-long["total_cells"] = long.groupby("sample", observed=True)["cells"].transform("sum")
-long["proportion"] = long["cells"] / long["total_cells"]
+proportions, long = summarize_composition(counts, out_dir / "cluster_cell_proportion_roe", "cluster", "cells")
 long.to_csv(out_dir / "cluster_cell_proportion.tsv", sep="\t", index=False)
 umap = adata.obs[[key for key in ("sample", "fov", "group", res) if key in adata.obs]].copy()
 umap[["UMAP_1", "UMAP_2"]] = adata.obsm["X_umap"]
@@ -75,6 +73,7 @@ palette = dict(zip(adata.obs[res].cat.categories, cluster_colors))
 ax = proportions.plot(
     kind="bar",
     stacked=True,
+    edgecolor="none", linewidth=0,
     color=[palette[x] for x in proportions.columns],
     figsize=(max(6, len(proportions) * 0.75), 4.5),
     width=0.9,

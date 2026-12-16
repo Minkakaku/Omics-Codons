@@ -1,6 +1,7 @@
 """归一化、高变基因、PCA、可选批次校正、聚类和 UMAP。"""
 import matplotlib.pyplot as plt
 import pandas as pd
+from composition import summarize_composition
 import scanpy as sc
 import scanpy.external as sce
 from settings import processed, result_dirs, colors, sequential, fix_umap_axes, save_figure, umap_limits
@@ -166,9 +167,7 @@ _split_umap(adata, "sample", "cluster", out_dir / "umap_split_sample_cluster")
 
 # 保留细胞 ID 和作图标签。完整细胞属性随对象保存，注释完成后导出一次。
 counts = pd.crosstab(adata.obs["sample"], adata.obs["cluster"])
-long = counts.reset_index().melt(id_vars="sample", var_name="cluster", value_name="cells")
-long["total_cells"] = long.groupby("sample", observed=True)["cells"].transform("sum")
-long["proportion"] = long["cells"] / long["total_cells"]
+_, long = summarize_composition(counts, out_dir / "cluster_proportion_by_sample_roe", "cluster", "cells")
 groups = adata.obs[["sample", "group"]].drop_duplicates("sample")
 long.merge(groups, on="sample", how="left").to_csv(out_dir / "cluster_proportion_by_sample.csv", index=False)
 umap = adata.obs[["sample", "group", "cluster"]].copy()

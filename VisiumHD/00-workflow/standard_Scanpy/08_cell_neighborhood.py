@@ -2,6 +2,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from composition import summarize_composition
 import scanpy as sc
 from settings import cfg, processed, results, save_figure, write_result_readme
 import matplotlib.pyplot as plt
@@ -47,7 +48,9 @@ def cn_group_comparison(sample_table, out_dir, n_clusters, group_colors=None):
 
     pooled = sample_table.pivot_table(index="group", columns="CN", values="n_cells", aggfunc="sum", fill_value=0)
     pooled = pooled.reindex(index=group_order, columns=cn_order, fill_value=0)
-    pooled = pooled.div(pooled.sum(axis=1), axis=0)
+    stem = out_dir / f"CNs_{n_clusters}_group_pooled_roe"
+    pooled, group_table = summarize_composition(pooled, stem, "CN", "n_cells")
+    group_table.to_csv(stem.with_suffix(".tsv"), sep="\t", index=False)
     colors = categorical_palette(cn_order)
     x = np.arange(len(group_order))
     bottoms = np.zeros(len(group_order))
@@ -69,7 +72,7 @@ def cn_group_comparison(sample_table, out_dir, n_clusters, group_colors=None):
             )
             ax.add_patch(PathPatch(path, facecolor=colors[cn_id], edgecolor="none", alpha=0.68))
         ax.bar(x, values, bottom=bottoms, width=0.36, color=colors[cn_id],
-               edgecolor="black", linewidth=0.55, label=cn_id, zorder=2)
+               edgecolor="none", linewidth=0, label=cn_id, zorder=2)
         bottoms = tops
     ax.set(xlabel="", ylabel="Percentage", ylim=(0, 1), xticks=x, xticklabels=group_order)
     ax.yaxis.set_major_formatter(PercentFormatter(1))
@@ -153,9 +156,8 @@ def cell_neighborhoods(
 
     counts = pd.crosstab(adata.obs["sample"], adata.obs[cn_col])
     sample_groups = adata.obs[["sample", "group"]].drop_duplicates("sample")
-    long = counts.reset_index().melt(id_vars="sample", var_name="CN", value_name="n_cells")
+    _, long = summarize_composition(counts, out_dir / f"CNs_{n_clusters}_proportions_by_sample_roe", "CN", "n_cells")
     long = long.merge(sample_groups, on="sample", how="left")
-    long["proportion"] = long["n_cells"] / long.groupby("sample")["n_cells"].transform("sum")
     long.to_csv(out_dir / f"CNs_{n_clusters}_proportions_by_sample.tsv", sep="\t", index=False)
     tests = cn_group_comparison(long, out_dir, n_clusters, group_colors)
     if not tests.empty and tests["p_value"].notna().any():

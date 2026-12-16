@@ -1,6 +1,7 @@
 """复核 config/celltype_annotation.tsv，按 cluster 赋予 celltype。"""
 import matplotlib.pyplot as plt
 import pandas as pd
+from composition import summarize_composition
 import scanpy as sc
 from matplotlib.pyplot import rc_context
 from settings import (
@@ -61,13 +62,16 @@ spatial_panels(adata, "celltype", out_dir, "celltype")
 used = mapping.loc[mapping["cluster"].isin(clusters), ["cluster", "celltype"]]
 used.to_csv(out_dir / "celltype_annotation_used.tsv", sep="\t", index=False)
 adata.obs.to_csv(out_dir / "all_cell_features_celltype.tsv", sep="\t")
-proportions = pd.crosstab(adata.obs["sample"], adata.obs["celltype"], normalize="index")
+counts = pd.crosstab(adata.obs["sample"], adata.obs["celltype"])
+proportions, long = summarize_composition(counts, out_dir / "celltype_proportion_roe", "celltype", "cells")
+long.to_csv(out_dir / "celltype_proportion_roe.tsv", sep="\t", index=False)
 proportions.to_csv(out_dir / "celltype_proportion.tsv", sep="\t")
 colors = adata.uns["celltype_colors"]
 palette = dict(zip(adata.obs["celltype"].cat.categories, colors))
 ax = proportions.plot(
     kind="bar",
     stacked=True,
+    edgecolor="none", linewidth=0,
     color=[palette[x] for x in proportions.columns],
     figsize=(max(6, len(proportions) * 1.2), 4.5),
     width=0.9,

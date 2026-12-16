@@ -2,6 +2,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from composition import summarize_composition
 import scanpy as sc
 import seaborn as sns
 from scipy.spatial import cKDTree
@@ -53,8 +54,8 @@ for n_clusters in cn_clusters:
     grid = sns.clustermap(fold_change, vmin=-2, vmax=2, cmap=diverging, row_cluster=False, col_cluster=len(categories) > 1, linewidths=0)
     save_figure(out_dir / f"CNs_{n_clusters}_log2_enrichment", grid.fig)
 
-    proportions = pd.crosstab(adata.obs["sample"], adata.obs[label_col], normalize="index")
-    long = proportions.reset_index().melt(id_vars="sample", var_name="CN", value_name="proportion")
+    counts = pd.crosstab(adata.obs["sample"], adata.obs[label_col])
+    _, long = summarize_composition(counts, out_dir / f"CNs_{n_clusters}_proportion_by_sample_roe", "CN")
     long = long.merge(sample_groups, on="sample", how="left")
     long.to_csv(out_dir / f"CNs_{n_clusters}_proportion_by_sample.tsv", sep="\t", index=False)
 

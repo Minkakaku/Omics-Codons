@@ -101,6 +101,8 @@ S02	EXP	00-data/raw/S02/outs/filtered_feature_bc_matrix.h5
 - `comparisons` 控制比较图和子集统计。例如 `list(c("CON", "EXP"))` 始终单独画比较图，只有比较范围小于全体时才另存带 `_CON_vs_EXP` 后缀的表。缺组时跳过该比较。只要全体结果可设为 `list()`。
 - `make_sankey` 控制是否画桑基图，`sankey_min_count` 只过滤细胞数不足的连线。分组比例按该组保留的细胞总数计算。
 
+**比例与 ROE**　Seurat 全局 06 和亚群 04 分别按样本、分组计算。每个比较重新估计背景，亚群只统计选定母群。Scanpy 04 按样本统计聚类，06 和 07 按样本、分组统计注释类型。长表中的 `expected` 为当前样本或组的总数乘以该类别在本次统计范围内的总体占比，`roe` 为观察数除以期望数。期望数为正时，观察数为零记作 0。至少两个样本或组时输出 `*_roe.png` 和 `*_roe.pdf`，蓝色低于 1，白色等于 1，红色高于 1。ROE 仅描述相对富集程度，不代表统计显著性。
+
 ## Python · Scanpy 标准流程
 
 用 [Scanpy.yaml](envs/Scanpy.yaml) 准备环境并激活 `python-scrna`。先填好样本表，在项目根目录运行 `python 00-workflow/standard_Scanpy/01_load.py`，接着按下表继续。[settings.py](00-workflow/standard_Scanpy/settings.py) 管理路径、配色和重复使用的质控图。
