@@ -19,7 +19,7 @@ if (TRUE){
                 help="Merged ASVs count table of all samples"),
     make_option(c("-l", "--length"), type="character", default=NULL,
                 help="ASVs name and length table with tab separator"),
-    make_option(c("-o", "--outdir"), type="character", default="05_reads_length_barplot",
+    make_option(c("-o", "--outdir"), type="character", default="05-reads_length_barplot",
                 help="Output directory [default %default]"),
     make_option(c("-m", "--max"), type="integer", default=490,
                 help="The maxium length value to show in barplot (will be rounded to a number divisible by ten) [default %default]"),

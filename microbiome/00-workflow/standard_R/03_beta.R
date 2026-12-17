@@ -5,7 +5,7 @@ obj <- readRDS("00-data/processed/01_ASV.rds")
 meta <- obj$samples
 x <- t(obj$counts)
 stopifnot(nrow(x) >= 3)
-out <- "03_beta"
+out <- "03-beta"
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 colors <- group_colors(meta$Group)
 rel <- decostand(x, "total")

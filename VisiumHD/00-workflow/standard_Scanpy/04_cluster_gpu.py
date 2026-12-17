@@ -129,7 +129,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", default=processed / "02_adata_filtered.h5ad", help="QC-filtered H5AD")
     parser.add_argument("--output", default=processed / "03_adata_clustered.h5ad", help="clustered H5AD")
-    parser.add_argument("--result-dir", default=results / "03_Dimension_reduction_cluster", help="PCA plot/table output directory")
+    parser.add_argument("--result-dir", default=results / "03-Dimension_reduction_cluster", help="PCA plot/table output directory")
     parser.add_argument("--resolution", nargs="+", type=float, default=cfg["cluster_resolutions"])
     parser.add_argument("--n-top-genes", type=int, default=cfg["n_top_genes"])
     parser.add_argument("--n-neighbors", type=int, default=cfg["n_neighbors"])

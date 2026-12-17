@@ -82,7 +82,7 @@ for sample in samples:
     else:
         boxes, method = [bounds], "whole"
 
-    out = results / "05_Bin_annotation/HE_fields" / safe_label(sample) / method
+    out = results / "05-Bin_annotation/HE_fields" / safe_label(sample) / method
     write_result_readme(out, "组织图和空间表达", (
         f"图像 {image}，每像素 {mpp:g} µm，随机种子 {cfg['random_seed']}。"
         "左上角为原点，x 向右、y 向下。按中心点选取，右边界和下边界不计入。"

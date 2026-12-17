@@ -132,7 +132,7 @@ annotate("text",
     plot.margin = margin(t = 10, r = 10, b = 10, l = 40)
   )
 
-out <- "01_PC1_QC"
+out <- "01-PC1_QC"
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 ggsave(file.path(out,"pc1.png"), p, width=10, height=6, dpi=300)
 ggsave(file.path(out,"pc1.pdf"), p, width=10, height=6)

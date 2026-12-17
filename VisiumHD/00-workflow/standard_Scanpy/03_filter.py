@@ -67,7 +67,7 @@ if __name__ == "__main__":
     adata = filter_bins(
         adata,
         qc_thresholds,
-        results / "02_Bin_filter",
+        results / "02-Bin_filter",
         plot_cells_per_sample=cfg["qc_plot_cells_per_sample"],
         seed=cfg["random_seed"],
     )

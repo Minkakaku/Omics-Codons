@@ -355,7 +355,7 @@ plot_molecular_entity_user_style <- function(ann_df, outdir) {
 }
 
 run_panorg_pipeline_user_style <- function(bundle, cohort_row) {
-  outdir <- project_path("10_TCGA", bundle$cohort_id)
+  outdir <- project_path("10-TCGA", bundle$cohort_id)
   ensure_dir(outdir)
   ensure_dir(file.path(outdir, "figures"))
   ensure_dir(file.path(outdir, "tables"))
@@ -391,14 +391,14 @@ run_panorg_pipeline_user_style <- function(bundle, cohort_row) {
 
 check_required_packages(unique(c(required_user_style_packages(), required_panorg_packages())))
 
-ensure_dir(project_path("10_TCGA"))
+ensure_dir(project_path("10-TCGA"))
 
 cohort_cfg <- readr::read_csv(project_path("config/TCGA", "tcga_cohorts.csv"), show_col_types = FALSE)
 
 for (i in seq_len(nrow(cohort_cfg))) {
   cohort_row <- as.list(cohort_cfg[i, , drop = FALSE])
   message("Running analysis for ", cohort_row$cohort_id, " ...")
-  bundle_file <- project_path("10_TCGA", cohort_row$cohort_id, "rds", "tcga_bundle.rds")
+  bundle_file <- project_path("10-TCGA", cohort_row$cohort_id, "rds", "tcga_bundle.rds")
   if (!file.exists(bundle_file)) {
     stop("Missing bundle file: ", bundle_file, ". Please run 00-workflow/TCGA_R/01_download.R first.")
   }

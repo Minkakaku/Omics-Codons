@@ -24,9 +24,9 @@ bash 00-workflow/upstream_shell/02_align_counts.sh rsem 00-data/reference/rsem/g
 conda activate r-bulkrna
 ~~~
 
-fastp 在 `00_upstream/01_fastp/` 写入 HTML 和 JSON。STAR 或 HISAT2 路线调用 featureCounts 统计 exon，按 gene_id 汇总，PE 按片段计数。RSEM 路线使用 `rsem-prepare-reference --star` 构建的参考前缀及配套的 STAR 比对。旧脚本直接向 RSEM 传入按基因组坐标排序的 BAM，这里改为由 RSEM 处理 FASTQ。
+fastp 在 `00-upstream/01-fastp/` 写入 HTML 和 JSON。STAR 或 HISAT2 路线调用 featureCounts 统计 exon，按 gene_id 汇总，PE 按片段计数。RSEM 路线使用 `rsem-prepare-reference --star` 构建的参考前缀及配套的 STAR 比对。旧脚本直接向 RSEM 传入按基因组坐标排序的 BAM，这里改为由 RSEM 处理 FASTQ。
 
-将 [counts.yaml](config/counts.yaml) 的 `input_dir` 指向 `00_upstream/02_counts/<路线名>/`，路线名用小写。前两条设置 `input_type: featurecounts`，第三条设置 `input_type: rsem`。已用 4 个模拟样本同时验证单端和双端，STAR、HISAT2 结合 featureCounts 以及单独的 RSEM 路线均已接入下游 01。该模拟中 18 个基因共 72 项计数与预设值完全一致，实际多重比对的估计计数可能不同。
+将 [counts.yaml](config/counts.yaml) 的 `input_dir` 指向 `00-upstream/02-counts/<路线名>/`，路线名用小写。前两条设置 `input_type: featurecounts`，第三条设置 `input_type: rsem`。已用 4 个模拟样本同时验证单端和双端，STAR、HISAT2 结合 featureCounts 以及单独的 RSEM 路线均已接入下游 01。该模拟中 18 个基因共 72 项计数与预设值完全一致，实际多重比对的估计计数可能不同。
 
 ## 从计数到差异图
 
@@ -42,18 +42,18 @@ Rscript 00-workflow/standard_R/03_plots.R
 
 | 步骤 | 主要结果 |
 | --- | --- |
-| 01 | `01_expression_qc/` 内有原始和过滤后计数、log2(CPM+1)、PCA 和相关性。`sample_qc.tsv` 合并样本信息、文库大小和检出基因数 |
-| 02 | `02_differential/<方法>/<case>_vs_<control>/` 中有全表、差异基因和统计摘要。默认至少两个样本计数 ≥ 1，校正 P ≤ 0.05 且绝对 log2FC ≥ 1 |
-| 03 | `03_plots/` 下按同一方法和比较分目录，输出火山图、MA 图和基因热图 |
+| 01 | `01-expression_qc/` 内有原始和过滤后计数、log2(CPM+1)、PCA 和相关性。`sample_qc.tsv` 合并样本信息、文库大小和检出基因数 |
+| 02 | `02-differential/<方法>/<case>_vs_<control>/` 中有全表、差异基因和统计摘要。默认至少两个样本计数 ≥ 1，校正 P ≤ 0.05 且绝对 log2FC ≥ 1 |
+| 03 | `03-plots/` 下按同一方法和比较分目录，输出火山图、MA 图和基因热图 |
 
 ## 手动选用的下游分析
 
 以下以人类 SYMBOL 为例。04 默认使用小鼠库。去掉 `--go-only` 会启用联网 KEGG 富集。多组比较请用 `--outdir` 分开指定 04 的输出目录。
 
 ~~~bash
-Rscript 00-workflow/standard_R/04_GO_KEGG.R --diff 02_differential/deseq2/EXP_vs_CON/all_results.tsv --orgdb org.Hs.eg.db --organism hsa --keytype SYMBOL --go-only
-Rscript 00-workflow/standard_R/05_WGCNA.R --expression 01_expression_qc/log2cpm.filtered.tsv
-Rscript 00-workflow/standard_R/06_Mfuzz.R --expression 01_expression_qc/log2cpm.filtered.tsv --sample-sheet config/samples.tsv
+Rscript 00-workflow/standard_R/04_GO_KEGG.R --diff 02-differential/deseq2/EXP_vs_CON/all_results.tsv --orgdb org.Hs.eg.db --organism hsa --keytype SYMBOL --go-only
+Rscript 00-workflow/standard_R/05_WGCNA.R --expression 01-expression_qc/log2cpm.filtered.tsv
+Rscript 00-workflow/standard_R/06_Mfuzz.R --expression 01-expression_qc/log2cpm.filtered.tsv --sample-sheet config/samples.tsv
 ~~~
 
 05 用于样本量充足的共表达网络，输出基因模块和模块特征向量。06 需要样本表另加 `time` 列，按该列排序进行软聚类。请提前确定时间点和生物学重复的处理方式。
@@ -67,7 +67,7 @@ Rscript 00-workflow/optional_R/09_IOBR.R
 - 07 需自备签名矩阵和混合样本表达矩阵，首列为基因名。沿用旧脚本的自动反变换条件，混合表达矩阵最大值小于 50 时会计算 2 的对应次方，运行前请核对表达尺度。
 - 08 的清单含 `drug_name` 和 `dep_file`，文件按清单所在目录定位。每份排序表提供 `gene` 和 `stat`。联合 NES 仅用于候选排序，不能单独证明协同效应。
 - 09 需单独安装 IOBR，并编辑 [IOBR.yaml](config/IOBR.yaml)。
-- [TCGA_R](00-workflow/TCGA_R/) 是独立流程。先核对 [队列和基因集](config/TCGA/)，再执行 `00_install_packages.R`、`01_download.R` 和 `02_PANoRG.R`。需要联网和本地存储，结果写入 `10_TCGA/`。
+- [TCGA_R](00-workflow/TCGA_R/) 是独立流程。先核对 [队列和基因集](config/TCGA/)，再执行 `00_install_packages.R`、`01_download.R` 和 `02_PANoRG.R`。需要联网和本地存储，结果写入 `10-TCGA/`。
 
 用 3 组共 12 个模拟样本验证了 01–03，三种方法均检出预设的 20 个上调和 20 个下调基因。另用测试数据检查了 GO、WGCNA、Mfuzz、CIBERSORT 和药物 FGSEA。未下载实际 TCGA 队列，也未验证在线 KEGG 或 IOBR。
 

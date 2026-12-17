@@ -60,6 +60,6 @@ if __name__ == "__main__":
     adata = sc.read_h5ad(processed / "04_adata_annotated.h5ad")
     nearest_neighbor_analysis(
         adata,
-        results / "09_Nearest_neighbor",
+        results / "09-Nearest_neighbor",
         palette["groups"],
     )

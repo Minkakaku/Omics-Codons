@@ -12,7 +12,7 @@ option_list <- list(
     make_option("--power", type = "integer", help = "Soft-thresholding power. If not set, pickSoftThreshold is used."),
     make_option("--network-type", type = "character", default = "signed"),
     make_option("--min-module-size", type = "integer", default = 30),
-    make_option("--outdir", type = "character", default = "05_WGCNA")
+    make_option("--outdir", type = "character", default = "05-WGCNA")
 )
 
 args <- parse_args(OptionParser(option_list = option_list))

@@ -3,7 +3,7 @@ import csv
 import gzip
 from pathlib import Path
 
-out = Path("02_variant_table")
+out = Path("02-variant_table")
 out.mkdir(parents=True, exist_ok=True)
 columns = "CHROM POS REF ALT QUAL DP AD GT GeneID GeneName FeatureID Biotype HGVS.c HGVS.p Effect Impact".split()
 

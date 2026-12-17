@@ -190,7 +190,7 @@ input_rds <- arg_value("--input")
 gmt_file <- arg_value("--gmt")
 output_dir <- arg_value("--output")
 if (any(vapply(list(input_rds, gmt_file, output_dir), is.null, logical(1)))) {
-  stop("用法：Rscript 00-workflow/enrichment/R/gsva.R --input annotated.rds --gmt signatures.gmt --output 21_gsva")
+  stop("用法：Rscript 00-workflow/enrichment/R/gsva.R --input annotated.rds --gmt signatures.gmt --output 21-gsva")
 }
 run_workflow(
   input_rds, gmt_file, output_dir,

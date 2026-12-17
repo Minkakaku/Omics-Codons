@@ -29,7 +29,7 @@ if (TRUE){
                 help="Group variable name in metadata [default %default]"),
     make_option(c("-s", "--sample"), type="character", default="SampleID",
                 help="Sample variable name in metadata [default %default]"),
-    make_option(c("-o", "--outdir"), type="character", default="15_beta_upgma",
+    make_option(c("-o", "--outdir"), type="character", default="15-beta_upgma",
                 help="Output directory [default %default]"),
     make_option(c("-p", "--prefix"), type="character", default="output",
                 help="Output file name prefix [default %default]"),

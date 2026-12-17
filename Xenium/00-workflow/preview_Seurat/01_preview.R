@@ -10,7 +10,7 @@ fov <- samples$fov[1]  # 也可直接填指定视野名
 if (!fov %in% samples$fov || grepl("[/\\\\]", fov) || fov %in% c("", ".", "..")) stop("请检查 FOV 名称。")
 input <- samples$raw[match(fov, samples$fov)]
 if (!grepl("^(/|[A-Za-z]:[/\\\\])", input)) input <- file.path("00-data/raw", input)
-out <- file.path("01_Data_QC/Seurat", fov)
+out <- file.path("01-Data_QC/Seurat", fov)
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
 colors <- unlist(yaml::read_yaml("config/palette.yaml")$sequential)
 

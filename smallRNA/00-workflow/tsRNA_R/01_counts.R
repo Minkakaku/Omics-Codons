@@ -1,5 +1,5 @@
 source("00-workflow/tsRNA_R/00_setup.R")
-out <- "01_counts"
+out <- "01-counts"
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 if (cfg$input=="matrix") {
   mat <- as.matrix(read.delim(cfg$matrix, row.names=1, check.names=FALSE))

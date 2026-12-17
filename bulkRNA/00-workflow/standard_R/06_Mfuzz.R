@@ -13,7 +13,7 @@ option_list <- list(
     make_option("--time-col", type = "character", default = "time"),
     make_option("--gene-col", type = "character", help = "Gene ID column name or index."),
     make_option("--clusters", type = "integer", default = 6),
-    make_option("--outdir", type = "character", default = "06_Mfuzz")
+    make_option("--outdir", type = "character", default = "06-Mfuzz")
 )
 
 args <- parse_args(OptionParser(option_list = option_list))

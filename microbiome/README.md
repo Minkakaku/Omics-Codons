@@ -24,21 +24,21 @@ Rscript 00-workflow/standard_R/03_beta.R
 
 | 步骤 | 输出 |
 | --- | --- |
-| 01 | `01_ASV/` 的样本读数、检出数，以及提供分类表后生成的属水平相对丰度和组成图 |
-| 02 | `02_alpha/indices.tsv` 的观测物种数、Shannon、Simpson、Chao1、ACE、Good’s coverage 和对应图表。另有稀释曲线。数据不足时部分估计值可能为 NA |
-| 03 | `03_beta/` 的 Hellinger PCA、相对丰度 Bray-Curtis 和二元 Jaccard 距离、UPGMA 树、热图、PCoA 和满足样本要求时的 NMDS、ANOSIM。至少 3 个样本，NMDS 至少 5 个样本 |
+| 01 | `01-ASV/` 的样本读数、检出数，以及提供分类表后生成的属水平相对丰度和组成图 |
+| 02 | `02-alpha/indices.tsv` 的观测物种数、Shannon、Simpson、Chao1、ACE、Good’s coverage 和对应图表。另有稀释曲线。数据不足时部分估计值可能为 NA |
+| 03 | `03-beta/` 的 Hellinger PCA、相对丰度 Bray-Curtis 和二元 Jaccard 距离、UPGMA 树、热图、PCoA 和满足样本要求时的 NMDS、ANOSIM。至少 3 个样本，NMDS 至少 5 个样本 |
 
 ## 按需选图
 
 [optional_R](00-workflow/optional_R/) 中的脚本可独立运行。常见例子如下。
 
 ~~~bash
-Rscript 00-workflow/optional_R/08_tax_stackplot.R --input 01_ASV/genus_relative.tsv --level Genus
-Rscript 00-workflow/optional_R/09_tax_heatmap.R --input 01_ASV/genus_relative.tsv --level Genus
-Rscript 00-workflow/optional_R/12_beta_anosim.R --input 03_beta/bray.tsv --contrast EXP-vs-CON
-Rscript 00-workflow/optional_R/14_beta_pca.R --input 03_beta/bray.tsv --type PCoA
-Rscript 00-workflow/optional_R/15_beta_upgma.R --input 03_beta/bray.nwk --abundance 01_ASV/genus_relative.tsv --level Genus
-Rscript 00-workflow/optional_R/16_diff_abundance_test.R --input 01_ASV/genus_relative.tsv --level Genus
+Rscript 00-workflow/optional_R/08_tax_stackplot.R --input 01-ASV/genus_relative.tsv --level Genus
+Rscript 00-workflow/optional_R/09_tax_heatmap.R --input 01-ASV/genus_relative.tsv --level Genus
+Rscript 00-workflow/optional_R/12_beta_anosim.R --input 03-beta/bray.tsv --contrast EXP-vs-CON
+Rscript 00-workflow/optional_R/14_beta_pca.R --input 03-beta/bray.tsv --type PCoA
+Rscript 00-workflow/optional_R/15_beta_upgma.R --input 03-beta/bray.nwk --abundance 01-ASV/genus_relative.tsv --level Genus
+Rscript 00-workflow/optional_R/16_diff_abundance_test.R --input 01-ASV/genus_relative.tsv --level Genus
 ~~~
 
 - 04 用配置指定的 fastp JSON。05–07 传入 `--input 00-data/raw/asv_counts.tsv`，05 另传 `--length` 指定无表头的 ASV ID 与长度两列表，07 另需 R 包 venn。

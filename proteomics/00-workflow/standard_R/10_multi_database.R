@@ -4,7 +4,7 @@ library(data.table)
 library(dplyr)
 library(ggplot2)
 library(stringr)
-out <- file.path("10_multi_database", cfg$level,compare)
+out <- file.path("10-multi_database", cfg$level,compare)
 dir.create(out, recursive=TRUE,showWarnings=FALSE)
 
 enrich.test=function(x){

@@ -201,7 +201,7 @@ run_workflow <- function(
 input_csv <- arg_value("--input")
 output_dir <- arg_value("--output")
 if (is.null(input_csv) || is.null(output_dir)) {
-  stop("用法：Rscript 00-workflow/enrichment/R/enrichment.R --input differential_expression.csv --output 20_enrichment --species human")
+  stop("用法：Rscript 00-workflow/enrichment/R/enrichment.R --input differential_expression.csv --output 20-enrichment --species human")
 }
 run_workflow(
   input_csv, output_dir, species = arg_value("--species", "human"),

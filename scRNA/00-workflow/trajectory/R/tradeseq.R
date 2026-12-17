@@ -138,7 +138,7 @@ output_dir <- arg_value("--output")
 object_dir <- arg_value("--object-dir", file.path("00-data/processed", "tradeseq"))
 dir.create(object_dir, recursive = TRUE, showWarnings = FALSE)
 if (is.null(input_rds) || is.null(output_dir)) {
-  stop("用法：Rscript 00-workflow/trajectory/R/tradeseq.R --input annotated.rds --output 33_tradeseq --input-type seurat --start-cluster RootCellType")
+  stop("用法：Rscript 00-workflow/trajectory/R/tradeseq.R --input annotated.rds --output 33-tradeseq --input-type seurat --start-cluster RootCellType")
 }
 run_tradeseq(
   input_rds = input_rds,

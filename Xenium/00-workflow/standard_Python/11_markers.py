@@ -21,7 +21,7 @@ if res not in adata.obs:
     raise ValueError(f"请在 settings.py 选择分辨率，可选 {[k for k in adata.obs if k.startswith('res_')]}")
 adata.obs[res] = adata.obs[res].astype("category")
 adata.uns[f"{res}_colors"] = colors(adata.obs[res].cat.categories)
-out_dir = results / "03_Dimension_reduction_cluster"
+out_dir = results / "03-Dimension_reduction_cluster"
 out_dir.mkdir(parents=True, exist_ok=True)
 xlim, ylim = umap_limits(adata)
 
@@ -87,7 +87,7 @@ ax.legend(bbox_to_anchor=(1.02, 1), loc="upper left", ncol=2)
 save_figure(out_dir / "cluster_cell_proportion", ax.figure)
 
 # 全基因 log 表达用于差异检验。按原阈值保留正向 marker。
-out_dir = results / "04_Marker_gene_analysis"
+out_dir = results / "04-Marker_gene_analysis"
 out_dir.mkdir(parents=True, exist_ok=True)
 sc.tl.rank_genes_groups(
     adata,

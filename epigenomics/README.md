@@ -21,16 +21,16 @@ bash 00-workflow/peaks_shell/01_call_peaks.sh cut_tag S1 00-data/raw/S1.bam hs
 bash 00-workflow/peaks_shell/01_call_peaks.sh chip S1 00-data/raw/S1.bam hs 00-data/raw/Input.bam
 ~~~
 
-01 在 `00_peaks/<方法>/<样本>/` 生成 flagstat、峰表和 narrowPeak。旧方案按单端比对位置处理。ATAC 使用 shift −75、extsize 150 和 P < 0.01。CUT&Tag 使用 q < 0.01。两者均用 BED、保留全部重复位置、关闭局部背景估计，并要求上游已经按实验设计处理重复。ChIP 带 Input 时沿用原组蛋白示例参数 shift 37 和 extsize 73，无 Input 时用默认建模和 q < 0.05。使用前请按文库类型、片段长度和靶标复核，这些参数不适合直接套用到所有项目。若需要按双端片段或宽峰建模，先调整峰调用方式。
+01 在 `00-peaks/<方法>/<样本>/` 生成 flagstat、峰表和 narrowPeak。旧方案按单端比对位置处理。ATAC 使用 shift −75、extsize 150 和 P < 0.01。CUT&Tag 使用 q < 0.01。两者均用 BED、保留全部重复位置、关闭局部背景估计，并要求上游已经按实验设计处理重复。ChIP 带 Input 时沿用原组蛋白示例参数 shift 37 和 extsize 73，无 Input 时用默认建模和 q < 0.05。使用前请按文库类型、片段长度和靶标复核，这些参数不适合直接套用到所有项目。若需要按双端片段或宽峰建模，先调整峰调用方式。
 
 ~~~bash
 bash 00-workflow/peaks_shell/02_signal.sh 00-data/reference/regions.bed 00-data/raw/S1.bam 00-data/raw/S2.bam
-bash 00-workflow/peaks_shell/03_HOMER.sh 00_peaks/atac/S1/S1_peaks.narrowPeak hg38
+bash 00-workflow/peaks_shell/03_HOMER.sh 00-peaks/atac/S1/S1_peaks.narrowPeak hg38
 conda activate r-epigenomics
 ~~~
 
-- 02 接受一个 BED 和一个或多个已建索引的 BAM，文件名需不同。以区域中心为锚点绘制上下游各 5 kb 的信号热图。使用带方向的基因区域时可设置 `ANCHOR=TSS`。`00_signal/` 内包含覆盖度 bigWig、信号矩阵和 PNG/PDF。正好两个 BAM 时，另按传入次序计算第一个相对第二个的 log2 比值。
-- 03 需要单独安装 HOMER 及相应参考，结果放在 `00_motif/`。可换用 `_summits.bed` 做基序和峰注释。
+- 02 接受一个 BED 和一个或多个已建索引的 BAM，文件名需不同。以区域中心为锚点绘制上下游各 5 kb 的信号热图。使用带方向的基因区域时可设置 `ANCHOR=TSS`。`00-signal/` 内包含覆盖度 bigWig、信号矩阵和 PNG/PDF。正好两个 BAM 时，另按传入次序计算第一个相对第二个的 log2 比值。
+- 03 需要单独安装 HOMER 及相应参考，结果放在 `00-motif/`。可换用 `_summits.bed` 做基序和峰注释。
 - 测试使用模拟 BAM，验证了 ATAC、CUT&Tag 和有 Input 的 ChIP 三个峰调用分支，并以 400 个区域核对了覆盖度轨道、比值、信号矩阵和热图。HOMER 和真实生物学数据尚未验证。
 
 ## DiffBind 差异峰
@@ -44,9 +44,9 @@ Rscript 00-workflow/DiffBind_R/01_count_QC.R
 Rscript 00-workflow/DiffBind_R/02_differential.R
 ~~~
 
-01 建立共识峰并计数，将对象保存到 `00-data/processed/<case>_vs_<control>/`。先在 `01_count_QC/` 查看样本信息、PCA 和样本相关性。
+01 建立共识峰并计数，将对象保存到 `00-data/processed/<case>_vs_<control>/`。先在 `01-count_QC/` 查看样本信息、PCA 和样本相关性。
 
-02 用 edgeR 和 DESeq2 分别分析，在 `02_differential/<case>_vs_<control>/` 输出比较定义、两套统计表、显著峰 BED 和交集图。默认 FDR < 0.05。正 Fold 表示 case 较高。TSV 坐标从 1 开始，两端均计入。BED 从 0 开始，右端不计入。
+02 用 edgeR 和 DESeq2 分别分析，在 `02-differential/<case>_vs_<control>/` 输出比较定义、两套统计表、显著峰 BED 和交集图。默认 FDR < 0.05。正 Fold 表示 case 较高。TSV 坐标从 1 开始，两端均计入。BED 从 0 开始，右端不计入。
 
 使用 8 个模拟 BAM 和 400 个峰实跑 DiffBind。两种方法各检出 61 个峰，包括预设的全部 60 个差异峰，方向一致。已逐行核对 BED 坐标。此测试未包含真实物种的黑名单。
 

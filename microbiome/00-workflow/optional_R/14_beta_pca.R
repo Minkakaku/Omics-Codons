@@ -32,7 +32,7 @@ if (TRUE){
                 help="Group variable name in metadata [default %default]"),
     make_option(c("-s", "--sample"), type="character", default="SampleID",
                 help="Sample variable name in metadata [default %default]"),
-    make_option(c("-o", "--outdir"), type="character", default="14_beta_pca",
+    make_option(c("-o", "--outdir"), type="character", default="14-beta_pca",
                 help="Output directory [default %default]"),
     make_option(c("-t", "--type"), type="character", default="PCA",
                 help="Analysis type (PCA, PCoA, NMDS) [default %default]"),

@@ -4,7 +4,7 @@ suppressPackageStartupMessages(library(CellChat))
 params <- yaml::read_yaml("config/CellChat.yaml")
 stopifnot(params$species %in% c("mouse", "human"),
           grepl("^[[:alnum:]_-][[:alnum:]_.-]*$", params$analysis))
-out <- file.path("10_spatial_CellChat", params$analysis)
+out <- file.path("10-spatial_CellChat", params$analysis)
 obj <- readRDS(OBJECT_ANNOTATED)
 meta <- obj[[]]
 ids <- as.character(meta[[VISIUM_HD$sample_col]])

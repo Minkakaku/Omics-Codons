@@ -1,6 +1,6 @@
 cfg <- yaml::read_yaml("config/protein.yaml")
 stopifnot(cfg$level %in% c("protein", "PTM"))
-quant_file <- if (nzchar(cfg$matrix)) cfg$matrix else file.path("01_quantification", cfg$level,
+quant_file <- if (nzchar(cfg$matrix)) cfg$matrix else file.path("01-quantification", cfg$level,
   if (cfg$level == "PTM") "Table 1a. MS identified modification site detail.xls" else
   "Table 1a. MS identified protein detail.xls")
 # 03–05、07、08 每次读取一个比较，默认为比较表的首行。
@@ -10,7 +10,7 @@ if (exists("per_contrast") && per_contrast) {
   i <- if (length(args)) as.integer(args[1]) else 1L
   stopifnot(i >= 1L, i <= nrow(contrasts_table))
   compare <- paste(contrasts_table$Case[i], contrasts_table$Control[i], sep = "-vs-")
-  dep_file <- file.path("02_differential", cfg$level, paste0("Table 2. DEPs list of ", compare, ".xls"))
+  dep_file <- file.path("02-differential", cfg$level, paste0("Table 2. DEPs list of ", compare, ".xls"))
 }
 # 项目内统一使用 Nature/NPG。对照与实验的颜色可按名称设定。
 palette_config <- yaml::read_yaml("config/palette.yaml")

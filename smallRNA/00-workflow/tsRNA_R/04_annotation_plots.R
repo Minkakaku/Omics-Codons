@@ -2,7 +2,7 @@ source("00-workflow/tsRNA_R/00_setup.R")
 library(seqpac)
 library(ggplot2)
 export_counts_only <- FALSE  # 另存不含注释的计数矩阵
-out <- "04_annotation"
+out <- "04-annotation"
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 obj <- readRDS("00-data/processed/03_pac_trna.rds")
 annotations <- anno(obj)

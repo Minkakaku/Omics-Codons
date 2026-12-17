@@ -17,7 +17,7 @@ input_rds <- arg_value("--input")
 output_dir <- arg_value("--output")
 start_cluster <- arg_value("--start-cluster")
 if (is.null(input_rds) || is.null(output_dir) || is.null(start_cluster)) {
-  stop("用法：Rscript 00-workflow/trajectory/R/slingshot.R --input annotated.rds --output 32_slingshot --start-cluster RootCellType")
+  stop("用法：Rscript 00-workflow/trajectory/R/slingshot.R --input annotated.rds --output 32-slingshot --start-cluster RootCellType")
 }
 object_dir <- arg_value("--object-dir", output_dir)
 assay <- arg_value("--assay", "RNA")

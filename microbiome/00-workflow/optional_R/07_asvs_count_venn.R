@@ -23,7 +23,7 @@ if (TRUE){
                 help="Sample variable name in metadata [default %default]"),
     make_option(c("-c", "--contrast"), type="character", default="all",
                 help="Display samples in contrast groups ('all' or 'A-vs-B') [default %default]"),
-    make_option(c("-o", "--outdir"), type="character", default="07_asvs_count_venn",
+    make_option(c("-o", "--outdir"), type="character", default="07-asvs_count_venn",
                 help="Output directory [default %default]"),
     make_option(c("-p", "--prefix"), type="character", default="output",
                 help="Output file name prefix [default %default]"),

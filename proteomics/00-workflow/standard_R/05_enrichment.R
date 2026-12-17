@@ -1,6 +1,6 @@
 per_contrast <- TRUE
 source("00-workflow/standard_R/00_setup.R")
-out <- file.path("05_enrichment", cfg$level)
+out <- file.path("05-enrichment", cfg$level)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
 library(data.table)

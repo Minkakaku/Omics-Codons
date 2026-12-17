@@ -1,6 +1,6 @@
 source("00-workflow/standard_R/00_setup.R")
 stopifnot(cfg$level == "PTM")
-out <- file.path("09_motif", cfg$level)
+out <- file.path("09-motif", cfg$level)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
 library(data.table)
@@ -138,7 +138,6 @@ motif.file = motif.seq.file(ptm.seq.temp,sites,width)
 
 ## output
 
-# if(!dir.exists('9-Motif_analysis')) dir.create('9-Motif_analysis')
 if(!dir.exists(file.path(out.dir, 'motif_image'))) dir.create(file.path(out.dir, 'motif_image'))
 
 ## motif model heatmap

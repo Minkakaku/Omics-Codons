@@ -21,7 +21,7 @@ suppressPackageStartupMessages({
 # ------------------------------------------------------------------------------
 
 input_rds <- "00-data/processed/annotated.rds"
-output_dir <- "10_cellchat"
+output_dir <- "10-cellchat"
 object_dir <- "00-data/processed/10_cellchat"
 species <- "human"
 assay <- "RNA"

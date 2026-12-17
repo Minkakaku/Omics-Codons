@@ -1,6 +1,6 @@
 source("00-workflow/standard_R/00_setup.R")
 stopifnot(cfg$level == "PTM")
-out <- file.path("11_site_heatmap", cfg$level)
+out <- file.path("11-site_heatmap", cfg$level)
 dir.create(out,recursive=TRUE,showWarnings=FALSE)
 suppressPackageStartupMessages({
   library(tibble)

@@ -28,7 +28,7 @@ def arguments():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--input", type=Path, required=True)
     p.add_argument("--gmt", type=Path, required=True)
-    p.add_argument("--output", type=Path, default=Path("23_Gene_set_scoring"))
+    p.add_argument("--output", type=Path, default=Path("23-Gene_set_scoring"))
     p.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
     p.add_argument("--sample-col", default="sample")
     p.add_argument("--group-col", default="group")

@@ -18,7 +18,7 @@ storage.mode(counts) <- "numeric"
 if (any(!is.finite(counts)) || any(counts < 0) || any(colSums(counts) == 0)) {
   stop("需要非负原始计数，每个样本至少有一个非零计数。")
 }
-out <- "01_expression_qc"
+out <- "01-expression_qc"
 write_counts_matrix(counts, out, "counts_matrix.raw.tsv")
 qc <- samples
 qc$library_size <- colSums(counts)

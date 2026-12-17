@@ -99,7 +99,7 @@ if __name__ == "__main__":
         adata,
         cfg["resolution_key"],
         annotation_file,
-        results / "05_Bin_annotation",
+        results / "05-Bin_annotation",
     )
-    spatial_gene_plots(adata, cfg["spatial_genes"], results / "05_Bin_annotation")
+    spatial_gene_plots(adata, cfg["spatial_genes"], results / "05-Bin_annotation")
     adata.write(processed / "04_adata_annotated.h5ad")

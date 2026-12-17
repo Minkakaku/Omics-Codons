@@ -146,7 +146,7 @@ if __name__ == "__main__":
     adata = sc.read_h5ad(processed / "04_adata_annotated.h5ad")
     proximity_analysis(
         adata,
-        results / "08_Proximity_analysis",
+        results / "08-Proximity_analysis",
         radius=cfg["proximity_radius_um"],
         distance_bins=cfg["proximity_bins_um"],
         group_colors=palette["groups"],

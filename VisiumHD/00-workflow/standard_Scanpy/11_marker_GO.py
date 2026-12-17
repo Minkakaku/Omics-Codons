@@ -15,7 +15,7 @@ libraries = {"GO_Biological_Process_2023": "BP", "GO_Cellular_Component_2023": "
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--online", choices=("human", "mouse"), help="将 marker 基因列表发送给 Enrichr")
 args = parser.parse_args()
-folder = results / "04_Marker_gene_analysis"
+folder = results / "04-Marker_gene_analysis"
 markers = pd.read_table(folder / "all_cluster_positive_markers.tsv", dtype={"cluster": str})
 out = folder / "GO"
 if args.online:

@@ -121,8 +121,8 @@ def marker_genes(adata, cluster_key, out_dir, method="wilcoxon"):
 
 if __name__ == "__main__":
     adata = sc.read_h5ad(processed / "03_adata_clustered.h5ad")
-    cluster_plots(adata, cfg["resolution_key"], results / "03_Dimension_reduction_cluster")
-    marker_genes(adata, cfg["resolution_key"], results / "04_Marker_gene_analysis")
+    cluster_plots(adata, cfg["resolution_key"], results / "03-Dimension_reduction_cluster")
+    marker_genes(adata, cfg["resolution_key"], results / "04-Marker_gene_analysis")
     clusters = adata.obs[cfg["resolution_key"]].astype("category").cat.categories.astype(str)
     sheet = pd.DataFrame({"cluster": clusters, "celltype": ""})
     if annotation_file.exists():

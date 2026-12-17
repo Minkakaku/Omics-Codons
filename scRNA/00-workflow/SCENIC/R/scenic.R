@@ -133,7 +133,7 @@ dir.create(object_dir, recursive = TRUE, showWarnings = FALSE)
 database_dir <- arg_value("--database-dir")
 database_files <- arg_value("--databases")
 if (any(vapply(list(input_rds, output_dir, database_dir, database_files), is.null, logical(1)))) {
-  stop("用法：Rscript 00-workflow/SCENIC/R/scenic.R --input annotated.rds --output 50_scenic --organism hgnc --database-dir cisTarget --databases db1.feather,db2.feather")
+  stop("用法：Rscript 00-workflow/SCENIC/R/scenic.R --input annotated.rds --output 50-scenic --organism hgnc --database-dir cisTarget --databases db1.feather,db2.feather")
 }
 
 run_scenic(

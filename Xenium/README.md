@@ -32,11 +32,11 @@ python 00-workflow/standard_Python/02_QC.py
 | 步骤 | 操作 | 固定结果目录或中间对象 |
 | --- | --- | --- |
 | [01 读取](00-workflow/standard_Python/01_load.py) | 按视野读取，按需拆分 ROI。默认逐个读取，可调 `workers` | `00_adata_raw.h5ad` |
-| [02 质控](00-workflow/standard_Python/02_QC.py) | 全体和逐样本小提琴图、散点图，全体细胞表。生成并保留已填写的 `config/qc_thresholds.tsv` | `01_Data_QC`、`01_adata_qc.h5ad` |
-| [03 过滤](00-workflow/standard_Python/03_filter.py) | 按样本应用阈值，检查过滤后分布和保留率 | `02_Cell_filter`、`02_adata_filtered.h5ad` |
+| [02 质控](00-workflow/standard_Python/02_QC.py) | 全体和逐样本小提琴图、散点图，全体细胞表。生成并保留已填写的 `config/qc_thresholds.tsv` | `01-Data_QC`、`01_adata_qc.h5ad` |
+| [03 过滤](00-workflow/standard_Python/03_filter.py) | 按样本应用阈值，检查过滤后分布和保留率 | `02-Cell_filter`、`02_adata_filtered.h5ad` |
 | 10 [GPU](00-workflow/standard_Python/10_cluster_gpu.py) 或 [CPU](00-workflow/standard_Python/10_cluster_cpu.py) | 任选一个。归一化、按样本选高变基因、PCA、UMAP 和多分辨率 Leiden 聚类 | `03_adata_clustered.h5ad` |
-| [11 聚类图及 marker](00-workflow/standard_Python/11_markers.py) | 聚类和分组 UMAP、各视野空间图、比例图、含群号的差异总表、Top 3 和注释参考 DotPlot、可选 GO | `03_Dimension_reduction_cluster`、`04_Marker_gene_analysis` |
-| [20 人工注释](00-workflow/standard_Python/20_annotation.py) | 先填 `config/celltype_annotation.tsv` 的 `celltype` 列，再输出注释 UMAP、分组 UMAP、各视野空间图及比例图表 | `05_Cell_type_annotation`、`04_adata_annotated.h5ad` |
+| [11 聚类图及 marker](00-workflow/standard_Python/11_markers.py) | 聚类和分组 UMAP、各视野空间图、比例图、含群号的差异总表、Top 3 和注释参考 DotPlot、可选 GO | `03-Dimension_reduction_cluster`、`04-Marker_gene_analysis` |
+| [20 人工注释](00-workflow/standard_Python/20_annotation.py) | 先填 `config/celltype_annotation.tsv` 的 `celltype` 列，再输出注释 UMAP、分组 UMAP、各视野空间图及比例图表 | `05-Cell_type_annotation`、`04_adata_annotated.h5ad` |
 
 **Marker DotPlot**　按 cluster 绘制 Top 3 图，填写项目参考基因后另出注释图。`dotplot_top3_marker_gene` 从各流程通过筛选的正向 marker 中按 log2FC 降序取每群前 3 个，并列按基因名排序，不足 3 个按实际数量绘制。`dotplot_annotation_markers` 按 [注释参考面板](config/annotation_markers.tsv) 的顺序展示，独立于差异筛选。模板只提供表头。按本项目的物种、组织和检测面板填写，每行一个 `label`，`genes` 用分号分隔。参考表为空时跳过注释图，Top 3 照常运行。每张图保存 PNG 和 PDF，点大小表示表达比例，颜色表示按基因缩放的平均表达。`*_genes.tsv` 记录所选基因与命中情况，跨组重复基因只绘制一次，`*_data.tsv` 保存作图数值。无可用基因时只跳过对应图并提示。
 
@@ -66,10 +66,10 @@ python 00-workflow/standard_Python/11_markers.py
 
 | 入口 | 默认算法与解释 | 固定结果目录 |
 | --- | --- | --- |
-| [50 中心性](00-workflow/standard_Python/50_spatial.py) | 逐视野建立 Delaunay 图，输出度中心性、平均聚类系数和接近中心性。多视野按细胞类型取视野均值，再按样本比较 | `06_Spatial_statistics` |
-| [51 细胞邻域](00-workflow/standard_Python/51_neighborhood.py) | 统计 10 个最近邻的组成，用 MiniBatchKMeans 分别拟合 10 和 15 类 CN，输出富集热图、样本比例、空间图和 `05_adata_with_neighborhoods.h5ad` | `07_Cell_neighborhood` |
-| [52 邻近度](00-workflow/standard_Python/52_proximity.py) | 求 50 µm 内各类型邻居比例的样本均值，另算 0 至 200 µm 每 50 µm 环带内的邻居数中位数。环带左开右闭，保留零计数 | `08_Proximity_analysis` |
-| [53 最近邻](00-workflow/standard_Python/53_nearest_neighbor.py) | 找每个细胞最近的其他细胞，输出逐细胞距离、分布图、样本中位距离和组间箱线图 | `09_Nearest_neighbor` |
+| [50 中心性](00-workflow/standard_Python/50_spatial.py) | 逐视野建立 Delaunay 图，输出度中心性、平均聚类系数和接近中心性。多视野按细胞类型取视野均值，再按样本比较 | `06-Spatial_statistics` |
+| [51 细胞邻域](00-workflow/standard_Python/51_neighborhood.py) | 统计 10 个最近邻的组成，用 MiniBatchKMeans 分别拟合 10 和 15 类 CN，输出富集热图、样本比例、空间图和 `05_adata_with_neighborhoods.h5ad` | `07-Cell_neighborhood` |
+| [52 邻近度](00-workflow/standard_Python/52_proximity.py) | 求 50 µm 内各类型邻居比例的样本均值，另算 0 至 200 µm 每 50 µm 环带内的邻居数中位数。环带左开右闭，保留零计数 | `08-Proximity_analysis` |
+| [53 最近邻](00-workflow/standard_Python/53_nearest_neighbor.py) | 找每个细胞最近的其他细胞，输出逐细胞距离、分布图、样本中位距离和组间箱线图 | `09-Nearest_neighbor` |
 
 50 在不同坐标上建立三角网。坐标完全相同的细胞彼此相邻，并共享周围的邻居。少于三个不同坐标、坐标共线或仅含一个细胞类型的视野跳过中心性计算。
 
@@ -79,7 +79,7 @@ python 00-workflow/standard_Python/11_markers.py
 
 ## R 单视野预览
 
-用 [Seurat.yaml](envs/Seurat.yaml) 创建并激活 `r-xenium`，执行 `Rscript 00-workflow/preview_Seurat/01_preview.R`。默认读取样本表的第一个完整视野，可在[脚本](00-workflow/preview_Seurat/01_preview.R)开头改 `fov`。请保留细胞边界、转录本和细胞元数据。沿用 `LoadXenium`、细胞分割、`flip.xy = TRUE`、反向 Y 轴和 95% 分位数色阶上限，输出细胞表和 `nCount_Xenium` 空间图到 `01_Data_QC/Seurat/<视野>/`。这一步独立于 Python 的 ROI 拆分。
+用 [Seurat.yaml](envs/Seurat.yaml) 创建并激活 `r-xenium`，执行 `Rscript 00-workflow/preview_Seurat/01_preview.R`。默认读取样本表的第一个完整视野，可在[脚本](00-workflow/preview_Seurat/01_preview.R)开头改 `fov`。请保留细胞边界、转录本和细胞元数据。沿用 `LoadXenium`、细胞分割、`flip.xy = TRUE`、反向 Y 轴和 95% 分位数色阶上限，输出细胞表和 `nCount_Xenium` 空间图到 `01-Data_QC/Seurat/<视野>/`。这一步独立于 Python 的 ROI 拆分。
 
 ## 项目记录
 

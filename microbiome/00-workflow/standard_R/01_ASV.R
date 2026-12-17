@@ -7,7 +7,7 @@ counts <- counts[, meta$SampleID, drop = FALSE]
 stopifnot(is.numeric(counts), all(is.finite(counts)), all(counts >= 0),
           all(counts == round(counts)), all(colSums(counts) > 0))
 counts <- counts[rowSums(counts) > 0, , drop = FALSE]
-out <- "01_ASV"
+out <- "01-ASV"
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 dir.create("00-data/processed", recursive = TRUE, showWarnings = FALSE)
 saveRDS(list(counts = counts, samples = meta), "00-data/processed/01_ASV.rds")

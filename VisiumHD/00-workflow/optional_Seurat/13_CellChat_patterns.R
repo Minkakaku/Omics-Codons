@@ -8,7 +8,7 @@ suppressPackageStartupMessages({
 params <- yaml::read_yaml("config/CellChat.yaml")
 folder <- file.path("00-data/processed/CellChat", params$analysis)
 chat <- readRDS(file.path(folder, "netP.rds"))
-out <- file.path("10_spatial_CellChat", params$analysis, "patterns")
+out <- file.path("10-spatial_CellChat", params$analysis, "patterns")
 colors <- npg_palette(levels(chat@idents))
 n <- length(chat@netP$pathways)
 k <- as.integer(params$patterns)

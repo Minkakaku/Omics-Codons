@@ -13,7 +13,7 @@ k = 10
 cn_clusters = [10, 15]
 column = "celltype"
 adata = sc.read_h5ad(processed / "04_adata_annotated.h5ad")
-out_dir = results / "07_Cell_neighborhood"
+out_dir = results / "07-Cell_neighborhood"
 out_dir.mkdir(parents=True, exist_ok=True)
 categories = list(adata.obs[column].cat.categories)
 frames = []

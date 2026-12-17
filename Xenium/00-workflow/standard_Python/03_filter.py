@@ -5,7 +5,7 @@ import scanpy as sc
 from settings import export_sample_qc, plot_qc_panel, processed, results
 
 adata_qc = sc.read_h5ad(processed / "01_adata_qc.h5ad")
-out_dir = results / "02_Cell_filter"
+out_dir = results / "02-Cell_filter"
 out_dir.mkdir(parents=True, exist_ok=True)
 thresholds = pd.read_csv("config/qc_thresholds.tsv", sep="\t", dtype={"sample": str}, keep_default_na=False)
 if thresholds["sample"].duplicated().any() or set(thresholds["sample"]) != set(adata_qc.obs["sample"]):

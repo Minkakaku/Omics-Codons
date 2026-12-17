@@ -4,7 +4,7 @@ library(vegan)
 obj <- readRDS("00-data/processed/01_ASV.rds")
 meta <- obj$samples
 x <- t(obj$counts)
-out <- "02_alpha"
+out <- "02-alpha"
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
 est <- estimateR(x)

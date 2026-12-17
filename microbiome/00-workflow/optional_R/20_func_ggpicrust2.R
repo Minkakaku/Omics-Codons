@@ -30,7 +30,7 @@ if (TRUE){
                 help="Group variable name in metadata [default %default]"),
     make_option(c("-s", "--sample"), type="character", default="SampleID",
                 help="Sample variable name in metadata [default %default]"),
-    make_option(c("-o", "--outdir"), type="character", default="20_func_ggpicrust2",
+    make_option(c("-o", "--outdir"), type="character", default="20-func_ggpicrust2",
                 help="Output directory [default %default]"),
     make_option(c("-d", "--database"), type="character", default="KEGG",
                 help="Functional database supported by PICRUSt2 (KEGG, EC, MetaCyc) [default %default]"),

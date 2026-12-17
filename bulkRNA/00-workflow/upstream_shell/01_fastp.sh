@@ -4,11 +4,11 @@ set -euo pipefail
 awk -F '\t' 'NR>1 && ($1 !~ /^[[:alnum:]_.-]+$/ || $1=="." || $1==".." || seen[$1]++) {bad=1}
   END {exit (bad || NR<2)}' config/reads.tsv || { echo "请填写唯一的样本名" >&2; exit 1; }
 threads=${THREADS:-4}
-mkdir -p 00-data/processed/fastp 00_upstream/01_fastp
+mkdir -p 00-data/processed/fastp 00-upstream/01-fastp
 tail -n +2 config/reads.tsv | tr -d '\r' | while IFS=$'\t' read -r id layout read1 read2 || [[ -n "$id" ]]; do
   [[ -f "$read1" ]] || { echo "检查样本或 read1: $id" >&2; exit 1; }
   stem=00-data/processed/fastp/$id
-  qc=00_upstream/01_fastp/$id
+  qc=00-upstream/01-fastp/$id
   mates=()
   case "$layout" in
     PE) [[ -f "$read2" ]] || { echo "$id 缺少 read2" >&2; exit 1; }

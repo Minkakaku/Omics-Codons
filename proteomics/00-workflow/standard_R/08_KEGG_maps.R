@@ -1,6 +1,6 @@
 per_contrast <- TRUE
 source("00-workflow/standard_R/00_setup.R")
-out <- file.path("08_KEGG_maps", cfg$level)
+out <- file.path("08-KEGG_maps", cfg$level)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
 library(data.table)
@@ -12,7 +12,7 @@ library(XML)
 # parameter
 db.dir=cfg$db_dir
 diff.data.file=dep_file
-enrich.file=file.path("05_enrichment", cfg$level,paste0("Table 4. Functional enrichment of ",compare,".xls"))
+enrich.file=file.path("05-enrichment", cfg$level,paste0("Table 4. Functional enrichment of ",compare,".xls"))
 out.dir=out
 
 # function defined

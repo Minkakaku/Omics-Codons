@@ -8,7 +8,7 @@ from scipy.spatial import cKDTree
 from settings import fields, processed, results, save_figure, palette, two_group_tests, type_dir
 
 adata = sc.read_h5ad(processed / "04_adata_annotated.h5ad")
-out_dir = results / "09_Nearest_neighbor"
+out_dir = results / "09-Nearest_neighbor"
 out_dir.mkdir(parents=True, exist_ok=True)
 rows = []
 for sample, fov, positions in fields(adata):

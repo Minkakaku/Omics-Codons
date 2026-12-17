@@ -1,7 +1,7 @@
 per_contrast <- TRUE
 source("00-workflow/standard_R/00_setup.R")
 if (!isTRUE(cfg$allow_string)) stop("此步骤会把蛋白标识符发送给 STRING，确认可以提交后设置 allow_string 为 true")
-out <- file.path("07_STRING", cfg$level)
+out <- file.path("07-STRING", cfg$level)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
 library(data.table)

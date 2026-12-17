@@ -20,7 +20,7 @@ split_values <- function(x) trimws(strsplit(x, ",", fixed = TRUE)[[1]])
 input_rds <- arg_value("--input")
 output_dir <- arg_value("--output")
 if (is.null(input_rds) || is.null(output_dir)) {
-  stop("用法：Rscript 00-workflow/trajectory/R/monocle3.R --input annotated.rds --output 31_monocle3 --root-col cell_type --root-groups RootCellType")
+  stop("用法：Rscript 00-workflow/trajectory/R/monocle3.R --input annotated.rds --output 31-monocle3 --root-col cell_type --root-groups RootCellType")
 }
 object_dir <- arg_value("--object-dir", output_dir)
 assay <- arg_value("--assay", "RNA")

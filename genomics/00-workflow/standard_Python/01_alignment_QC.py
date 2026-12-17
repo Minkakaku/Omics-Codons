@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pysam
 
-out = Path("01_alignment_QC")
+out = Path("01-alignment_QC")
 out.mkdir(parents=True, exist_ok=True)
 columns = ["sample_id", "bam", "references", "mapped", "unmapped", "mapped_percent"]
 rows = []

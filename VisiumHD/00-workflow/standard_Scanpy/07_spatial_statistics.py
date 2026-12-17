@@ -86,6 +86,6 @@ if __name__ == "__main__":
     adata = sc.read_h5ad(processed / "04_adata_annotated.h5ad")
     spatial_statistics(
         adata,
-        results / "06_Spatial_statistics",
+        results / "06-Spatial_statistics",
         moran_genes=cfg["moran_genes"],
     )

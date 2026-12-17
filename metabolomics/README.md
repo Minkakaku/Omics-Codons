@@ -41,7 +41,7 @@ Rscript 00-workflow/standard_R/05_KEGG_maps.R   # 仅代谢组，需有本地通
 
 ## 单独检查靶向数据
 
-已有 `00-data/raw/PCA_Score.csv` 时可独立运行 `Rscript 00-workflow/targeted_R/01_PC1_QC.R`。第一列为样本名，包含 `PC1` 列。QC 样本以 QC 开头。图中标出 ±2 和 ±3 个标准差，输出到 `01_PC1_QC/`。
+已有 `00-data/raw/PCA_Score.csv` 时可独立运行 `Rscript 00-workflow/targeted_R/01_PC1_QC.R`。第一列为样本名，包含 `PC1` 列。QC 样本以 QC 开头。图中标出 ±2 和 ±3 个标准差，输出到 `01-PC1_QC/`。
 
 使用 10 个样本、120 个特征的模拟数据验证两条流程和独立 PC1 图。通路着色使用模拟底图。实际项目应核对参考库版本、内标和统计模型适用性。
 

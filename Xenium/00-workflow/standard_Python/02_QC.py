@@ -9,7 +9,7 @@ from settings import export_sample_qc, plot_qc_panel, processed, results
 min_gene_quantile, max_gene_quantile = 0.05, 0.995
 min_complexity, max_complexity = 0.8, 0.99
 adata = sc.read_h5ad(processed / "00_adata_raw.h5ad")
-out_dir = results / "01_Data_QC"
+out_dir = results / "01-Data_QC"
 out_dir.mkdir(parents=True, exist_ok=True)
 percent_top = tuple(x for x in (10, 50, 100) if x < adata.n_vars) or None
 sc.pp.calculate_qc_metrics(adata, percent_top=percent_top, inplace=True)

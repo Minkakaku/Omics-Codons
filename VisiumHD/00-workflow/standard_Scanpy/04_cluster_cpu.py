@@ -10,7 +10,7 @@ import scanpy as sc
 import matplotlib.pyplot as plt
 
 adata = sc.read_h5ad(processed / "02_adata_filtered.h5ad")
-out_dir = results / "03_Dimension_reduction_cluster"
+out_dir = results / "03-Dimension_reduction_cluster"
 n_top_genes = cfg["n_top_genes"]
 n_neighbors = cfg["n_neighbors"]
 n_pcs = cfg["n_pcs"]

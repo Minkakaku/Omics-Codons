@@ -6,7 +6,7 @@ shift
 [[ -s "$regions" && $# -gt 0 ]] || { echo "请提供参考区域和 BAM" >&2; exit 1; }
 threads=${THREADS:-4}
 anchor=${ANCHOR:-center}
-out=00_signal
+out=00-signal
 mkdir -p "$out"
 tracks=()
 for bam in "$@"; do

@@ -10,7 +10,7 @@ from settings import fields, processed, results, save_figure, palette, two_group
 radius = 50
 distance_bins = (0, 50, 100, 150, 200)
 adata = sc.read_h5ad(processed / "04_adata_annotated.h5ad")
-out_dir = results / "08_Proximity_analysis"
+out_dir = results / "08-Proximity_analysis"
 out_dir.mkdir(parents=True, exist_ok=True)
 if radius <= 0 or len(distance_bins) < 2 or min(distance_bins) < 0 or min(np.diff(distance_bins)) <= 0:
     raise ValueError("请填写正半径和递增的非负距离边界。")

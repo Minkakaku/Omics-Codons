@@ -5,8 +5,8 @@ method <- tolower(cfg$method)
 pairs <- read.delim("config/contrasts.tsv", colClasses = "character")
 for (i in seq_len(nrow(pairs))) {
   label <- paste(pairs$case[i], pairs$control[i], sep = "_vs_")
-  input <- file.path("02_differential", method, label)
-  out <- file.path("03_plots", method, label)
+  input <- file.path("02-differential", method, label)
+  out <- file.path("03-plots", method, label)
   dir.create(out, recursive = TRUE, showWarnings = FALSE)
   table <- read.delim(file.path(input, "all_results.tsv"), check.names = FALSE)
   table$fc <- if (method == "deseq2") table$log2FoldChange else table$logFC

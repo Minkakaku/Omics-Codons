@@ -180,7 +180,7 @@ def cell_neighborhoods(
 
 if __name__ == "__main__":
     adata = sc.read_h5ad(processed / "04_adata_annotated.h5ad")
-    out_dir = results / "07_Cell_neighborhood"
+    out_dir = results / "07-Cell_neighborhood"
     out_dir.mkdir(parents=True, exist_ok=True)
     composition = neighborhood_composition(adata, k=cfg["cn_neighbors"])
     for n_clusters in cfg["cn_clusters"]:

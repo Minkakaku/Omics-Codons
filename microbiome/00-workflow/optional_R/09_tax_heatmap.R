@@ -24,7 +24,7 @@ if (TRUE){
                 help="Sample variable name in metadata [default %default]"),
     make_option(c("-l", "--level"), type="character", default="Genus",
                 help="Taxonomic level (Kingdom, Phylum, Class, Order, Family, Genus, Species) or Functional database type (KEGG_KO, KEGG_level1, KEGG_level2, KEGG_level3, CAZy, COG_category) [default %default]"),
-    make_option(c("-o", "--outdir"), type="character", default="09_tax_heatmap",
+    make_option(c("-o", "--outdir"), type="character", default="09-tax_heatmap",
                 help="Output directory [default %default]"),
     make_option(c("-t", "--topn"), type="integer", default=0,
                 help="Top N items with highest abundance to present ('0' to display all) [default %default]"),

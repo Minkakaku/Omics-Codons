@@ -23,7 +23,7 @@ if missing:
     raise ValueError(f"Missing cell-type annotations for clusters: {', '.join(missing)}")
 adata.obs["celltype"] = pd.Categorical(clusters.map(anno_dict))
 adata.uns["celltype_colors"] = project_colors(adata.obs["celltype"].cat.categories, "cell_types")
-out_dir = results / "05_Cell_type_annotation"
+out_dir = results / "05-Cell_type_annotation"
 out_dir.mkdir(parents=True, exist_ok=True)
 xlim, ylim = umap_limits(adata)
 with rc_context({"figure.figsize": (6, 6)}):

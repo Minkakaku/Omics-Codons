@@ -1,6 +1,6 @@
 per_contrast <- TRUE
 source("00-workflow/standard_R/00_setup.R")
-out <- file.path("04_classification", cfg$level, compare)
+out <- file.path("04-classification", cfg$level, compare)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
 library(data.table)

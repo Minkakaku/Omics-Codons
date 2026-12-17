@@ -10,7 +10,7 @@ from settings import fields, processed, results, save_figure, palette
 
 cluster_key = "celltype"
 adata = sc.read_h5ad(processed / "04_adata_annotated.h5ad")
-out_dir = results / "06_Spatial_statistics"
+out_dir = results / "06-Spatial_statistics"
 out_dir.mkdir(parents=True, exist_ok=True)
 parts = list(fields(adata))
 all_scores = []

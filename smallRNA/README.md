@@ -34,9 +34,9 @@ Rscript 00-workflow/tsRNA_R/03_tRNA_class.R
 Rscript 00-workflow/tsRNA_R/04_annotation_plots.R
 ~~~
 
-01 写出 `01_counts/` 中的计数表、样本质控和读数图。02 建立 PAC 对象并做 CPM 归一化。03 匹配 tRNA 并分类。中间对象位于 `00-data/processed/`，其中 03 可直接用于重复作图。
+01 写出 `01-counts/` 中的计数表、样本质控和读数图。02 建立 PAC 对象并做 CPM 归一化。03 匹配 tRNA 并分类。中间对象位于 `00-data/processed/`，其中 03 可直接用于重复作图。
 
-04 在 `04_annotation/` 保存完整注释、带注释的逐序列 tRF 原始计数矩阵和类型汇总。需要单独的纯计数矩阵时设 `export_counts_only <- TRUE`。每个比较各有一张表达量、log2FC 与类别占比的三联图。log2FC 按 Case/Control 描述表达变化，未做差异显著性检验。
+04 在 `04-annotation/` 保存完整注释、带注释的逐序列 tRF 原始计数矩阵和类型汇总。需要单独的纯计数矩阵时设 `export_counts_only <- TRUE`。每个比较各有一张表达量、log2FC 与类别占比的三联图。log2FC 按 Case/Control 描述表达变化，未做差异显著性检验。
 
 用 seqpac 示例参考构造了 6 个模拟样本，分别包含 S1 和 S10。本次模拟中每条序列都在至少两个样本出现。矩阵、已去接头 FASTQ 和带 NEB 接头的 FASTQ 三种入口的计数完全一致。188 条序列完成分类，176 条归入 tRF，逐样本原始计数和类别合计均与输入核对。
 

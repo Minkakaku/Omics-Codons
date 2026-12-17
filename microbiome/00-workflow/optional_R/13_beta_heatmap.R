@@ -25,7 +25,7 @@ if (TRUE){
                 help="Group variable name in metadata [default %default]"),
     make_option(c("-s", "--sample"), type="character", default="SampleID",
                 help="Sample variable name in metadata [default %default]"),
-    make_option(c("-o", "--outdir"), type="character", default="13_beta_heatmap",
+    make_option(c("-o", "--outdir"), type="character", default="13-beta_heatmap",
                 help="Output directory [default %default]"),
     make_option(c("-f", "--font"), type="integer", default=6,
                 help="Font size for sample names (6 does a good job for sample size less than 30) [default %default]"),

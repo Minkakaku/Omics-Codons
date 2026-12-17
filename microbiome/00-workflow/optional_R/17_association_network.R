@@ -1,5 +1,5 @@
 source("00-workflow/standard_R/00_setup.R")
-out <- file.path("17_association_network", cfg$group)
+out <- file.path("17-association_network", cfg$group)
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 
 # R script to

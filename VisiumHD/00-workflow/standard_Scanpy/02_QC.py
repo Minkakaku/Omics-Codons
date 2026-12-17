@@ -130,7 +130,7 @@ if __name__ == "__main__":
     adata = sc.read_h5ad(processed / "00_adata_raw.h5ad")
     adata = data_qc(
         adata,
-        results / "01_Data_QC",
+        results / "01-Data_QC",
         cfg["species_mt_prefix"],
         plot_cells_per_sample=cfg["qc_plot_cells_per_sample"],
         seed=cfg["random_seed"],

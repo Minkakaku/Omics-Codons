@@ -25,7 +25,7 @@ if (TRUE){
                 help="Group variable name in metadata [default %default]"),
     make_option(c("-s", "--sample"), type="character", default="SampleID",
                 help="Sample variable name in metadata [default %default]"),
-    make_option(c("-o", "--outdir"), type="character", default="12_beta_anosim",
+    make_option(c("-o", "--outdir"), type="character", default="12-beta_anosim",
                 help="Output directory [default %default]"),
     make_option(c("-p", "--prefix"), type="character", default="output",
                 help="Output file name prefix [default %default]"),

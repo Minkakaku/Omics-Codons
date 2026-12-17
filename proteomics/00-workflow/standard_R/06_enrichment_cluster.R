@@ -1,5 +1,5 @@
 source("00-workflow/standard_R/00_setup.R")
-out <- file.path("06_enrichment_cluster", cfg$level)
+out <- file.path("06-enrichment_cluster", cfg$level)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
 library(data.table)
@@ -11,7 +11,7 @@ library(pheatmap)
 library(ggpubr)
 
 # parameter
-enrich.out.dir=file.path("05_enrichment", cfg$level)
+enrich.out.dir=file.path("05-enrichment", cfg$level)
 output.dir=out
 
 # function defined
