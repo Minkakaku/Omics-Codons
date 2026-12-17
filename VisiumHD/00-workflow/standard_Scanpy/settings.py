@@ -75,23 +75,6 @@ def set_adata_palette(adata, key, configured=None):
     return palette
 
 
-# 把 Scanpy DotPlot 调整为紧凑白底、纵向 marker 标签，仅保留外框而不画内部辅助线。
-def style_dotplot(fig=None):
-    fig = fig or plt.gcf()
-    for ax in fig.axes:
-        if not ax.get_xticklabels() or not ax.get_yticklabels():
-            continue
-        ax.set_facecolor("white")
-        ax.tick_params(axis="x", rotation=90)
-        ax.set_axisbelow(True)
-        ax.grid(False, which="both", axis="both")
-        for spine in ax.spines.values():
-            spine.set_visible(True)
-            spine.set_color("black")
-            spine.set_linewidth(0.6)
-    return fig
-
-
 # 计算所有分组共享的 UMAP 坐标范围，避免分面图视觉尺度不一致。
 def embedding_limits(adata, key="X_umap"):
     coords = adata.obsm[key]

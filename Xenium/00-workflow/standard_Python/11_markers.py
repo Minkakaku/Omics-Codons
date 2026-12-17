@@ -5,10 +5,11 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from composition import summarize_composition
 import scanpy as sc
+from marker_dotplots import marker_dotplots
 from matplotlib.pyplot import rc_context
 from settings import (
     processed, results, export_cluster_markers, resolution_key as res, save_figure, umap_limits,
-    fix_umap_axes, spatial_panels, colors, sequential, npg,
+    fix_umap_axes, spatial_panels, colors, npg,
 )
 
 method = "t-test"
@@ -95,27 +96,6 @@ sc.tl.rank_genes_groups(
     method=method,
     pts=True,
 )
-sc.pl.rank_genes_groups_dotplot(
-    adata,
-    groupby=res,
-    standard_scale="var",
-    n_genes=5,
-    cmap=sequential,
-    smallest_dot=18,
-    show=False,
-)
-# 沿用原仓库绘图分支的白底、外框和纵向 marker 标签。
-for ax in plt.gcf().axes:
-    if not ax.get_xticklabels() or not ax.get_yticklabels():
-        continue
-    ax.set_facecolor("white")
-    ax.tick_params(axis="x", rotation=90)
-    ax.grid(False, which="both", axis="both")
-    for spine in ax.spines.values():
-        spine.set_visible(True)
-        spine.set_color("black")
-        spine.set_linewidth(0.6)
-save_figure(out_dir / "dotplot_top5_marker_gene", dpi=600)
 
 all_markers = []
 for cluster in adata.obs[res].cat.categories:
@@ -132,6 +112,8 @@ for cluster in adata.obs[res].cat.categories:
 all_markers = pd.concat(all_markers, ignore_index=True)
 all_markers = all_markers.rename(columns={"names": "Symbol"})
 all_markers.to_csv(out_dir / "all_cluster_markers.tsv", sep="\t", index=False)
+
+marker_dotplots(adata, res, all_markers.rename(columns={"Symbol": "gene"}), out_dir)
 
 sheet = pd.DataFrame({"cluster": adata.obs[res].cat.categories.astype(str)})
 sheet["celltype"] = ""

@@ -15,3 +15,8 @@ if (nrow(markers)) markers <- markers[order(markers$cluster, -markers$avg_log2FC
 write.csv(markers, file.path(out, "subcluster_markers.csv"), row.names = FALSE)
 qs_save(markers, markers_file)
 write_annotation_sheet(levels(Idents(sub)), markers, sheet, "cluster_id", "sub_cell_type")
+
+source("00-workflow/standard_Seurat/marker_dotplots.R")
+panel <- paste0("config/subcluster_markers_", name, ".tsv")
+if (!file.exists(panel)) panel <- "config/subcluster_markers.tsv"
+marker_dotplots(sub, markers, assay, out, sequential, panel)

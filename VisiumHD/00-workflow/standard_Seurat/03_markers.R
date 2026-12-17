@@ -30,85 +30,7 @@ find_visium_hd_markers <- function(marker_obj) {
   )
 }
 
-# 保存每个 cluster 的 Top marker 表和论文式 dotplot。
-save_marker_dotplot <- function(marker_obj, markers) {
-  if (!nrow(markers)) {
-    message("没有检出 marker，跳过 DotPlot。")
-    return(invisible(NULL))
-  }
-  top_markers <- markers |>
-    dplyr::filter(p_val_adj < 0.05) |>
-    dplyr::group_by(cluster) |>
-    dplyr::slice_max(
-      order_by = avg_log2FC,
-      n = MARKERS$top_n,
-      with_ties = FALSE
-    ) |>
-    dplyr::ungroup()
-  features <- unique(top_markers$gene)
-
-  if (!length(features)) {
-    save_table(top_markers, file.path(MARKER_DIR, "top_markers.csv"))
-    message("没有通过校正阈值的 marker，跳过 DotPlot。")
-    return(invisible(NULL))
-  }
-  dot <- Seurat::DotPlot(
-    marker_obj,
-    features = features,
-    group.by = MARKERS$cluster_col,
-    assay = MARKERS$assay
-  )
-  plot_data <- dot$data
-  save_table(
-    plot_data,
-    file.path(MARKER_DIR, "top_marker_dotplot_data.csv")
-  )
-  save_table(
-    top_markers,
-    file.path(MARKER_DIR, "top_markers.csv")
-  )
-
-  p <- ggplot2::ggplot(
-    plot_data,
-    ggplot2::aes(features.plot, id)
-  ) +
-    ggplot2::geom_point(
-      ggplot2::aes(size = pct.exp, color = avg.exp.scaled)
-    ) +
-    ggplot2::scale_color_gradientn(
-      colours = HONGF_NPG_SEQUENTIAL
-    ) +
-    ggplot2::labs(
-      x = NULL, y = NULL,
-      size = "Percent expressed",
-      color = "Scaled expression"
-    ) +
-    ggplot2::theme_bw(base_size = 13) +
-    ggplot2::theme(
-      panel.grid.major.x = ggplot2::element_blank(),
-      panel.grid.major.y = ggplot2::element_blank(),
-      panel.grid.minor = ggplot2::element_blank(),
-      panel.border = ggplot2::element_rect(
-        color = "#4A4A4A", fill = NA, linewidth = 0.72
-      ),
-      axis.ticks = ggplot2::element_blank(),
-      axis.text.x = ggplot2::element_text(
-        angle = 90, hjust = 1, vjust = 0.5
-      ),
-      plot.title = ggplot2::element_blank(),
-      plot.subtitle = ggplot2::element_blank(),
-      plot.margin = ggplot2::margin(3, 3, 3, 3)
-    )
-
-  save_plot(
-    p,
-    file.path(MARKER_DIR, "top_marker_dotplot"),
-    width = max(10, length(features) * 0.28),
-    height = 7,
-    dpi = 600
-  )
-  invisible(top_markers)
-}
+source("00-workflow/standard_Seurat/marker_dotplots.R")
 
 obj <- readRDS(OBJECT_CLUSTERED)
 
@@ -116,7 +38,18 @@ obj <- readRDS(OBJECT_CLUSTERED)
 marker_obj <- prepare_visium_hd_marker_object(obj)
 markers <- find_visium_hd_markers(marker_obj)
 save_table(markers, file.path(MARKER_DIR, "all_markers.csv"))
-save_marker_dotplot(marker_obj, markers)
+positive <- markers
+if (nrow(markers)) {
+  positive <- markers |>
+    dplyr::filter(p_val_adj < 0.05, avg_log2FC > 0) |>
+    dplyr::arrange(cluster, dplyr::desc(avg_log2FC), gene) |>
+    dplyr::distinct(cluster, gene, .keep_all = TRUE) |>
+    dplyr::group_by(cluster) |>
+    dplyr::slice_head(n = 3L) |>
+    dplyr::ungroup()
+}
+save_table(positive, file.path(MARKER_DIR, "top_markers.csv"))
+marker_dotplots(marker_obj, positive, MARKERS$assay, MARKER_DIR, HONGF_NPG_SEQUENTIAL)
 
 # 首次运行 marker 后生成待填写的人工注释表。
 if (!file.exists(ANNOTATION_PATH)) {
@@ -140,7 +73,7 @@ save_results_note(
       MARKERS$logfc_threshold, "。"
     ),
     "- all_markers.csv 保存完整 marker 表。",
-    "- top_markers.csv 和 top_marker_dotplot_data.csv 保存作图依据。",
+    "- top_markers.csv 保存每群 Top 3。注释参考基因来自 config/annotation_markers.tsv，两张 DotPlot 附各自的基因清单和绘图表。",
     paste0(
       "- 根据 marker 编辑 ",
       ANNOTATION_PATH,

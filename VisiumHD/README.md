@@ -36,9 +36,11 @@ Rscript 00-workflow/standard_Seurat/01_load_QC.R
 | --- | --- | --- |
 | [01 读取与 QC](00-workflow/standard_Seurat/01_load_QC.R) | 逐片核对平台，统计基因数、UMI、线粒体、核糖体和复杂度，逐样本过滤后合并 | 01_qc |
 | [02 聚类](00-workflow/standard_Seurat/02_clustering.R) | LogNormalize、HVG、PCA 拐点、多样本可选 Harmony。超过 50,000 个 bin 使用 LeverageScore 抽样，ProjectData 投射回全量 | 02_clustering |
-| [03 marker](00-workflow/standard_Seurat/03_markers.R) | 全量 assay 每群最多取 1,000 个 bin 做 Wilcoxon，保存总表、Top 5、DotPlot 和作图表 | 03_markers |
+| [03 marker](00-workflow/standard_Seurat/03_markers.R) | 全量 assay 每群最多取 1,000 个 bin 做 Wilcoxon，保存总表、Top 3、两种 DotPlot 和作图表 | 03_markers |
 | [04 人工注释](00-workflow/standard_Seurat/04_annotation.R) | 填写 config/cluster_annotation_Seurat.tsv 的 cell_type 后运行，保存映射、全量 UMAP 与样本统计 | 04_annotation |
 | [05 空间图](00-workflow/standard_Seurat/05_spatial_plots.R) | 每片导出组织位置、标签图和 spatial_features 基因表达图，色阶 q05 至 q95 | 05_spatial |
+
+**Marker DotPlot**　按 cluster 输出两张图。`dotplot_top3_marker_gene` 从各流程通过筛选的正向 marker 中按 log2FC 降序取每群前 3 个，并列按基因名排序，不足 3 个按实际数量绘制。`dotplot_annotation_markers` 按 [注释参考面板](config/annotation_markers.tsv) 的顺序展示，独立于差异筛选。按项目物种、组织和检测面板修改示例，每行一个 `label`，`genes` 用分号分隔。两图均保存 PNG 和 PDF，点大小表示表达比例，颜色表示按基因缩放的平均表达。`*_genes.tsv` 记录所选基因与命中情况，跨组重复基因只绘制一次，`*_data.tsv` 保存作图数值。无可用基因时只跳过对应图并提示。
 
 以下四项各自从 04 的 00-data/processed/03.visium_hd_annotated.rds 开始，可任意选用。
 

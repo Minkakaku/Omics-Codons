@@ -68,10 +68,12 @@ S02	EXP	00-data/raw/S02/outs/filtered_feature_bc_matrix.h5
 | [05_annotation.R](00-workflow/standard_Seurat/05_annotation.R) | 应用注释，查看分组及分样本 UMAP，导出下游用的 RDS | `05-Cell_type_annotation` |
 | [06_proportion.R](00-workflow/standard_Seurat/06_proportion.R) | 统计各样本和各组的细胞数及比例，绘制堆叠图和桑基图 | `06-Cell_proportion` |
 
+**Marker DotPlot**　按 cluster 输出两张图。全局 Seurat 的文件名前加 `seurat_`，以便与 Scanpy 图共存。`dotplot_top3_marker_gene` 从各流程通过筛选的正向 marker 中按 log2FC 降序取每群前 3 个，并列按基因名排序，不足 3 个按实际数量绘制。`dotplot_annotation_markers` 按 [注释参考面板](config/annotation_markers.tsv) 的顺序展示，独立于差异筛选。按项目物种、组织和检测面板修改示例，每行一个 `label`，`genes` 用分号分隔。亚群优先用 `config/subcluster_markers_<母群>.tsv`，缺省读取[亚群参考面板](config/subcluster_markers.tsv)，默认示例对应单核和巨噬细胞。两图均保存 PNG 和 PDF，点大小表示表达比例，Scanpy 的 Top 3 图保留原 logFC 色标（−3 到 3），其他图按基因缩放平均表达着色。`*_genes.tsv` 记录所选基因与命中情况，跨组重复基因只绘制一次，`*_data.tsv` 保存作图数值。无可用基因时只跳过对应图并提示。
+
 - 只有表头时，01 可发现 `00-data/raw/…/<样本>/outs/` 下的输入，优先 H5。请在 03 前补齐分组。
 - 01 默认跳过初筛后不足 1,000 个细胞的样本。阈值是起点，尤其要核对污染比例。按样本缓存到 `00-data/processed/rds/qc_samples/`。输入路径、文件大小、修改时间、预筛参数或双细胞与污染检测开关变动时，重算对应样本。按样本表行号和 `qc_seed` 固定随机种子，复用缓存时请保持样本顺序。设 `reuse_qc_cache <- FALSE` 可全部重算。重跑 01 会按样本名保留已填阈值。DecontX 用于估计污染，后续使用保留细胞的原始计数。
 - 02 的实际保留率见 `QC_filter_retention_by_sample.csv`，03 的群细胞数和样本覆盖情况见 `cluster_sample_coverage.csv`，逐样本计数见 `cluster_by_sample_counts.csv`。
-- 03 可选 `NormalizeData`，批次方法可选 `none`、`harmony`、`cca` 或逐样本 SCT 的 `sct_integration`。做锚点整合时，`anchor_reduction` 可设为 `rpca` 或 `cca`。04 里的参考 marker 以人类基因为例。DotPlot 沿用 Seurat 的 `DotPlot() + RotatedAxis()`，额外内框线默认关闭。
+- 03 可选 `NormalizeData`，批次方法可选 `none`、`harmony`、`cca` 或逐样本 SCT 的 `sct_integration`。做锚点整合时，`anchor_reduction` 可设为 `rpca` 或 `cca`。DotPlot 沿用 Seurat 的 `DotPlot() + RotatedAxis()`，额外内框线默认关闭。
 - 人工注释表按群编号保留旧标签。重新聚类后，必须根据新 marker 复核对应关系。05 默认另存 `00-data/processed/annotated.rds`，只做标准分析时可关闭 `export_rds` 节省空间。
 
 ### 补图或从 PCA 继续运行

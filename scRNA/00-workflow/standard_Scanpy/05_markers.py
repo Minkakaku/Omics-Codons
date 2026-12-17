@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 import scanpy as sc
+from marker_dotplots import marker_dotplots
 from settings import export_cluster_markers, processed, result_dirs, save_figure, diverging
 
 method = "wilcoxon"
@@ -70,24 +71,10 @@ sheet["marker_count"] = sheet["cluster"].map(all_markers["cluster"].value_counts
 sheet.to_csv(path, sep="\t", index=False)
 print(f"请逐群核对并填写 {path}")
 
-# 原图按 logFC 从完整排名选基因，独立于上面差异表的 FDR 和表达比例筛选。
-if has_ranked_genes:
-    sc.pl.rank_genes_groups_dotplot(
-        adata,
-        n_genes=3,
-        values_to_plot="logfoldchanges",
-        vmin=-3,
-        vmax=3,
-        min_logfoldchange=logfc,
-        cmap=diverging,
-        colorbar_title="log fold change",
-        show=False,
-    )
-    save_figure(
-        out_dir / "dotplot_top3_marker_gene",
-        fig_size={"width": 20, "height": 8},
-    )
+marker_dotplots(adata, "cluster", positive.rename(columns={"Symbol": "gene"}), out_dir, logfc=True)
 
+# 热图沿用原始排名和阈值。
+if has_ranked_genes:
     sc.pl.rank_genes_groups_heatmap(
         adata,
         n_genes=10,

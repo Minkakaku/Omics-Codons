@@ -35,8 +35,10 @@ python 00-workflow/standard_Python/02_QC.py
 | [02 质控](00-workflow/standard_Python/02_QC.py) | 全体和逐样本小提琴图、散点图，全体细胞表。生成并保留已填写的 `config/qc_thresholds.tsv` | `01_Data_QC`、`01_adata_qc.h5ad` |
 | [03 过滤](00-workflow/standard_Python/03_filter.py) | 按样本应用阈值，检查过滤后分布和保留率 | `02_Cell_filter`、`02_adata_filtered.h5ad` |
 | 10 [GPU](00-workflow/standard_Python/10_cluster_gpu.py) 或 [CPU](00-workflow/standard_Python/10_cluster_cpu.py) | 任选一个。归一化、按样本选高变基因、PCA、UMAP 和多分辨率 Leiden 聚类 | `03_adata_clustered.h5ad` |
-| [11 聚类图及 marker](00-workflow/standard_Python/11_markers.py) | 聚类和分组 UMAP、各视野空间图、比例图、含群号的差异总表、Top 5 DotPlot、可选 GO | `03_Dimension_reduction_cluster`、`04_Marker_gene_analysis` |
+| [11 聚类图及 marker](00-workflow/standard_Python/11_markers.py) | 聚类和分组 UMAP、各视野空间图、比例图、含群号的差异总表、Top 3 和注释参考 DotPlot、可选 GO | `03_Dimension_reduction_cluster`、`04_Marker_gene_analysis` |
 | [20 人工注释](00-workflow/standard_Python/20_annotation.py) | 先填 `config/celltype_annotation.tsv` 的 `celltype` 列，再输出注释 UMAP、分组 UMAP、各视野空间图及比例图表 | `05_Cell_type_annotation`、`04_adata_annotated.h5ad` |
+
+**Marker DotPlot**　按 cluster 输出两张图。`dotplot_top3_marker_gene` 从各流程通过筛选的正向 marker 中按 log2FC 降序取每群前 3 个，并列按基因名排序，不足 3 个按实际数量绘制。`dotplot_annotation_markers` 按 [注释参考面板](config/annotation_markers.tsv) 的顺序展示，独立于差异筛选。按项目物种、组织和检测面板修改示例，每行一个 `label`，`genes` 用分号分隔。两图均保存 PNG 和 PDF，点大小表示表达比例，颜色表示按基因缩放的平均表达。`*_genes.tsv` 记录所选基因与命中情况，跨组重复基因只绘制一次，`*_data.tsv` 保存作图数值。无可用基因时只跳过对应图并提示。
 
 02 默认以各样本基因数的 5% 和 99.5% 分位数、复杂度 0.8 和 0.99 生成建议值。03 严格排除等于边界的细胞。10 还会按 50 个总计数和 30 个表达细胞筛选，需结合面板大小核对。聚类对象的 `.raw` 保存这次筛选后的全基因对数表达，`.X`、`layers["counts"]` 和 `layers["scaled"]` 只对应高变基因。
 

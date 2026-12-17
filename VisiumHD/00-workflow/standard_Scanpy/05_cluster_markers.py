@@ -4,18 +4,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from composition import summarize_composition
-from matplotlib.colors import LinearSegmentedColormap
 
 import scanpy as sc
+from marker_dotplots import marker_dotplots
 from settings import (
     cfg, processed, results, annotation_file, _fix_embedding_axes,
-    NPG_SEQUENTIAL,
     categorical_palette,
     embedding_limits,
     save_figure,
     set_adata_palette,
     spatial_scatter,
-    style_dotplot,
     write_result_readme,
 )
 
@@ -90,7 +88,7 @@ def cluster_plots(adata, cluster_key, out_dir):
 
 
 # 用 Wilcoxon 计算每个 cluster 的正向 marker，并保存 top marker 图与完整表。
-def marker_genes(adata, cluster_key, out_dir, method="wilcoxon", top_n=5):
+def marker_genes(adata, cluster_key, out_dir, method="wilcoxon"):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     sc.tl.rank_genes_groups(
@@ -100,17 +98,6 @@ def marker_genes(adata, cluster_key, out_dir, method="wilcoxon", top_n=5):
         method=method,
         pts=True,
     )
-    sc.pl.rank_genes_groups_dotplot(
-        adata,
-        groupby=cluster_key,
-        n_genes=top_n,
-        standard_scale="var",
-        cmap=LinearSegmentedColormap.from_list("npg_dotplot", NPG_SEQUENTIAL),
-        smallest_dot=18,
-        show=False,
-    )
-    style_dotplot()
-    save_figure(out_dir / f"dotplot_top{top_n}_markers")
 
     categories = adata.obs[cluster_key].astype("category").cat.categories
     tables = []
@@ -128,6 +115,7 @@ def marker_genes(adata, cluster_key, out_dir, method="wilcoxon", top_n=5):
         "04 Marker gene analysis",
         "使用 log-normalized 全基因 raw 表达和 Wilcoxon 检验计算 cluster marker。这里是 bin/分割单元层面的描述性 marker，不代表样本间差异表达。",
     )
+    marker_dotplots(adata, cluster_key, all_markers.rename(columns={"names": "gene"}), out_dir)
     return all_markers
 
 
