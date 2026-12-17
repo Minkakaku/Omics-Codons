@@ -11,6 +11,10 @@ marker_dotplots <- function(obj, markers, assay, out_dir, colours,
   draw_marker_panel(obj, top, assay, colours, file.path(out_dir, paste0(prefix, "dotplot_top3_marker_gene")))
 
   tab <- read.delim(panel, colClasses = "character", na.strings = character(), check.names = FALSE)
+  if (!nrow(tab)) {
+    message("未填写 ", panel, "，跳过注释参考 DotPlot。")
+    return(invisible(NULL))
+  }
   stopifnot(all(c("label", "genes") %in% names(tab)), !anyDuplicated(tab$label), all(nzchar(trimws(tab$label))))
   reference <- setNames(strsplit(tab$genes, ";", fixed = TRUE), tab$label)
   draw_marker_panel(obj, reference, assay, colours, file.path(out_dir, paste0(prefix, "dotplot_annotation_markers")))

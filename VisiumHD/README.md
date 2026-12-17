@@ -40,7 +40,7 @@ Rscript 00-workflow/standard_Seurat/01_load_QC.R
 | [04 人工注释](00-workflow/standard_Seurat/04_annotation.R) | 填写 config/cluster_annotation_Seurat.tsv 的 cell_type 后运行，保存映射、全量 UMAP 与样本统计 | 04_annotation |
 | [05 空间图](00-workflow/standard_Seurat/05_spatial_plots.R) | 每片导出组织位置、标签图和 spatial_features 基因表达图，色阶 q05 至 q95 | 05_spatial |
 
-**Marker DotPlot**　按 cluster 输出两张图。`dotplot_top3_marker_gene` 从各流程通过筛选的正向 marker 中按 log2FC 降序取每群前 3 个，并列按基因名排序，不足 3 个按实际数量绘制。`dotplot_annotation_markers` 按 [注释参考面板](config/annotation_markers.tsv) 的顺序展示，独立于差异筛选。按项目物种、组织和检测面板修改示例，每行一个 `label`，`genes` 用分号分隔。两图均保存 PNG 和 PDF，点大小表示表达比例，颜色表示按基因缩放的平均表达。`*_genes.tsv` 记录所选基因与命中情况，跨组重复基因只绘制一次，`*_data.tsv` 保存作图数值。无可用基因时只跳过对应图并提示。
+**Marker DotPlot**　按 cluster 绘制 Top 3 图，填写项目参考基因后另出注释图。`dotplot_top3_marker_gene` 从各流程通过筛选的正向 marker 中按 log2FC 降序取每群前 3 个，并列按基因名排序，不足 3 个按实际数量绘制。`dotplot_annotation_markers` 按 [注释参考面板](config/annotation_markers.tsv) 的顺序展示，独立于差异筛选。模板只提供表头。按本项目的物种、组织和检测面板填写，每行一个 `label`，`genes` 用分号分隔。参考表为空时跳过注释图，Top 3 照常运行。每张图保存 PNG 和 PDF，点大小表示表达比例，颜色表示按基因缩放的平均表达。`*_genes.tsv` 记录所选基因与命中情况，跨组重复基因只绘制一次，`*_data.tsv` 保存作图数值。无可用基因时只跳过对应图并提示。
 
 以下四项各自从 04 的 00-data/processed/03.visium_hd_annotated.rds 开始，可任意选用。
 

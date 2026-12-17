@@ -2,7 +2,7 @@
 source("00-workflow/standard_Seurat/00_setup.R")
 annotation_dir <- result_dirs$annotation
 dir.create(annotation_dir, recursive = TRUE, showWarnings = FALSE)
-remove_clusters <- character(0)  # 例如 c("8", "12")
+remove_clusters <- character(0)
 rerun_neighbors_clusters <- FALSE
 rerun_umap <- FALSE
 rerun_resolution <- 0.4

@@ -25,8 +25,9 @@ if (mode == "redraw") {
   sub <- sample_groups(qs_read(pca_file))
 } else {
   sc <- sample_groups(qs_read(file.path(objects, "04.sc_annotated.qs2")))
+  missing_targets <- setdiff(target, as.character(sc$cell_type))
+  if (length(missing_targets)) stop("全局注释中找不到母群：", paste(missing_targets, collapse = ", "))
   cells <- colnames(sc)[sc$cell_type %in% target]
-  if (!length(cells)) stop("请检查母群名称，可选值为 ", paste(unique(sc$cell_type), collapse = ", "))
   metadata <- sc[[]][cells, , drop = FALSE]
   metadata$global_cluster <- metadata$seurat_clusters
   # 仅从 RNA counts 重新建对象，避免沿用全局降维和 SCT 模型。

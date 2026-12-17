@@ -17,6 +17,9 @@ def marker_dotplots(adata, cluster_key, positive, out_dir, *, logfc=False):
     draw_panel(adata, cluster_key, by_cluster, out_dir / "dotplot_top3_marker_gene", ranked=True, logfc=logfc)
 
     panel = pd.read_csv(Path("config/annotation_markers.tsv"), sep="\t", dtype=str, keep_default_na=False)
+    if panel.empty:
+        print("未填写 config/annotation_markers.tsv，跳过注释参考 DotPlot。")
+        return
     if panel["label"].duplicated().any() or panel["label"].str.strip().eq("").any():
         raise ValueError("annotation_markers.tsv 需要非空且唯一的 label")
     reference = dict(zip(panel["label"], panel["genes"].str.split(";")))

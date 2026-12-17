@@ -68,7 +68,7 @@ S02	EXP	00-data/raw/S02/outs/filtered_feature_bc_matrix.h5
 | [05_annotation.R](00-workflow/standard_Seurat/05_annotation.R) | 应用注释，查看分组及分样本 UMAP，导出下游用的 RDS | `05-Cell_type_annotation` |
 | [06_proportion.R](00-workflow/standard_Seurat/06_proportion.R) | 统计各样本和各组的细胞数及比例，绘制堆叠图和桑基图 | `06-Cell_proportion` |
 
-**Marker DotPlot**　按 cluster 输出两张图。全局 Seurat 的文件名前加 `seurat_`，以便与 Scanpy 图共存。`dotplot_top3_marker_gene` 从各流程通过筛选的正向 marker 中按 log2FC 降序取每群前 3 个，并列按基因名排序，不足 3 个按实际数量绘制。`dotplot_annotation_markers` 按 [注释参考面板](config/annotation_markers.tsv) 的顺序展示，独立于差异筛选。按项目物种、组织和检测面板修改示例，每行一个 `label`，`genes` 用分号分隔。亚群优先用 `config/subcluster_markers_<母群>.tsv`，缺省读取[亚群参考面板](config/subcluster_markers.tsv)，默认示例对应单核和巨噬细胞。两图均保存 PNG 和 PDF，点大小表示表达比例，Scanpy 的 Top 3 图保留原 logFC 色标（−3 到 3），其他图按基因缩放平均表达着色。`*_genes.tsv` 记录所选基因与命中情况，跨组重复基因只绘制一次，`*_data.tsv` 保存作图数值。无可用基因时只跳过对应图并提示。
+**Marker DotPlot**　按 cluster 绘制 Top 3 图，填写项目参考基因后另出注释图。全局 Seurat 的文件名前加 `seurat_`，以便与 Scanpy 图共存。`dotplot_top3_marker_gene` 从各流程通过筛选的正向 marker 中按 log2FC 降序取每群前 3 个，并列按基因名排序，不足 3 个按实际数量绘制。`dotplot_annotation_markers` 按 [注释参考面板](config/annotation_markers.tsv) 的顺序展示，独立于差异筛选。模板只提供表头。按本项目的物种、组织和检测面板填写，每行一个 `label`，`genes` 用分号分隔。亚群优先用 `config/subcluster_markers_<母群>.tsv`，缺省读取[亚群参考面板](config/subcluster_markers.tsv)。参考表为空时跳过注释图，Top 3 照常运行。每张图保存 PNG 和 PDF，点大小表示表达比例，Scanpy 的 Top 3 图保留原 logFC 色标（−3 到 3），其他图按基因缩放平均表达着色。`*_genes.tsv` 记录所选基因与命中情况，跨组重复基因只绘制一次，`*_data.tsv` 保存作图数值。无可用基因时只跳过对应图并提示。
 
 - 只有表头时，01 可发现 `00-data/raw/…/<样本>/outs/` 下的输入，优先 H5。请在 03 前补齐分组。
 - 01 默认跳过初筛后不足 1,000 个细胞的样本。阈值是起点，尤其要核对污染比例。按样本缓存到 `00-data/processed/rds/qc_samples/`。输入路径、文件大小、修改时间、预筛参数或双细胞与污染检测开关变动时，重算对应样本。按样本表行号和 `qc_seed` 固定随机种子，复用缓存时请保持样本顺序。设 `reuse_qc_cache <- FALSE` 可全部重算。重跑 01 会按样本名保留已填阈值。DecontX 用于估计污染，后续使用保留细胞的原始计数。
@@ -90,7 +90,7 @@ S02	EXP	00-data/raw/S02/outs/filtered_feature_bc_matrix.h5
 
 ## R · Seurat 亚群
 
-从全局注释对象 `00-data/processed/rds/04.sc_annotated.qs2` 开始。在 [00_target.R](00-workflow/subcluster_Seurat/00_target.R) 填入母群名称，依次执行 [01 聚类](00-workflow/subcluster_Seurat/01_cluster.R) 和 [02 marker](00-workflow/subcluster_Seurat/02_markers.R)。填写 `config/subcluster_annotation_<母群>.csv` 的 `sub_cell_type` 列，再执行 [03 注释](00-workflow/subcluster_Seurat/03_annotation.R) 和 [04 比例](00-workflow/subcluster_Seurat/04_proportion.R)。
+从全局注释对象 `00-data/processed/rds/04.sc_annotated.qs2` 开始。在 [00_target.R](00-workflow/subcluster_Seurat/00_target.R) 将 `target` 设为本项目已注释的一个或多个 `cell_type` 名称，未填写时停止。依次执行 [01 聚类](00-workflow/subcluster_Seurat/01_cluster.R) 和 [02 marker](00-workflow/subcluster_Seurat/02_markers.R)。填写 `config/subcluster_annotation_<母群>.csv` 的 `sub_cell_type` 列，再执行 [03 注释](00-workflow/subcluster_Seurat/03_annotation.R) 和 [04 比例](00-workflow/subcluster_Seurat/04_proportion.R)。
 
 结果固定写入 `08-Subcluster/<parent_cell_type>/`。比例分母是所选母群中保留的细胞。不同母群分别保存对象和注释表。01 支持 `full`、`pca`、`from_pca` 和 `redraw`。可选 Harmony、CCA 或不校正。输出校正前按样本着色的 UMAP、校正后按群、样本和分组着色的 UMAP。03 另画注释总图、按样本和分组的分面图。
 
@@ -98,7 +98,7 @@ S02	EXP	00-data/raw/S02/outs/filtered_feature_bc_matrix.h5
 
 - `npcs` 控制 PCA 计算上限，全局默认 20，亚群默认 30。Harmony 默认整合对象中实际算出的全部 PC，`from_pca` 也按保存的 PCA 列数整合。例如算出 50 个 PC，设 `dims <- 1:20`，Harmony 用全部 50 个，建图和 UMAP 用前 20 个。全局聚类的 `clustering_parameters.csv` 分别记录 `pca_dims`、启用 Harmony 时的 `harmony_dims` 和 `clustering_dims`。
 - 分步运行的图在各自结果目录的 `stepwise/`，对象在 `00-data/processed/rds/stepwise/`，亚群对象按母群分开。PCA 方差和拐点表仅在对应结果目录保存一份。亚群 marker 总表为 `subcluster_markers.csv`。
-- 全局 05 和亚群 03 默认保留所有群。用 `remove_clusters <- c("8", "12")` 指定要移除的群，再按需开启 `rerun_neighbors_clusters` 和 `rerun_umap`。对象会保留清理前的群编号，注释沿用原编号对应的标签。移除的群和细胞数写入 `*_removed_clusters.csv`。`cluster_celltype_mapping.csv` 和 `subcluster_celltype_mapping.csv` 只汇总实际保留的群、标签和细胞数。移除后若重聚类，`current_cluster` 记录新群号。
+- 全局 05 和亚群 03 默认保留所有群。按项目在 `remove_clusters` 中指定要移除的群，再按需开启 `rerun_neighbors_clusters` 和 `rerun_umap`。对象会保留清理前的群编号，注释沿用原编号对应的标签。移除的群和细胞数写入 `*_removed_clusters.csv`。`cluster_celltype_mapping.csv` 和 `subcluster_celltype_mapping.csv` 只汇总实际保留的群、标签和细胞数。移除后若重聚类，`current_cluster` 记录新群号。
 - 全局 06 和亚群 04 按样本和按组各写一张长表（`*_by_sample.csv`、`*_by_group.csv`）。每行列出细胞类型、`cells`、`total_cells` 和 `fraction`，包括零计数。样本表另含分组。
 - `comparisons` 控制比较图和子集统计。例如 `list(c("CON", "EXP"))` 始终单独画比较图，只有比较范围小于全体时才另存带 `_CON_vs_EXP` 后缀的表。缺组时跳过该比较。只要全体结果可设为 `list()`。
 - `make_sankey` 控制是否画桑基图，`sankey_min_count` 只过滤细胞数不足的连线。分组比例按该组保留的细胞总数计算。
