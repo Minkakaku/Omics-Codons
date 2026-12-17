@@ -193,7 +193,7 @@ order_counts_by_samples <- function(counts, sample_ids) {
     counts[, sample_ids, drop = FALSE]
 }
 
-write_counts_matrix <- function(counts, outdir, filename = "counts_matrix.tsv") {
+write_counts_matrix <- function(counts, outdir, filename = "Counts_matrix.tsv") {
     dir.create(outdir, showWarnings = FALSE, recursive = TRUE)
     counts_out <- data.frame(gene_id = rownames(counts), counts, check.names = FALSE)
     write.table(counts_out, file.path(outdir, filename),

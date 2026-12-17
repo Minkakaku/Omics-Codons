@@ -19,16 +19,16 @@ if (any(!is.finite(counts)) || any(counts < 0) || any(colSums(counts) == 0)) {
   stop("需要非负原始计数，每个样本至少有一个非零计数。")
 }
 out <- "01-Expression_QC"
-write_counts_matrix(counts, out, "counts_matrix.raw.tsv")
+write_counts_matrix(counts, out, "Counts_matrix_raw.tsv")
 qc <- samples
 qc$library_size <- colSums(counts)
 qc$detected_genes <- colSums(counts > 0)
-write.table(qc, file.path(out, "sample_qc.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+write.table(qc, file.path(out, "Sample_QC.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 filtered <- filter_counts(counts, cfg$min_counts, cfg$min_samples)
 if (any(colSums(filtered) == 0)) stop("过滤后有空样本，请核对阈值。")
-write_counts_matrix(filtered, out, "counts_matrix.filtered.tsv")
+write_counts_matrix(filtered, out, "Counts_matrix_filtered.tsv")
 expr <- calc_log2_cpm(filtered)
-write_matrix(expr, out, "log2cpm.filtered.tsv")
+write_matrix(expr, out, "Log2CPM_filtered.tsv")
 dir.create("00-data/processed", recursive = TRUE, showWarnings = FALSE)
 saveRDS(list(counts = counts, samples = samples), "00-data/processed/01_counts.rds")
 
@@ -37,7 +37,7 @@ for (key in c("library_size", "detected_genes")) {
   p <- ggplot(qc, aes(sample_id, .data[[key]], fill = group)) + geom_col() +
     scale_fill_manual(values = colors) + labs(x = NULL, y = key) + theme_classic() +
     theme(axis.text.x = element_text(angle = 60, hjust = 1))
-  save_pair(p, file.path(out, key), max(6, length(ids) * 0.45))
+  save_pair(p, file.path(out, tools::toTitleCase(key)), max(6, length(ids) * 0.45))
 }
 if (ncol(expr) >= 3 && nrow(expr) >= 2) {
   fit <- prcomp(t(expr))
@@ -50,9 +50,9 @@ if (ncol(expr) >= 3 && nrow(expr) >= 2) {
     labs(x = paste0("PC1 (", variance[1], "%)"), y = paste0("PC2 (", variance[2], "%)"))
   save_pair(p, file.path(out, "PCA"))
   mat <- cor(expr)
-  write.table(mat, file.path(out, "sample_correlations.tsv"), sep = "\t", quote = FALSE, col.names = NA)
+  write.table(mat, file.path(out, "Sample_correlations.tsv"), sep = "\t", quote = FALSE, col.names = NA)
   if (all(is.finite(mat))) {
     hm <- pheatmap::pheatmap(mat, color = colorRampPalette(diverging)(100), silent = TRUE)
-    save_pair(hm$gtable, file.path(out, "sample_correlations"), 7, 7)
+    save_pair(hm$gtable, file.path(out, "Sample_correlations"), 7, 7)
   }
 }

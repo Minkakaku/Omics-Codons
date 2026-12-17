@@ -69,7 +69,7 @@ ppi.top=function(ppi.data,topn){
 # Execute the main program
 
 ## load data
-compare.name=sub(sub(diff.data.file,pattern=".*Table 2. DEPs list of ",replacement=""),pattern=".xls$",replacement="")
+compare.name=sub("^Table_2_DEPs_list_", "", tools::file_path_sans_ext(basename(diff.data.file)))
 data.diff=fread(diff.data.file) %>% filter(Regulation!='unchanged')
 annot.data=fread(paste(db.dir,"annotation.tsv",sep="/"))
 
@@ -83,4 +83,4 @@ ppi.plot=visNetwork(ppi.data$node,ppi.data$edge) %>% visInteraction(hover = TRUE
   visGroups(groupname = 'down-regulated',color=npg[4]) %>%
   visOptions(highlightNearest = TRUE,width = "100%",height = "800px")
 
-visSave(ppi.plot, file = file.path(out.dir, paste0("Figure 6. PPI of ",compare.name,".html")),selfcontained = T,background = 'white')
+visSave(ppi.plot, file = file.path(out.dir, paste0("Figure_6_PPI_",compare.name,".html")),selfcontained = T,background = 'white')

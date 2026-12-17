@@ -72,7 +72,7 @@ run_scenic <- function(
   expr_filtered <- expr_mat[genes_kept, , drop = FALSE]
   write.csv(
     data.frame(gene = genes_kept),
-    file.path(output_dir, "genes_used_for_scenic.csv"),
+    file.path(output_dir, "Genes_used_for_SCENIC.csv"),
     row.names = FALSE
   )
 
@@ -87,7 +87,7 @@ run_scenic <- function(
   auc <- t(AUCell::getAUC(regulon_auc))
   write.csv(
     data.frame(cell = rownames(auc), auc, check.names = FALSE),
-    file.path(output_dir, "regulon_auc.csv"),
+    file.path(output_dir, "Regulon_AUC.csv"),
     row.names = FALSE
   )
 
@@ -97,11 +97,11 @@ run_scenic <- function(
     rss <- SCENIC::calcRSS(AUC = AUCell::getAUC(regulon_auc), cellAnnotation = labels)
     write.csv(
       data.frame(regulon = rownames(rss), rss, check.names = FALSE),
-      file.path(output_dir, "regulon_specificity_scores.csv"),
+      file.path(output_dir, "Regulon_specificity_scores.csv"),
       row.names = FALSE
     )
     variable_rss <- rss[order(matrixStats::rowVars(as.matrix(rss)), decreasing = TRUE), , drop = FALSE]
-    save_heatmap(head(variable_rss, 30), file.path(output_dir, "top_regulon_RSS_heatmap"))
+    save_heatmap(head(variable_rss, 30), file.path(output_dir, "Top_regulon_RSS_heatmap"))
   }
 
   # 把 regulon AUC 作为独立 assay 写回，不污染 RNA 表达层。
@@ -118,7 +118,7 @@ run_scenic <- function(
       paste0("- cisTarget 数据库：", paste(databases, collapse = ", "), "。"),
       paste0("- 基因过滤：至少在 ", min_cell_fraction * 100, "% 细胞中表达。"),
       "- GENIE3 建立 TF-target 共表达候选边；RcisTarget 用 motif 富集剪枝；AUCell 计算单细胞 regulon 活性。",
-      "- regulon_specificity_scores.csv 用于识别细胞类型特异 regulon。",
+      "- Regulon_specificity_scores.csv 用于识别细胞类型特异 regulon。",
       "- SCENIC 是计算推断；motif 支持和共表达不能替代 ChIP、扰动或其他直接实验验证。"
     ),
     file.path(output_dir, "README_results_CN.md")

@@ -78,14 +78,14 @@ def run_gpu_clustering(
     result_dir.mkdir(parents=True, exist_ok=True)
     table = pd.DataFrame({"PC": np.arange(1, len(variance) + 1), "variance_ratio": variance})
     table["selected_pc"] = selected
-    table.to_csv(result_dir / "pca_variance_and_selected_pc.tsv", sep="\t", index=False)
+    table.to_csv(result_dir / "PCA_variance_and_selected_PC.tsv", sep="\t", index=False)
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.plot(table["PC"], table["variance_ratio"], marker="o", markersize=3)
     ax.axvline(selected, linestyle="--", color="#E64B35", label=f"PC = {selected}")
     ax.set(xlabel="Principal component", ylabel="Variance ratio", title="Automatic PCA knee (GPU workflow)")
     ax.legend(frameon=False)
     ax.grid(False)
-    save_figure(result_dir / "pca_automatic_knee", fig)
+    save_figure(result_dir / "PCA_automatic_knee", fig)
 
     rsc.get.anndata_to_GPU(adata, convert_all=True)
     use_rep = "X_pca"

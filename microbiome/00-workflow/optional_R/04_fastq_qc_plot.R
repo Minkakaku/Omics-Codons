@@ -11,12 +11,12 @@ library(reshape2)
 ## fastp results json
 fastp_json <- cfg$fastp_json
 sample <- gsub("_fastp.json", "", basename(fastp_json))
-qual_plot_png <- file.path(out,"quality_plot.png")
-qual_plot_pdf <- file.path(out,"quality_plot.pdf")
-error_plot_png <- file.path(out,"error_plot.png")
-error_plot_pdf <- file.path(out,"error_plot.pdf")
-gc_plot_png <- file.path(out,"gc_plot.png")
-gc_plot_pdf <- file.path(out,"gc_plot.pdf")
+qual_plot_png <- file.path(out,"Quality_plot.png")
+qual_plot_pdf <- file.path(out,"Quality_plot.pdf")
+error_plot_png <- file.path(out,"Error_plot.png")
+error_plot_pdf <- file.path(out,"Error_plot.pdf")
+gc_plot_png <- file.path(out,"GC_plot.png")
+gc_plot_pdf <- file.path(out,"GC_plot.pdf")
 
 # Read json file
 qc_data <- fromJSON(file=fastp_json)

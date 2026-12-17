@@ -36,10 +36,10 @@ summary = (
     .reset_index()
 )
 tests = two_group_tests(summary, "median_distance", ["source_type", "neighbor_type"])
-distances.to_csv(out_dir / "nearest_neighbor_cell_distances.tsv", sep="\t", index=False)
-summary.to_csv(out_dir / "nearest_neighbor_sample_medians.tsv", sep="\t", index=False)
+distances.to_csv(out_dir / "Nearest_neighbor_cell_distances.tsv", sep="\t", index=False)
+summary.to_csv(out_dir / "Nearest_neighbor_sample_medians.tsv", sep="\t", index=False)
 if not tests.empty and tests["p_value"].notna().any():
-    tests.to_csv(out_dir / "nearest_neighbor_group_tests.tsv", sep="\t", index=False)
+    tests.to_csv(out_dir / "Nearest_neighbor_group_tests.tsv", sep="\t", index=False)
 else:
     print("没有可报告的两组检验，跳过检验表。已有的检验表不适用于本次结果。")
 
@@ -69,11 +69,11 @@ for source in summary["source_type"].drop_duplicates():
 
     source_dir = type_dir(out_dir, source)
     fig.tight_layout()
-    save_figure(source_dir / "nearest_neighbor_distance_by_group", fig)
+    save_figure(source_dir / "Nearest_neighbor_distance_by_group", fig)
 
     # 保留原始 notebook 的距离分布视图。单值不能估计密度，用竖线标出。
     points = distances[distances["source_type"] == source]
-    points.to_csv(source_dir / "nearest_neighbor_proportion.tsv", sep="\t", index=False)
+    points.to_csv(source_dir / "Nearest_neighbor_proportion.tsv", sep="\t", index=False)
     fig, axes = plt.subplots(nrows, ncols, figsize=(ncols * 4, nrows * 3.6), squeeze=False)
     for ax, target in zip(axes.ravel(), targets):
         panel = points[points["neighbor_type"] == target]
@@ -91,4 +91,4 @@ for source in summary["source_type"].drop_duplicates():
         ax.remove()
     fig.suptitle(f"Source: {source}")
     fig.tight_layout()
-    save_figure(source_dir / "nearest_neighbor_proportion", fig)
+    save_figure(source_dir / "Nearest_neighbor_proportion", fig)

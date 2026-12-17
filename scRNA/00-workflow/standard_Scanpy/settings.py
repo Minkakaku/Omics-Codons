@@ -95,7 +95,7 @@ def plot_qc(adata, out_dir, prefix):
     for ax in plt.gcf().axes:
         ax.grid(False)
     save_figure(
-        Path(out_dir) / f"{prefix}_nCount_nFeature_violin",
+        Path(out_dir) / f"{prefix.capitalize()}_nCount_nFeature_violin",
         fig_size={"width": 25, "height": 10},
     )
 
@@ -119,4 +119,4 @@ def plot_qc(adata, out_dir, prefix):
     )
     for ax in axes:
         ax.grid(False)
-    save_figure(Path(out_dir) / f"{prefix}_nCount_nFeature_scatter", fig)
+    save_figure(Path(out_dir) / f"{prefix.capitalize()}_nCount_nFeature_scatter", fig)

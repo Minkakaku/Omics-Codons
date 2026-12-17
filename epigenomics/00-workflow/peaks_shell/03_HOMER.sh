@@ -7,6 +7,6 @@ genome=${2:?请指定已安装的 HOMER 参考版本}
 id=$(basename "$peaks")
 out=00-Motif/$id
 mkdir -p "$out"
-cut -f1-6 "$peaks" > "$out/regions.bed"
-findMotifsGenome.pl "$out/regions.bed" "$genome" "$out" -size 200 -mask -p "${THREADS:-4}"
-annotatePeaks.pl "$out/regions.bed" "$genome" > "$out/peak_annotation.tsv" 2> "$out/annotation.log"
+cut -f1-6 "$peaks" > "$out/Regions.bed"
+findMotifsGenome.pl "$out/Regions.bed" "$genome" "$out" -size 200 -mask -p "${THREADS:-4}"
+annotatePeaks.pl "$out/Regions.bed" "$genome" > "$out/Peak_annotation.tsv" 2> "$out/Annotation.log"

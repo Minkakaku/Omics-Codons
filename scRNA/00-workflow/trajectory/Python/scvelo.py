@@ -36,7 +36,7 @@ def run_velocity(
     object_path = (
         Path(object_out).expanduser().resolve()
         if object_out
-        else output / "scvelo.h5ad"
+        else output / "scVelo.h5ad"
     )
     output.mkdir(parents=True, exist_ok=True)
     object_path.parent.mkdir(parents=True, exist_ok=True)
@@ -74,7 +74,7 @@ def run_velocity(
     scv.pl.velocity_embedding_stream(
         adata, basis=basis, color=groupby, show=False
     )
-    save_current_figure(output / "velocity_stream")
+    save_current_figure(output / "Velocity_stream")
     scv.pl.velocity_embedding(
         adata,
         basis=basis,
@@ -82,13 +82,13 @@ def run_velocity(
         arrow_length=3,
         show=False,
     )
-    save_current_figure(output / "velocity_arrows")
+    save_current_figure(output / "Velocity_arrows")
 
     columns = [groupby, "velocity_pseudotime"]
     if "latent_time" in adata.obs:
         columns.append("latent_time")
     adata.obs[columns].reset_index(names="cell").to_csv(
-        output / "velocity_pseudotime.csv",
+        output / "Velocity_pseudotime.csv",
         index=False,
     )
     adata.write_h5ad(object_path)

@@ -75,13 +75,13 @@ summary_df <- data.frame(
 )
 
 dir.create(args$outdir, showWarnings = FALSE, recursive = TRUE)
-write.table(module_assignment, file.path(args$outdir, "module_assignment.tsv"),
+write.table(module_assignment, file.path(args$outdir, "Module_assignment.tsv"),
     sep = "\t", quote = FALSE, row.names = FALSE
 )
-write.table(module_eigengenes, file.path(args$outdir, "module_eigengenes.tsv"),
+write.table(module_eigengenes, file.path(args$outdir, "Module_eigengenes.tsv"),
     sep = "\t", quote = FALSE, row.names = FALSE
 )
-write.table(summary_df, file.path(args$outdir, "summary.tsv"),
+write.table(summary_df, file.path(args$outdir, "Summary.tsv"),
     sep = "\t", quote = FALSE, row.names = FALSE
 )
 

@@ -115,7 +115,7 @@ plot_score_boxplots <- function(score_long, statistics, output_dir, top_n) {
     ggplot2::labs(x = NULL, y = "Sample-level GSVA score") +
     ggplot2::theme_classic(base_size = 12) +
     ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 75, hjust = 1), legend.position = "top")
-  save_plot(plot, file.path(output_dir, "sample_level_GSVA_boxplot"), 14, 10)
+  save_plot(plot, file.path(output_dir, "Sample_level_GSVA_boxplot"), 14, 10)
 }
 
 # 功能：绘制 EXP-CON 通路差值热图；红色表示 EXP 高，蓝色表示 CON 高。

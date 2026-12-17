@@ -2,7 +2,7 @@ source("00-workflow/standard_R/00_setup.R")
 
 # R script to generate barplot of reads length distribution
 # by Yewei on 2024.4.23
-# Output: {opts$outdir}/{sample}/{sample}.reads_length.{png,pdf,xls}
+# Output: {opts$outdir}/{sample}/{sample}_reads_length.{png,pdf,xls}
 
 library(optparse)
 library(dplyr)
@@ -82,14 +82,14 @@ for (sample in sample_list) {
   # Output
   dir.create(file.path(opts$outdir, sample), recursive=TRUE, showWarnings=FALSE)
   write.table(plot_df,
-              file=file.path(opts$outdir, sample, glue("{sample}.reads_length.xls")),
+              file=file.path(opts$outdir, sample, glue("{sample}_reads_length.xls")),
               row.names = FALSE, col.names = TRUE, quote = FALSE, sep = "\t")
-  ggsave(filename = file.path(opts$outdir, sample, glue("{sample}.reads_length.png")),
+  ggsave(filename = file.path(opts$outdir, sample, glue("{sample}_reads_length.png")),
          device = "png",
          plot = p,
          width = 10,
          height = 8)
-  ggsave(filename = file.path(opts$outdir, sample, glue("{sample}.reads_length.pdf")),
+  ggsave(filename = file.path(opts$outdir, sample, glue("{sample}_reads_length.pdf")),
          device = "pdf",
          plot = p,
          width = 10,

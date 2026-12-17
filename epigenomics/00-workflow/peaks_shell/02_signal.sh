@@ -20,12 +20,12 @@ for bam in "$@"; do
   tracks+=("$track")
 done
 if [[ $# -eq 2 ]]; then
-  bamCompare -p "$threads" -b1 "$1" -b2 "$2" -o "$out/log2_ratio.bw"
+  bamCompare -p "$threads" -b1 "$1" -b2 "$2" -o "$out/Log2_ratio.bw"
 fi
 computeMatrix reference-point -p "$threads" --referencePoint "$anchor" -b 5000 -a 5000 \
-  -R "$regions" -S "${tracks[@]}" -o "$out/signal.mat.gz"
+  -R "$regions" -S "${tracks[@]}" -o "$out/Signal_mat.gz"
 colors=$(python -c 'import yaml; print(",".join(yaml.safe_load(open("config/palette.yaml"))["sequential"]))')
 for ext in png pdf; do
-  plotHeatmap -m "$out/signal.mat.gz" --heatmapHeight 10 --colorList "$colors" \
-    --legendLocation upper-right -out "$out/signal.$ext"
+  plotHeatmap -m "$out/Signal_mat.gz" --heatmapHeight 10 --colorList "$colors" \
+    --legendLocation upper-right -out "$out/Signal.$ext"
 done

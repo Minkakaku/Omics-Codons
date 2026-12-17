@@ -12,12 +12,12 @@ dir.create(out, recursive = TRUE, showWarnings = FALSE)
 dir.create("00-data/processed", recursive = TRUE, showWarnings = FALSE)
 saveRDS(list(counts = counts, samples = meta), "00-data/processed/01_ASV.rds")
 qc <- transform(meta, reads = colSums(counts), observed = colSums(counts > 0))
-write.table(qc, file.path(out,"sample_qc.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+write.table(qc, file.path(out,"Sample_QC.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 for (metric in c("reads", "observed")) {
   p <- ggplot(qc, aes(factor(SampleID, levels = meta$SampleID), .data[[metric]], fill = Group)) +
     geom_col() + theme_classic() + scale_fill_manual(values = group_colors(meta$Group)) +
     labs(x = NULL, y = metric) + theme(axis.text.x = element_text(angle = 55, hjust = 1))
-  save_pair(p, file.path(out, metric), 9, 5)
+  save_pair(p, file.path(out, tools::toTitleCase(metric)), 9, 5)
 }
 
 if (file.exists(cfg$taxonomy)) {
@@ -31,7 +31,7 @@ if (file.exists(cfg$taxonomy)) {
   labels <- if ("Taxonomy" %in% names(taxa)) as.character(taxa$Taxonomy) else genus
   tab <- data.frame(Genus = rownames(sums), Taxonomy = labels[match(rownames(sums), genus)],
                     relative, check.names = FALSE)
-  write.table(tab, file.path(out,"genus_relative.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
+  write.table(tab, file.path(out,"Genus_relative.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
   keep <- head(order(rowMeans(relative), decreasing = TRUE), 10)
   main <- relative[keep, , drop = FALSE]
   if (nrow(relative)>10) main <- rbind(main, Others = pmax(0, 1-colSums(main)))
@@ -40,5 +40,5 @@ if (file.exists(cfg$taxonomy)) {
   p <- ggplot(d, aes(SampleID, Abundance, fill = Genus)) + geom_col() + theme_classic() +
     scale_fill_manual(values = npg_colors(nrow(main))) + labs(x = NULL, y = "Relative abundance") +
     theme(axis.text.x = element_text(angle = 55, hjust = 1))
-  save_pair(p, file.path(out,"genus_composition"), 10, 5)
+  save_pair(p, file.path(out,"Genus_composition"), 10, 5)
 }

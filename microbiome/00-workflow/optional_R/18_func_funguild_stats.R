@@ -47,7 +47,7 @@ trophic_plot_df <- separate_rows(trophic_plot_df, 1, sep = "-") %>%
 trophic_plot_df[,2:ncol(trophic_plot_df)] <- t(t(trophic_plot_df[,2:ncol(trophic_plot_df)]) / colSums(trophic_plot_df[,2:ncol(trophic_plot_df)]))
 
 write.table(trophic_plot_df,
-            file = file.path(out,"trophic_table.tsv"),
+            file = file.path(out,"Trophic_table.tsv"),
             row.names = FALSE,
             col.names = TRUE,
             quote = FALSE,
@@ -75,12 +75,12 @@ p <- ggplot(trophic_plot_df, aes(fill=trophic, y=percentage, x=sample)) +
   scale_y_continuous(expand = expansion(mult = c(0, 0))) +
   scale_fill_manual(values=rev(get_palette(color_count)))
 
-ggsave(filename = file.path(out,"trophic_barplot.png"),
+ggsave(filename = file.path(out,"Trophic_barplot.png"),
        device = "png",
        plot = p,
        width = 14,
        height = 10)
-ggsave(filename = file.path(out,"trophic_barplot.pdf"),
+ggsave(filename = file.path(out,"Trophic_barplot.pdf"),
        device = "pdf",
        plot = p,
        width = 14,
@@ -121,7 +121,7 @@ order_vector <- rev(guild_plot_top_df[[1]])
 guild_plot_top_df[,2:ncol(guild_plot_top_df)] <- t(t(guild_plot_top_df[,2:ncol(guild_plot_top_df)]) / colSums(guild_plot_top_df[,2:ncol(guild_plot_top_df)]))
 
 write.table(guild_plot_top_df,
-            file = file.path(out,"guild_table.tsv"),
+            file = file.path(out,"Guild_table.tsv"),
             row.names = FALSE,
             col.names = TRUE,
             quote = FALSE,
@@ -151,12 +151,12 @@ p <- ggplot(guild_plot_top_df, aes(fill=Guild, y=percentage, x=sample)) +
   scale_y_continuous(expand = expansion(mult = c(0, 0))) +
   scale_fill_manual(values=rev(get_palette(color_count)))
 
-ggsave(filename = file.path(out,"guild_barplot.png"),
+ggsave(filename = file.path(out,"Guild_barplot.png"),
        device = "png",
        plot = p,
        width = 14,
        height = 10)
-ggsave(filename = file.path(out,"guild_barplot.pdf"),
+ggsave(filename = file.path(out,"Guild_barplot.pdf"),
        device = "pdf",
        plot = p,
        width = 14,

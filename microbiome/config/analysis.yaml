@@ -7,7 +7,7 @@ contrast: all  # 也可以填 EXP-vs-CON
 metric: observed_features  # 或 shannon
 color: group
 rarefaction_step: 200
-alpha_table: 02-Alpha/indices.tsv
+alpha_table: 02-Alpha/Indices.tsv
 table_pairwise_test_method: wilcox.test
 table_pairwise_test_p_adjust_method: BH
 plot_pairwise_test: "False"
@@ -17,7 +17,7 @@ plot_pairwise_test_p_adjust_method: BH
 plot_global_test: "False"
 plot_global_test_method: kruskal.test
 group: all
-reabundance: 01-ASV/genus_relative.tsv
+reabundance: 01-ASV/Genus_relative.tsv
 p_cutoff: 0.05
 r_cutoff: 0.6
 funguild_results: 00-data/raw/funguild.tsv

@@ -72,10 +72,10 @@ ego <- clusterProfiler::enrichGO(
 )
 
 dir.create(args$outdir, showWarnings = FALSE, recursive = TRUE)
-write.table(as.data.frame(ego), file.path(args$outdir, "go_enrichment.tsv"),
+write.table(as.data.frame(ego), file.path(args$outdir, "GO_enrichment.tsv"),
     sep = "\t", quote = FALSE, row.names = FALSE
 )
-write.table(gene_symbols, file.path(args$outdir, "gene_list.tsv"),
+write.table(gene_symbols, file.path(args$outdir, "Gene_list.tsv"),
     sep = "\t", quote = FALSE, row.names = FALSE, col.names = FALSE
 )
 
@@ -94,7 +94,7 @@ if (!args$go_only) {
         pvalueCutoff = 0.05
     )
 
-    write.table(as.data.frame(kk), file.path(args$outdir, "kegg_enrichment.tsv"),
+    write.table(as.data.frame(kk), file.path(args$outdir, "KEGG_enrichment.tsv"),
         sep = "\t", quote = FALSE, row.names = FALSE
     )
 }

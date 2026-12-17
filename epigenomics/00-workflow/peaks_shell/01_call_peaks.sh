@@ -15,7 +15,7 @@ case "$assay" in
 esac
 out=00-Peaks/$assay/$id
 mkdir -p "$out"
-samtools flagstat "$bam" > "$out/$id.flagstat.txt"
+samtools flagstat "$bam" > "$out/${id}_flagstat.txt"
 if [[ "$assay" == chip ]]; then
   input=(-t "$bam" -f BAM)
   if [[ -n "$control" ]]; then

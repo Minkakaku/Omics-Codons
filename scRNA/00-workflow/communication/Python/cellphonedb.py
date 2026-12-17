@@ -151,7 +151,7 @@ def plot_results(
     for axis in plt.gcf().axes:
         for artist in [*axis.collections, *axis.images]:
             artist.set_cmap(cmap)
-    save_matplotlib(output / "interaction_count_heatmap", 10, 9)
+    save_matplotlib(output / "Interaction_count_heatmap", 10, 9)
 
     bubble = kpy.plot_cpdb(
         adata=adata,
@@ -172,9 +172,9 @@ def plot_results(
     bubble += scale_color_gradientn(colors=NPG_SEQUENTIAL) + theme(
         panel_grid_major=element_blank(), panel_grid_minor=element_blank()
     )
-    bubble.save(str(output / "ligand_receptor_bubble.pdf"), width=14, height=10, verbose=False)
+    bubble.save(str(output / "Ligand_receptor_bubble.pdf"), width=14, height=10, verbose=False)
     bubble.save(
-        str(output / "ligand_receptor_bubble.png"),
+        str(output / "Ligand_receptor_bubble.png"),
         width=14,
         height=10,
         dpi=600,
@@ -244,17 +244,18 @@ def main() -> None:
         adata = convert_mouse_to_human(adata, args.homology, args.mouse_col, args.human_col)
 
     # CellPhoneDB 直接读取 h5ad；保存实际传入的矩阵以固定输入层和同源转换结果。
-    counts_path = args.output / "cellphonedb_input.h5ad"
+    counts_path = args.output / "CellPhoneDB_input.h5ad"
     adata.write_h5ad(counts_path)
-    metadata_path = args.output / "cell_metadata.tsv"
+    metadata_path = args.output / "Cell_metadata.tsv"
     write_metadata(adata, args.celltype_col, metadata_path)
 
     results = run_cellphonedb(args, counts_path, metadata_path)
     tables = []
     for name, value in results.items():
         if isinstance(value, pd.DataFrame):
-            value.to_csv(args.output / f"{name}.csv", index=False)
-            tables.append(name)
+            filename = f"{name[:1].upper()}{name[1:]}.csv"
+            value.to_csv(args.output / filename, index=False)
+            tables.append(filename)
 
     if not args.skip_plots:
         plot_results(adata, args.celltype_col, results["means"], results["pvalues"], args.output)

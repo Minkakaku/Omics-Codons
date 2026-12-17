@@ -50,12 +50,12 @@ for sample, fov, positions in parts:
 if not all_scores:
     raise ValueError("没有可计算中心性的视野，请核对坐标和细胞类型。")
 by_fov = pd.concat(all_scores, ignore_index=True)
-by_fov.to_csv(out_dir / "centrality_scores_by_fov.tsv", sep="\t", index=False)
+by_fov.to_csv(out_dir / "Centrality_scores_by_FOV.tsv", sep="\t", index=False)
 # 同一样本有多个视野时，按细胞类型取有该类型的视野均值，每个样本仅占一个点。
 metrics = [key for key in by_fov if key not in {cluster_key, "sample", "group", "fov"}]
 scores = by_fov.groupby(["sample", "group", cluster_key], sort=False, observed=True)[metrics].mean().reset_index()
 scores[[cluster_key, *metrics, "sample", "group"]].to_csv(
-    out_dir / "centrality_scores_by_sample.tsv", sep="\t", index=False
+    out_dir / "Centrality_scores_by_sample.tsv", sep="\t", index=False
 )
 group_colors = palette["groups"]
 for metric in metrics:
@@ -66,7 +66,7 @@ for metric in metrics:
     ax.tick_params(axis="x", rotation=75)
     ax.set_xlabel("")
     ax.legend(title="", loc="upper left", bbox_to_anchor=(1.02, 1))
-    save_figure(out_dir / f"centrality_{metric}_by_group", fig)
+    save_figure(out_dir / f"Centrality_{metric}_by_group", fig)
 
 # 保留旧报告的分组视图，按样本取平均，避免在不同视野之间建边。
 for group, data in scores.groupby("group", observed=True):

@@ -59,11 +59,11 @@ keys = ["sample", "group", "source_celltype", "target_celltype"]
 radius_table = pd.DataFrame(radius_rows, columns=[*keys, "proportion", "source_cells"])
 annulus_table = pd.DataFrame(annulus_rows, columns=[*keys, "distance_range", "distance_mid",
                                                    "median_count", "source_cells"])
-radius_table.to_csv(out_dir / f"proximity_{radius}um_by_sample.tsv", sep="\t", index=False)
-annulus_table.to_csv(out_dir / "proximity_distance_bins_by_sample.tsv", sep="\t", index=False)
+radius_table.to_csv(out_dir / f"Proximity_{radius}um_by_sample.tsv", sep="\t", index=False)
+annulus_table.to_csv(out_dir / "Proximity_distance_bins_by_sample.tsv", sep="\t", index=False)
 tests = two_group_tests(radius_table, "proportion", ["source_celltype", "target_celltype"])
 if not tests.empty and tests["p_value"].notna().any():
-    tests.to_csv(out_dir / f"proximity_{radius}um_group_tests.tsv", sep="\t", index=False)
+    tests.to_csv(out_dir / f"Proximity_{radius}um_group_tests.tsv", sep="\t", index=False)
 else:
     print("没有可报告的两组检验，跳过检验表。已有的检验表不适用于本次结果。")
 group_colors = palette["groups"]
@@ -86,7 +86,7 @@ for source in radius_table["source_celltype"].drop_duplicates():
     ax.tick_params(axis="x", rotation=75)
     ax.grid(False)
     ax.legend(title="", bbox_to_anchor=(1.02, 1), loc="upper left")
-    save_figure(source_dir / f"proximity_{radius}um", fig)
+    save_figure(source_dir / f"Proximity_{radius}um", fig)
 
     annulus = annulus_table[annulus_table["source_celltype"] == source]
     grid = sns.relplot(
@@ -103,4 +103,4 @@ for source in radius_table["source_celltype"].drop_duplicates():
         facet_kws={"sharey": False},
     )
     grid.set_axis_labels("Distance from source cell (µm)", "Median neighboring-cell count")
-    save_figure(source_dir / "proximity_distance_ranges", grid.fig)
+    save_figure(source_dir / "Proximity_distance_ranges", grid.fig)

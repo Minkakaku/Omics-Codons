@@ -114,7 +114,7 @@ def read_sets(args, genes):
         if keep:
             sets[key] = hit
     hits = pd.DataFrame(records)
-    hits.to_csv(args.output / "gene_sets.csv", index=False)
+    hits.to_csv(args.output / "Gene_sets.csv", index=False)
     if not sets:
         raise ValueError("No usable gene sets. Check species, identifiers, size and gene universe.")
     return sets, hits.set_index("id").gene_set.to_dict()
@@ -248,7 +248,7 @@ def main():
         work = Path(tmp)
         x, genes, meta, layer = expression(args, work)
         sets, names = read_sets(args, genes)
-        meta.to_csv(out / "cells.csv.gz")
+        meta.to_csv(out / "Cells.csv.gz")
         grouped = meta.groupby(KEYS, observed=True, sort=False)
         idx = grouped.ngroup().to_numpy()
         samples = grouped.size().reset_index(name="n_cells")
@@ -287,12 +287,12 @@ def main():
                 folder.mkdir(exist_ok=True)
                 cell = None if is_profile else scores[keys]
                 if cell is not None:
-                    cell.set_axis(meta.index).to_csv(folder / "cell_scores.csv.gz")
+                    cell.set_axis(meta.index).to_csv(folder / "Cell_scores.csv.gz")
                     summary = cell.groupby(idx, sort=True).mean().reset_index(drop=True)
                 else:
                     summary = scores[keys]
                 sample = pd.concat([samples, summary], axis=1)
-                sample.to_csv(folder / "sample_scores.csv", index=False)
+                sample.to_csv(folder / "Sample_scores.csv", index=False)
                 tests = compare(sample, keys)
                 if not tests.empty:
                     tests["gene_set"] = tests["gene_set"].map(labels)
@@ -305,10 +305,10 @@ def main():
             except Exception as exc:
                 record["detail"] = f"{type(exc).__name__}: {exc}".strip()
             status.append(record)
-            pd.DataFrame(status).to_csv(out / "methods.csv", index=False)
+            pd.DataFrame(status).to_csv(out / "Methods.csv", index=False)
             print(method, record["status"], record["detail"], flush=True)
         if any(r["status"] != "ok" for r in status):
-            raise SystemExit("Incomplete scoring. See methods.csv for failed methods or omitted sets.")
+            raise SystemExit("Incomplete scoring. See Methods.csv for failed methods or omitted sets.")
 
 
 if __name__ == "__main__":

@@ -56,9 +56,9 @@ for sample in adata.obs["sample"].drop_duplicates():
     )
 
 scores = pd.concat(score_tables)
-scores.to_csv(out_dir / "scrublet_scores.csv")
+scores.to_csv(out_dir / "Scrublet_scores.csv")
 pd.DataFrame(thresholds).to_csv(
-    out_dir / "scrublet_thresholds.csv",
+    out_dir / "Scrublet_thresholds.csv",
     index=False,
 )
 fig, ax = plt.subplots(figsize=(8, 6))
@@ -72,12 +72,12 @@ sns.histplot(
     ax=ax,
 )
 ax.grid(False)
-save_figure(out_dir / "scrublet_score_distribution", fig)
+save_figure(out_dir / "Scrublet_score_distribution", fig)
 adata = adata[~adata.obs["predicted_doublet"].astype(bool)].copy()
 if not adata.n_obs:
     raise ValueError("全部细胞被识别为双细胞，请复核 Scrublet。")
 
-adata.obs.to_csv(out_dir / "all_cell_features_filtered.csv")
+adata.obs.to_csv(out_dir / "All_cell_features_filtered.csv")
 plot_qc(adata, out_dir, "filtered")
 for sample in adata.obs["sample"].drop_duplicates():
     sample_dir = out_dir / str(sample)
@@ -85,7 +85,7 @@ for sample in adata.obs["sample"].drop_duplicates():
     tmp = adata[adata.obs["sample"] == sample].copy()
     plot_qc(tmp, sample_dir, "filtered")
     if export_sample_qc:
-        tmp.obs.to_csv(sample_dir / "cell_features_filtered.csv")
+        tmp.obs.to_csv(sample_dir / "Cell_features_filtered.csv")
 
 retention = pd.DataFrame(
     {
@@ -94,6 +94,6 @@ retention = pd.DataFrame(
     }
 ).fillna(0)
 retention["retained_fraction"] = retention["after"] / retention["before"]
-retention.to_csv(out_dir / "cell_retention_by_sample.csv")
+retention.to_csv(out_dir / "Cell_retention_by_sample.csv")
 plt.close("all")
 adata.write_h5ad(processed / "02_adata_filtered.h5ad")

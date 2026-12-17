@@ -133,9 +133,9 @@ obo.plot=function(enrich.out, obo, col.1 = diverging[1], col.2=diverging[3]){
 set.seed(123)
 if(workflow=="Metabolomics"){
   temp.dir=result_dirs$differential
-  files = list.files(path = temp.dir, pattern = "Table 3a")
+  files = list.files(path = temp.dir, pattern = "^Table_3a_.*[.]xls$")
   diff.list = lapply(files, function(x) fread(paste(temp.dir,x,sep="/")))
-  names(diff.list) = gsub("Table 3a. Differentially abundant metabolites list of ","",gsub(".xls","", files))
+  names(diff.list) = sub("^Table_3a_differentially_abundant_metabolites_list_", "", tools::file_path_sans_ext(files))
   kegg.data=fread(paste0(db_dir,"/KEGG_compound_pathway_annotation.tsv")) %>%
     filter(`Pathway ID` %in% pathway_ids())
 
@@ -210,9 +210,9 @@ if(workflow=="Lipidomics"){
     }
     meta.data=read_excel(cfg$data_final_table)
     temp.dir=result_dirs$differential
-    files = list.files(path = temp.dir, pattern = "Table 3a")
+    files = list.files(path = temp.dir, pattern = "^Table_3a_.*[.]xls$")
     diff.list = lapply(files, function(x) fread(paste(temp.dir,x,sep="/")))
-    names(diff.list) = gsub("Table 3a. Differentially abundant lipids list of ","",gsub(".xls","", files))
+    names(diff.list) = sub("^Table_3a_differentially_abundant_lipids_list_", "", tools::file_path_sans_ext(files))
 
     obo=readRDS(paste0(db_dir, "/obo.RDS"))
     values = list()
@@ -269,30 +269,32 @@ out <- result_dirs$enrichment
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 for (x in names(diff.list)) {
   if (workflow=="Metabolomics") {
-    fwrite(values$data.kegg[[x]], file.path(out,paste0("Table 4a.KEGG Annotation of ",x,".xls")), sep="\t")
+    fwrite(values$data.kegg[[x]], file.path(out,paste0("Table_4a_KEGG_annotation_",x,".xls")), sep="\t")
     if (NROW(values$kegg.enrich[[x]])) fwrite(values$kegg.enrich[[x]],
-      file.path(out,paste0("Table 4b.KEGG Enrichment of ",x,".xls")), sep="\t")
+      file.path(out,paste0("Table_4b_KEGG_enrichment_",x,".xls")), sep="\t")
     if (NROW(values$gsea.enrich[[x]])) fwrite(values$gsea.enrich[[x]],
-      file.path(out,paste0("Table 4c.MSEA Enrichment of ",x,".xls")), sep="\t")
-    titles <- c("Diff Metabolite Classification by Category", "Diff Metabolite Classification by Pathway",
-                "KEGG enrichment", "MSEA enrichment1", "MSEA enrichment2")
+      file.path(out,paste0("Table_4c_MSEA_enrichment_",x,".xls")), sep="\t")
+    titles <- c("diff_metabolite_classification_by_category", "diff_metabolite_classification_by_pathway",
+                "KEGG_enrichment", "MSEA_enrichment1", "MSEA_enrichment2")
     widths <- c(12,10,8,8,12)
     heights <- c(7,7,6,6,max(1,values[[paste0(x,".enrich.plot3.nrow")]])*4)
     plots <- values[[paste0(x,".gsea.plot")]]
     if (length(plots)) {
       individual <- file.path(out,"msea_ind",x)
       dir.create(individual, recursive=TRUE, showWarnings=FALSE)
-      saveRDS(values$gsea.res[[x]], file.path(out,paste0("MSEA res of ",x,".RData")))
-      for (term in names(plots)) {
-        label <- gsub("[^[:alnum:]_. -]","_",term)
-        save_pair(plots[[term]],file.path(individual,paste0("MSEA Enrichment plot for ",label)),8,8)
+      saveRDS(values$gsea.res[[x]], file.path(out,paste0("MSEA_results_",x,".rds")))
+      # 术语中的空格和标点可能归一成同名，序号避免图片互相覆盖。
+      for (j in seq_along(plots)) {
+        label <- gsub("[^[:alnum:]_-]", "_", names(plots)[j])
+        stem <- sprintf("MSEA_enrichment_plot_%03d_%s", j, label)
+        save_pair(plots[[j]], file.path(individual, stem), 8, 8)
       }
     }
   } else {
-    fwrite(values$limap.enrich[[x]],file.path(out,paste0("Table 4a.LIPID MAPS Enrichment of ",x,".xls")),sep="\t")
-    fwrite(values$LION.enrich[[x]],file.path(out,paste0("Table 4b.LION Enrichment of ",x,".xls")),sep="\t")
-    titles <- c("Diff Lipid Classification by Category", "Diff Lipid Abundance by Category",
-                "LIPID MAPS enrichment", "LION enrichment1", "LION enrichment2")
+    fwrite(values$limap.enrich[[x]],file.path(out,paste0("Table_4a_LIPID_MAPS_enrichment_",x,".xls")),sep="\t")
+    fwrite(values$LION.enrich[[x]],file.path(out,paste0("Table_4b_LION_enrichment_",x,".xls")),sep="\t")
+    titles <- c("diff_lipid_classification_by_category", "diff_lipid_abundance_by_category",
+                "LIPID_MAPS_enrichment", "LION_enrichment1", "LION_enrichment2")
     widths <- c(12,10,8,8,11)
     heights <- c(7,7,6,6,11)
   }
@@ -300,7 +302,7 @@ for (x in names(diff.list)) {
   for (i in seq_along(keys)) {
     p <- values[[paste(x,keys[i],sep=".")]]
     if (is.null(p)) next
-    stem <- paste0("Figure 4",letters[i],". ",titles[i]," of ",x)
+    stem <- paste0("Figure_4",letters[i],"_",titles[i],"_",x)
     save_pair(p, file.path(out,stem), widths[i], heights[i])
   }
 }

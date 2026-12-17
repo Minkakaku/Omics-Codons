@@ -34,7 +34,7 @@ def cluster_plots(adata, cluster_key, out_dir):
         show=False,
     )
     _fix_embedding_axes(plt.gca(), xlim, ylim)
-    save_figure(out_dir / "umap_cluster")
+    save_figure(out_dir / "UMAP_cluster")
 
     groups = adata.obs["group"].drop_duplicates().tolist()
     if len(groups) > 1:
@@ -51,7 +51,7 @@ def cluster_plots(adata, cluster_key, out_dir):
             )
         _fix_embedding_axes(axes, xlim, ylim)
         fig.tight_layout()
-        save_figure(out_dir / "umap_cluster_by_group", fig)
+        save_figure(out_dir / "UMAP_cluster_by_group", fig)
 
     cluster_levels = adata.obs[cluster_key].astype("category").cat.categories
     palette = categorical_palette(cluster_levels)
@@ -59,13 +59,13 @@ def cluster_plots(adata, cluster_key, out_dir):
         tmp = adata[adata.obs["sample"] == sample]
         fig, ax = plt.subplots(figsize=(7, 7))
         spatial_scatter(tmp, cluster_key, ax=ax, size=2, title=str(sample), palette=palette)
-        save_figure(out_dir / f"spatial_{sample}_cluster", fig)
+        save_figure(out_dir / f"Spatial_{sample}_cluster", fig)
 
     counts = pd.crosstab(adata.obs["sample"], adata.obs[cluster_key])
-    proportions, long = summarize_composition(counts, out_dir / "cluster_proportions_by_sample_roe", "cluster", "bins")
-    long.to_csv(out_dir / "cluster_proportions_by_sample.tsv", sep="\t", index=False)
+    proportions, long = summarize_composition(counts, out_dir / "Cluster_proportions_by_sample_ROE", "cluster", "bins")
+    long.to_csv(out_dir / "Cluster_proportions_by_sample.tsv", sep="\t", index=False)
     pd.DataFrame(adata.obsm["X_umap"], index=adata.obs_names, columns=["UMAP_1", "UMAP_2"]).to_csv(
-        out_dir / "umap_coordinates.tsv", sep="\t"
+        out_dir / "UMAP_coordinates.tsv", sep="\t"
     )
     ax = proportions.plot(
         kind="bar",
@@ -78,7 +78,7 @@ def cluster_plots(adata, cluster_key, out_dir):
     ax.set(xlabel="", ylabel="Bin proportion", title="Cluster proportions by sample")
     ax.legend(bbox_to_anchor=(1.02, 1), loc="upper left", frameon=False)
     ax.grid(False)
-    save_figure(out_dir / "cluster_proportions_by_sample", ax.figure)
+    save_figure(out_dir / "Cluster_proportions_by_sample", ax.figure)
     write_result_readme(
         out_dir,
         "03 Dimension reduction and clustering",
@@ -106,10 +106,10 @@ def marker_genes(adata, cluster_key, out_dir, method="wilcoxon"):
         table = table[(table["logfoldchanges"] > 0) & (table["pvals_adj"] < 0.05)].copy()
         table["cluster"] = str(cluster)
         if cfg.get("export_cluster_markers", False):
-            table.to_csv(out_dir / f"cluster_{cluster}_positive_markers.tsv", sep="\t", index=False)
+            table.to_csv(out_dir / f"Cluster_{cluster}_positive_markers.tsv", sep="\t", index=False)
         tables.append(table)
     all_markers = pd.concat(tables, ignore_index=True)
-    all_markers.to_csv(out_dir / "all_cluster_positive_markers.tsv", sep="\t", index=False)
+    all_markers.to_csv(out_dir / "All_cluster_positive_markers.tsv", sep="\t", index=False)
     write_result_readme(
         out_dir,
         "04 Marker gene analysis",

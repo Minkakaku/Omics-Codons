@@ -26,7 +26,7 @@ for (groups in c(list(NULL), comparisons)) {
   }
   for (field in c("sample", "group")) {
     stem <- paste0(prefix, "_by_", field, suffix)
-    alias <- if (!length(groups)) file.path(out, paste0("subcluster_proportion_by_", field)) else character()
+    alias <- if (!length(groups)) file.path(out, paste0("Subcluster_proportion_by_", field)) else character()
     plot_composition(df, field, "sub_cell_type", colors, stem,
                      write_table = !length(groups) || nrow(df) < nrow(meta), aliases = alias)
   }

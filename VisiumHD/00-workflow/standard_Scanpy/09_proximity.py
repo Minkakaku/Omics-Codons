@@ -101,7 +101,7 @@ def proximity_analysis(adata, out_dir, radius=50, distance_bins=(0, 50, 100, 150
     interactions = []
     radius_table, annulus_table = proximity_sample_summary(adata, radius, distance_bins, interaction_rows=interactions)
     edges = pd.DataFrame(interactions)
-    edges.to_csv(out_dir / f"interaction_matrix_{radius}um_by_sample.tsv", sep="\t", index=False)
+    edges.to_csv(out_dir / f"Interaction_matrix_{radius}um_by_sample.tsv", sep="\t", index=False)
     for sample, frame in edges.groupby("sample", observed=True):
         matrix = frame.pivot(index="source", columns="target", values="directed_edges")
         size = max(5, 2 + 0.35 * len(matrix))
@@ -110,10 +110,10 @@ def proximity_analysis(adata, out_dir, radius=50, distance_bins=(0, 50, 100, 150
         ax.set_title(f"{sample} · {radius} µm")
         save_figure(out_dir / f"{safe_label(sample)}_interaction_matrix_{radius}um", fig)
     tests = two_group_tests(radius_table, "proportion", ["source", "target"])
-    radius_table.to_csv(out_dir / f"proximity_{radius}um_by_sample.tsv", sep="\t", index=False)
-    annulus_table.to_csv(out_dir / "proximity_distance_bins_by_sample.tsv", sep="\t", index=False)
+    radius_table.to_csv(out_dir / f"Proximity_{radius}um_by_sample.tsv", sep="\t", index=False)
+    annulus_table.to_csv(out_dir / "Proximity_distance_bins_by_sample.tsv", sep="\t", index=False)
     if not tests.empty and tests["p_value"].notna().any():
-        tests.to_csv(out_dir / f"proximity_{radius}um_group_tests.tsv", sep="\t", index=False)
+        tests.to_csv(out_dir / f"Proximity_{radius}um_group_tests.tsv", sep="\t", index=False)
     else:
         print("没有可报告的两组检验，跳过检验表。已有的检验表不适用于本次结果。")
     palette = group_palette(radius_table["group"].drop_duplicates(), group_colors)
@@ -129,12 +129,12 @@ def proximity_analysis(adata, out_dir, radius=50, distance_bins=(0, 50, 100, 150
         ax.set(xlabel="", ylabel=f"Neighbor proportion within {radius} µm")
         ax.legend(title="", bbox_to_anchor=(1.02, 1), loc="upper left")
         ax.grid(False)
-        save_figure(source_dir / f"proximity_{radius}um", fig)
+        save_figure(source_dir / f"Proximity_{radius}um", fig)
 
         annulus = annulus_table[annulus_table["source"] == source]
         grid = sns.relplot(data=annulus, x="distance_mid", y="median_count", hue="group", col="target", col_wrap=4, kind="line", marker="o", errorbar="se", palette=palette, facet_kws={"sharey": False})
         grid.set_axis_labels("Distance from source (µm)", "Median neighboring-bin count")
-        save_figure(source_dir / "proximity_distance_ranges", grid.fig)
+        save_figure(source_dir / "Proximity_distance_ranges", grid.fig)
     write_result_readme(
         out_dir,
         "08 Proximity analysis",

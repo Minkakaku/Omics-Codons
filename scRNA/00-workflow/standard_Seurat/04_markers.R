@@ -16,8 +16,8 @@ if (assay == "SCT") {
 markers <- FindAllMarkers(sc, assay = assay, only.pos = TRUE, test.use = "wilcox",
                           min.pct = 0.25, logfc.threshold = 0.25, return.thresh = 0.05)
 if (nrow(markers)) markers <- markers[order(markers$cluster, -markers$avg_log2FC), ]
-write.csv(markers, file.path(marker_dir, "AllClusters_markers.csv"), row.names = FALSE)
+write.csv(markers, file.path(marker_dir, "Seurat_all_cluster_markers.csv"), row.names = FALSE)
 qs_save(markers, file.path(objects, "03.all_markers.qs2"))
 write_annotation_sheet(levels(Idents(sc)), markers, "config/cell_annotation.csv")
 
-marker_dotplots(sc, markers, assay, marker_dir, sequential, prefix = "seurat_")
+marker_dotplots(sc, markers, assay, marker_dir, sequential, prefix = "Seurat_")

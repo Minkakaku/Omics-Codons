@@ -120,15 +120,15 @@ main <- function(cli_args = commandArgs(trailingOnly = TRUE)) {
   # 功能：保存 Monocle2 轨迹图及按标签分面的轨迹图（函数：monocleplot）。
   monocleplot <- function(cds, colnames, ptsize=1) {
     p = plot_cell_trajectory(cds, color_by=colnames, size=ptsize, show_backbone=TRUE)
-    ggsave(paste0('monocle.trajectory.', colnames, '.png'), p, width=7, height=7.5, dpi=600)
-    ggsave(paste0('monocle.trajectory.', colnames, '.pdf'), p, width=7, height=7.5)
+    ggsave(paste0('Monocle2_trajectory_', colnames, '.png'), p, width=7, height=7.5, dpi=600)
+    ggsave(paste0('Monocle2_trajectory_', colnames, '.pdf'), p, width=7, height=7.5)
 
     ncols = ceiling(sqrt(length(unique(cds@phenoData@data[, colnames]))))
     nrows = ceiling(length(unique(cds@phenoData@data[, colnames])) / ncols)
     p = plot_cell_trajectory(cds, color_by=colnames, size=ptsize, show_backbone=TRUE) +
       facet_wrap(vars(!!sym(colnames)), nrow=nrows)
-    ggsave(paste0('monocle.trajectory.', colnames, '.faceted.png'), p, width=4*ncols, height=4.2*nrows, dpi=600)
-    ggsave(paste0('monocle.trajectory.', colnames, '.faceted.pdf'), p, width=4*ncols, height=4.2*nrows)
+    ggsave(paste0('Monocle2_trajectory_', colnames, '_faceted.png'), p, width=4*ncols, height=4.2*nrows, dpi=600)
+    ggsave(paste0('Monocle2_trajectory_', colnames, '_faceted.pdf'), p, width=4*ncols, height=4.2*nrows)
   }
 
   rdsfile = args$rds
@@ -189,12 +189,12 @@ main <- function(cli_args = commandArgs(trailingOnly = TRUE)) {
   deg <- deg %>% arrange(qval, desc(num_cells_expressed))
   if (nrow(deg) == 0) stop('No ordering genes passed qval < 0.01.')
   deg_output <- data.frame(Genes = rownames(deg), deg[, c('pval','qval','num_cells_expressed')])
-  write.table(deg_output, file='monocle.DEG.xls', col.names=TRUE, row.names=FALSE, sep='\t', quote=FALSE)
+  write.table(deg_output, file='Monocle2_DEG.xls', col.names=TRUE, row.names=FALSE, sep='\t', quote=FALSE)
   ordergene <- rownames(deg)[1:min(1000, nrow(deg))]
   cds <- setOrderingFilter(cds, ordergene)
 
-  pdf('monocle.ordergenes.pdf'); plot_ordering_genes(cds); dev.off()
-  png('monocle.ordergenes.png', width=7, height=7.5, units='in', res=600); plot_ordering_genes(cds); dev.off()
+  pdf('Monocle2_ordering_genes.pdf'); plot_ordering_genes(cds); dev.off()
+  png('Monocle2_ordering_genes.png', width=7, height=7.5, units='in', res=600); plot_ordering_genes(cds); dev.off()
 
   print('ReduceDimension and orderCells:')
   cds <- reduceDimension(cds, max_components = 2, reduction_method='DDRTree')
@@ -214,7 +214,7 @@ main <- function(cli_args = commandArgs(trailingOnly = TRUE)) {
 
   object_path <- file.path(object_dir, 'monocle2_cds.rds')
   saveRDS(cds, object_path)
-  writeLines(as.character(chosen_root_state), 'root_state.txt')
+  writeLines(as.character(chosen_root_state), 'Root_state.txt')
 
   plotcol = c('sample','group','State', clustercolname)
   if (!is.null(args$type)) plotcol = c(plotcol, typeuse)
@@ -225,24 +225,24 @@ main <- function(cli_args = commandArgs(trailingOnly = TRUE)) {
   }
 
   p = plot_cell_trajectory(cds, color_by='Pseudotime', size=ptsize, show_backbone=TRUE)
-  ggsave('monocle.trajectory.pseudotime.pdf', p, width=7, height=7.5)
-  ggsave('monocle.trajectory.pseudotime.png', p, width=7, height=7.5, dpi=600)
+  ggsave('Monocle2_trajectory_pseudotime.pdf', p, width=7, height=7.5)
+  ggsave('Monocle2_trajectory_pseudotime.png', p, width=7, height=7.5, dpi=600)
   p = plot_complex_cell_trajectory(cds, x=1, y=2, color_by=clustercolname)
-  ggsave('monocle.trajectory.tree.pdf', p, width=7, height=7.5)
-  ggsave('monocle.trajectory.tree.png', p, width=7, height=7.5, dpi=600)
+  ggsave('Monocle2_trajectory_tree.pdf', p, width=7, height=7.5)
+  ggsave('Monocle2_trajectory_tree.png', p, width=7, height=7.5, dpi=600)
 
   ncols = ceiling(sqrt(length(unique(cds@phenoData@data[, clustercolname]))))
   nrows = ceiling(length(unique(cds@phenoData@data[, clustercolname])) / ncols)
   p = plot_complex_cell_trajectory(cds, x=1, y=2, color_by=clustercolname) +
     facet_wrap(vars(!!sym(clustercolname)), nrow=nrows)
-  ggsave('monocle.trajectory.tree.faceted.pdf', p, width=4*ncols, height=4.2*nrows)
-  ggsave('monocle.trajectory.tree.faceted.png', p, width=4*ncols, height=4.2*nrows, dpi=600)
+  ggsave('Monocle2_trajectory_tree_faceted.pdf', p, width=4*ncols, height=4.2*nrows)
+  ggsave('Monocle2_trajectory_tree_faceted.png', p, width=4*ncols, height=4.2*nrows, dpi=600)
 
   meta_cols = c('sample', clustercolname, 'Size_Factor', 'num_genes_expressed', 'Pseudotime', 'State')
   meta_cols = meta_cols[meta_cols %in% colnames(cds@phenoData@data)]
   pseudotime_df = cds@phenoData@data[, meta_cols, drop = FALSE]
   df = data.frame(Cells=rownames(pseudotime_df), pseudotime_df)
-  write.table(df, 'monocle.metadata.xls', sep='\t', quote=FALSE, row.names=FALSE)
+  write.table(df, 'Monocle2_metadata.xls', sep='\t', quote=FALSE, row.names=FALSE)
 
   if (BEAM_flag) {
     n_branch = length(cds@auxOrderingData[['DDRTree']]$branch_points)
@@ -283,7 +283,7 @@ main <- function(cli_args = commandArgs(trailingOnly = TRUE)) {
     '- BEAM 仅在 --BEAM 开启时运行。'
   )
   writeLines(result_note, 'README_results_CN.md')
-  capture.output(sessionInfo(), file = 'sessionInfo.txt')
+  capture.output(sessionInfo(), file = 'Session_info.txt')
   message('Monocle2 results: ', outpath)
   message('Monocle2 object: ', object_path)
 }

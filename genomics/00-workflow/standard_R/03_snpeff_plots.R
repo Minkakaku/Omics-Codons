@@ -21,6 +21,6 @@ for (kind in c("var_region", "var_function", "var_impact")) {
       panel.grid.major=element_blank(), axis.text.y=element_text(face="bold"),
       axis.text.x=element_text(face="bold",angle=45,hjust=1))
   for (ext in c(".png",".pdf")) {
-    ggsave(file.path(out,paste0(kind,ext)),p,width=9,height=8,bg="white",dpi=300)
+    ggsave(file.path(out,paste0(tools::toTitleCase(kind),ext)),p,width=9,height=8,bg="white",dpi=300)
   }
 }

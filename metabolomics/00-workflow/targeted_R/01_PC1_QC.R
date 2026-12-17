@@ -134,5 +134,5 @@ annotate("text",
 
 out <- "01-PC1_QC"
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
-ggsave(file.path(out,"pc1.png"), p, width=10, height=6, dpi=300)
-ggsave(file.path(out,"pc1.pdf"), p, width=10, height=6)
+ggsave(file.path(out,"PC1.png"), p, width=10, height=6, dpi=300)
+ggsave(file.path(out,"PC1.pdf"), p, width=10, height=6)

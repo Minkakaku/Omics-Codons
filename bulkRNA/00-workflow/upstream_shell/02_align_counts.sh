@@ -51,5 +51,5 @@ tail -n +2 config/reads.tsv | tr -d '\r' | while IFS=$'\t' read -r id layout res
   esac
   samtools index -@ "$threads" "$bam"
   featureCounts -T "$threads" -s "$strand" "${count[@]}" -t exon -g gene_id -a "$gtf" \
-    -o "$out/$id.featureCounts.txt" "$bam" 2> "logs/$id.$mode.featureCounts.log"
+    -o "$out/${id}_featureCounts.txt" "$bam" 2> "logs/$id.$mode.featureCounts.log"
 done

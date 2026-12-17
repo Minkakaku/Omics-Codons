@@ -8,7 +8,7 @@ marker_dotplots <- function(obj, markers, assay, out_dir, colours,
     top <- lapply(split(as.character(positive$gene), positive$cluster), function(g) head(unique(g), 3))
     top <- top[intersect(levels(Idents(obj)), names(top))]
   }
-  draw_marker_panel(obj, top, assay, colours, file.path(out_dir, paste0(prefix, "dotplot_top3_marker_gene")))
+  draw_marker_panel(obj, top, assay, colours, file.path(out_dir, paste0(prefix, "DotPlot_Top3_markers")))
 
   tab <- read.delim(panel, colClasses = "character", na.strings = character(), check.names = FALSE)
   if (!nrow(tab)) {
@@ -17,7 +17,7 @@ marker_dotplots <- function(obj, markers, assay, out_dir, colours,
   }
   stopifnot(all(c("label", "genes") %in% names(tab)), !anyDuplicated(tab$label), all(nzchar(trimws(tab$label))))
   reference <- setNames(strsplit(tab$genes, ";", fixed = TRUE), tab$label)
-  draw_marker_panel(obj, reference, assay, colours, file.path(out_dir, paste0(prefix, "dotplot_annotation_markers")))
+  draw_marker_panel(obj, reference, assay, colours, file.path(out_dir, paste0(prefix, "DotPlot_annotation_markers")))
 }
 
 draw_marker_panel <- function(obj, groups, assay, colours, stem) {

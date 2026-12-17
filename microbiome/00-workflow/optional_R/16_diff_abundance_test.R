@@ -2,7 +2,7 @@ source("00-workflow/standard_R/00_setup.R")
 
 # R script to perform Differential Abundance Test on each taxonomy's abundance among contrast groups
 # by Yewei on 2024.5.10
-# Output: {opts$outdir}/{opts$contrast}.{opts$level}.{opts$type}.{png,pdf,xls}
+# Output: {opts$outdir}/{opts$contrast}_{opts$level}_{opts$type}.{png,pdf,xls}
 
 library(optparse)
 library(dplyr)
@@ -202,17 +202,17 @@ p <- generate_barplot(test_results_output_df, abundance_long_test_df, group_list
 # Output
 colnames(test_results_output_df)[1] <- opts$level
 write.table(test_results_output_df,
-            file=file.path(opts$outdir, glue("{opts$contrast}.{opts$level}.{opts$type}.xls")),
+            file=file.path(opts$outdir, glue("{opts$contrast}_{opts$level}_{opts$type}.xls")),
             row.names = FALSE,
             col.names = TRUE,
             quote = FALSE,
             sep = "\t")
-ggsave(filename = file.path(opts$outdir, glue("{opts$contrast}.{opts$level}.{opts$type}.png")),
+ggsave(filename = file.path(opts$outdir, glue("{opts$contrast}_{opts$level}_{opts$type}.png")),
        device = "png",
        plot = p,
        width = 14,
        height = 10)
-ggsave(filename = file.path(opts$outdir, glue("{opts$contrast}.{opts$level}.{opts$type}.pdf")),
+ggsave(filename = file.path(opts$outdir, glue("{opts$contrast}_{opts$level}_{opts$type}.pdf")),
        device = "pdf",
        plot = p,
        width = 14,

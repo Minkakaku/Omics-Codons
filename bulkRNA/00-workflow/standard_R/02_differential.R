@@ -7,11 +7,11 @@ method <- tolower(cfg$method)
 if (!method %in% c("deseq2", "edger", "limma")) stop("可选 deseq2、edger 或 limma。")
 
 write_results <- function(res_df, deg, args, outdir, tool_name) {
-    write.table(res_df, file.path(outdir, "all_results.tsv"),
+    write.table(res_df, file.path(outdir, "All_results.tsv"),
         sep = "\t", quote = FALSE, row.names = FALSE
     )
 
-    write.table(deg, file.path(outdir, "differential_genes.tsv"),
+    write.table(deg, file.path(outdir, "Differential_genes.tsv"),
         sep = "\t", quote = FALSE, row.names = FALSE
     )
 
@@ -23,7 +23,7 @@ write_results <- function(res_df, deg, args, outdir, tool_name) {
         logfc_threshold = args$log2fc,
         contrast = paste(args$contrast_parts, collapse = " vs ")
     )
-    write.table(summary_df, file.path(outdir, "summary.tsv"),
+    write.table(summary_df, file.path(outdir, "Summary.tsv"),
         sep = "\t", quote = FALSE, row.names = FALSE
     )
 }
@@ -120,7 +120,7 @@ for (i in seq_len(nrow(contrasts))) {
     counts <- filter_counts(obj$counts[, sub$sample_id, drop = FALSE], cfg$min_counts, cfg$min_samples)
     if (!nrow(counts)) stop("没有保留基因。")
     out <- file.path("02-Differential", method, paste(cfg$contrast_parts, collapse = "_vs_"))
-    write_counts_matrix(counts, out, "counts_matrix.filtered.tsv")
+    write_counts_matrix(counts, out, "Counts_matrix_filtered.tsv")
     switch(method, deseq2 = run_deseq2(counts, meta, cfg, out),
            edger = run_edger(counts, meta, cfg, out),
            limma = run_limma(counts, meta, cfg, out))

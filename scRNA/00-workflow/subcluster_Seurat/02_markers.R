@@ -12,7 +12,7 @@ if (nlevels(Idents(sub)) < 2) stop("只有一个亚群，无法做群间比较�
 markers <- FindAllMarkers(sub, only.pos = TRUE, test.use = "wilcox", min.pct = 0.25,
                           logfc.threshold = 0.25, return.thresh = 0.05)
 if (nrow(markers)) markers <- markers[order(markers$cluster, -markers$avg_log2FC), ]
-write.csv(markers, file.path(out, "subcluster_markers.csv"), row.names = FALSE)
+write.csv(markers, file.path(out, "Subcluster_markers.csv"), row.names = FALSE)
 qs_save(markers, markers_file)
 write_annotation_sheet(levels(Idents(sub)), markers, sheet, "cluster_id", "sub_cell_type")
 

@@ -32,7 +32,7 @@ draw_circles <- function(stem, matrices, titles, common_max = FALSE) {
     }, finally = dev.off())
   }
 }
-draw_circles("interactions", list(chat@net$count, chat@net$weight),
+draw_circles("Interactions", list(chat@net$count, chat@net$weight),
              c("Number of interactions", "Interaction strength"))
 # 分页以控制大图内存。每一页使用相同的权重上限。
 for (start in seq(1, length(labels), by = 9)) {
@@ -42,7 +42,7 @@ for (start in seq(1, length(labels), by = 9)) {
     x[-i, ] <- 0
     x
   })
-  draw_circles(sprintf("senders_%02d", (start - 1) %/% 9 + 1), mats, labels[idx], TRUE)
+  draw_circles(sprintf("Senders_%02d", (start - 1) %/% 9 + 1), mats, labels[idx], TRUE)
 }
 
 # 沿用 CellChat 的收发中心性定义，逐通路归一化并保留原数值表。
@@ -51,7 +51,7 @@ roles <- lapply(names(chat@netP$centr), function(pathway) {
   data.frame(pathway, label = labels, outgoing = x$outdeg, incoming = x$indeg)
 })
 roles <- do.call(rbind, roles)
-save_table(roles, file.path(out, "signaling_roles.tsv"))
+save_table(roles, file.path(out, "Signaling_roles.tsv"))
 roles <- tidyr::pivot_longer(roles, c("outgoing", "incoming"), names_to = "role") |>
   group_by(pathway, role) |>
   mutate(score = if (max(value) > 0) value / max(value) else 0) |>
@@ -60,5 +60,5 @@ p <- ggplot(roles, aes(label, pathway, fill = score)) +
   geom_tile() + facet_wrap(~role) + scale_fill_gradientn(colours = HONGF_NPG_SEQUENTIAL) +
   labs(x = NULL, y = NULL, fill = "Relative\nstrength") +
   theme_classic() + theme(axis.text.x = element_text(angle = 60, hjust = 1))
-save_plot(p, file.path(out, "outgoing_incoming"), max(8, length(labels) * 0.65),
+save_plot(p, file.path(out, "Outgoing_incoming"), max(8, length(labels) * 0.65),
           max(5, 1.6 + length(chat@netP$pathways) * 0.22), dpi = 300)

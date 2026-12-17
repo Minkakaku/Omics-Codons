@@ -61,29 +61,29 @@ nogclass.data=classif.nog(nog.data,diff.list)
 subcellclass.data=classif.subcell(go.data,diff.list)
 keggclass.data=classif.kegg(kegg.data,diff.list)
 
-fwrite(goclass.data,file=file.path(out, "go_classif.tsv"),sep = "\t")
-fwrite(nogclass.data,file=file.path(out, "kog_classif.tsv"),sep = "\t")
-fwrite(subcellclass.data,file=file.path(out, "subcell_classif.tsv"),sep = "\t")
-fwrite(keggclass.data,file=file.path(out, "kegg_classif.tsv"),sep = "\t")
+fwrite(goclass.data,file=file.path(out, "GO_classification.tsv"),sep = "\t")
+fwrite(nogclass.data,file=file.path(out, "KOG_classification.tsv"),sep = "\t")
+fwrite(subcellclass.data,file=file.path(out, "Subcell_classification.tsv"),sep = "\t")
+fwrite(keggclass.data,file=file.path(out, "KEGG_classification.tsv"),sep = "\t")
 
 message("绘图...")
 goclass.plot=ggplot(goclass.data,aes(x=Terms,y=Freq,fill=Category))+
                   geom_bar(stat="identity")+theme_test(base_size = 14)+
                   facet_grid(.~Regulation,scales = 'free_y',space = 'free')+coord_flip()+theme(legend.position = "top",legend.justification = c(1,1))+
                   geom_text(aes(label=Freq),hjust=0)+scale_y_continuous(expand = expansion(mult = c(0,0.2)))
-if (nrow(goclass.data)) save_pair(goclass.plot, file.path(out, "go_classif_plot"), 8, 8)
+if (nrow(goclass.data)) save_pair(goclass.plot, file.path(out, "GO_classification"), 8, 8)
 
 nogclass.plot=ggplot(nogclass.data,aes(x=Terms,y=Freq,fill=Terms))+
                   geom_bar(stat="identity")+theme_test(base_size = 14)+facet_grid(.~Regulation,scales = 'free_y',space = 'free')+
                   coord_flip()+theme(legend.position = "none")+geom_text(aes(label=Freq),hjust=0)+
                   scale_y_continuous(expand = expansion(mult = c(0,0.2)))
-if (nrow(nogclass.data)) save_pair(nogclass.plot, file.path(out, "kog_classif_plot"), 8, 8)
+if (nrow(nogclass.data)) save_pair(nogclass.plot, file.path(out, "KOG_classification"), 8, 8)
 
 subcellclass.plot=ggplot(subcellclass.data,aes(x=Terms,y=Freq,fill=Terms))+
                   geom_bar(stat="identity")+theme_test(base_size = 14)+
                   facet_grid(.~Regulation,scales = 'free_y',space = 'free')+coord_flip()+theme(legend.position = "none")+
                   geom_text(aes(label=Freq),hjust=0)+scale_y_continuous(expand = expansion(mult = c(0,0.2)))
-if (nrow(subcellclass.data)) save_pair(subcellclass.plot, file.path(out, "subcell_classif_plot"), 8, 8)
+if (nrow(subcellclass.data)) save_pair(subcellclass.plot, file.path(out, "Subcell_classification"), 8, 8)
 
 keggclass.plot=ggplot(keggclass.data,aes(x=`Pathway level 2`,y=Freq,fill=`Pathway level 1`))+
                   geom_bar(stat="identity")+theme_test(base_size = 14)+
@@ -91,4 +91,4 @@ keggclass.plot=ggplot(keggclass.data,aes(x=`Pathway level 2`,y=Freq,fill=`Pathwa
                   coord_flip()+theme(legend.position = "top",legend.justification = c(1,1))+
                   guides(fill=guide_legend(nrow = 3))+geom_text(aes(label=Freq),hjust=0)+
                   scale_y_continuous(expand = expansion(mult = c(0,0.2)))
-if (nrow(keggclass.data)) save_pair(keggclass.plot, file.path(out, "kegg_classif_plot"), 8, 8)
+if (nrow(keggclass.data)) save_pair(keggclass.plot, file.path(out, "KEGG_classification"), 8, 8)

@@ -6,7 +6,7 @@
 
 ## 细胞通讯
 
-[CellChat](00-workflow/communication/R/cellchat.R) 在文件开头设置物种、分组列和比较组，默认按 `group` 比较 CON 和 EXP，输出 `10-CellChat`。比较时各组配体受体结果合并在 `tables/all_groups_ligand_receptor.csv`，按 `dataset` 区分。设 `export_group_tables <- TRUE` 可另存分组表。单组结果和各组通路表照常保存。[CellPhoneDB](00-workflow/communication/Python/cellphonedb.py) 需要另备数据库，小鼠样本还需同源基因表。
+[CellChat](00-workflow/communication/R/cellchat.R) 在文件开头设置物种、分组列和比较组，默认按 `group` 比较 CON 和 EXP，输出 `10-CellChat`。比较时各组配体受体结果合并在 `tables/All_groups_ligand_receptor.csv`，按 `dataset` 区分。设 `export_group_tables <- TRUE` 可另存分组表。单组结果和各组通路表照常保存。[CellPhoneDB](00-workflow/communication/Python/cellphonedb.py) 需要另备数据库，小鼠样本还需同源基因表。
 
 ```sh
 Rscript 00-workflow/communication/R/cellchat.R
@@ -49,10 +49,10 @@ python 00-workflow/enrichment/Python/score_all.py --input 00-data/processed/04_a
 | 逐细胞 | ssGSEA_cell、VIPER | ssGSEA 各块共用全体分数范围归一化。VIPER 用正向等权成员做富集，不据此推断调控方向 |
 | 样本 × 细胞类型 | GSVA、ssGSEA、Zscore、PLAGE | 先按样本和细胞类型求平均 log 表达，再用 GSVA 包的四种方法打分。PLAGE 的奇异向量符号不固定，比较方向需结合表达核对 |
 
-结果写入 `23-Gene_set_scoring/`。先看 `methods.csv` 中本次各方法的计算层级、完成状态、出图和检验数量。部分失败时继续其他方法，最终返回非零退出码。重跑不清空旧文件，仅以本次状态和有效列为准。
+结果写入 `23-Gene_set_scoring/`。先看 `Methods.csv` 中本次各方法的计算层级、完成状态、出图和检验数量。部分失败时继续其他方法，最终返回非零退出码。重跑不清空旧文件，仅以本次状态和有效列为准。
 
-- `gene_sets.csv` 记录集合编号、名称、命中与缺失基因。表头及图名用集合编号，避免名称中的路径符号造成重名。`cells.csv.gz` 保存细胞 ID、分组、细胞类型及可用的 UMAP 坐标。
-- 每种方法单独保存 `sample_scores.csv` 和各集合的样本箱线图及散点。逐细胞方法另存 `cell_scores.csv.gz`，按样本和细胞类型取均值，有坐标时按全体分数的 5%–95% 分位显示 UMAP。图片均输出 PNG 和 PDF。
+- `Gene_sets.csv` 记录集合编号、名称、命中与缺失基因。表头及图名用集合编号，避免名称中的路径符号造成重名。`Cells.csv.gz` 保存细胞 ID、分组、细胞类型及可用的 UMAP 坐标。
+- 每种方法单独保存 `Sample_scores.csv` 和各集合的样本箱线图及散点。逐细胞方法另存 `Cell_scores.csv.gz`，按样本和细胞类型取均值，有坐标时按全体分数的 5%–95% 分位显示 UMAP。图片均输出 PNG 和 PDF。
 - 假定 sample 为独立重复。同一细胞类型中 CON 和 EXP 各至少 2 个样本才输出 `CON_EXP.csv`，采用双侧 Mann–Whitney U 检验，按方法对所有有效比较作 BH 校正，差值为 EXP 减 CON。其他分组保留描述图表。配对实验需另按配对设计分析。不同算法的原始分数不可直接相加或比较数值大小。
 
 ## 轨迹
@@ -77,7 +77,7 @@ python 00-workflow/trajectory/Python/scvelo.py --input-h5ad 00-data/processed/ve
 
 ## CNV
 
-[CopyKAT](00-workflow/CNV/R/copykat.R) 按样本分别运行。预测结果汇总在 `copykat_predictions_all_samples.csv`，加 `--export-sample-tables` 可另存逐样本表。[inferCNV](00-workflow/CNV/R/infercnv.R) 需要无表头的基因坐标表，列顺序为基因、染色体、起点、终点。[infercnvpy](00-workflow/CNV/Python/infercnvpy.py) 可提供 GTF。请核对物种、基因组版本、基因标识和正常参考群。
+[CopyKAT](00-workflow/CNV/R/copykat.R) 按样本分别运行。预测结果汇总在 `CopyKAT_predictions_all_samples.csv`，加 `--export-sample-tables` 可另存逐样本表。[inferCNV](00-workflow/CNV/R/infercnv.R) 需要无表头的基因坐标表，列顺序为基因、染色体、起点、终点。[infercnvpy](00-workflow/CNV/Python/infercnvpy.py) 可提供 GTF。请核对物种、基因组版本、基因标识和正常参考群。
 
 ```sh
 Rscript 00-workflow/CNV/R/copykat.R --input 00-data/processed/annotated.rds --sample-col orig.ident --references "T cell,B cell" --output 40-CopyKAT

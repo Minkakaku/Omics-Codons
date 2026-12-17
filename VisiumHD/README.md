@@ -38,9 +38,9 @@ Rscript 00-workflow/standard_Seurat/01_load_QC.R
 | [02 聚类](00-workflow/standard_Seurat/02_clustering.R) | LogNormalize、HVG、PCA 拐点、多样本可选 Harmony。超过 50,000 个 bin 使用 LeverageScore 抽样，ProjectData 投射回全量 | 02-Clustering |
 | [03 marker](00-workflow/standard_Seurat/03_markers.R) | 全量 assay 每群最多取 1,000 个 bin 做 Wilcoxon，保存总表、Top 3、两种 DotPlot 和作图表 | 03-Markers |
 | [04 人工注释](00-workflow/standard_Seurat/04_annotation.R) | 填写 config/cluster_annotation_Seurat.tsv 的 cell_type 后运行，保存映射、全量 UMAP 与样本统计 | 04-Annotation |
-| [05 空间图](00-workflow/standard_Seurat/05_spatial_plots.R) | 每片导出组织位置、标签图和 spatial_features 基因表达图，色阶 q05 至 q95 | 05-Spatial |
+| [05 空间图](00-workflow/standard_Seurat/05_spatial_plots.R) | 每片导出组织位置、标签图和 Spatial_features 基因表达图，色阶 q05 至 q95 | 05-Spatial |
 
-**Marker DotPlot**　按 cluster 绘制 Top 3 图，填写项目参考基因后另出注释图。`dotplot_top3_marker_gene` 从各流程通过筛选的正向 marker 中按 log2FC 降序取每群前 3 个，并列按基因名排序，不足 3 个按实际数量绘制。`dotplot_annotation_markers` 按 [注释参考面板](config/annotation_markers.tsv) 的顺序展示，独立于差异筛选。模板只提供表头。按本项目的物种、组织和检测面板填写，每行一个 `label`，`genes` 用分号分隔。参考表为空时跳过注释图，Top 3 照常运行。每张图保存 PNG 和 PDF，点大小表示表达比例，颜色表示按基因缩放的平均表达。`*_genes.tsv` 记录所选基因与命中情况，跨组重复基因只绘制一次，`*_data.tsv` 保存作图数值。无可用基因时只跳过对应图并提示。
+**Marker DotPlot**　按 cluster 绘制 Top 3 图，填写项目参考基因后另出注释图。`DotPlot_Top3_markers` 从各流程通过筛选的正向 marker 中按 log2FC 降序取每群前 3 个，并列按基因名排序，不足 3 个按实际数量绘制。`DotPlot_annotation_markers` 按 [注释参考面板](config/annotation_markers.tsv) 的顺序展示，独立于差异筛选。模板只提供表头。按本项目的物种、组织和检测面板填写，每行一个 `label`，`genes` 用分号分隔。参考表为空时跳过注释图，Top 3 照常运行。每张图保存 PNG 和 PDF，点大小表示表达比例，颜色表示按基因缩放的平均表达。`*_genes.tsv` 记录所选基因与命中情况，跨组重复基因只绘制一次，`*_data.tsv` 保存作图数值。无可用基因时只跳过对应图并提示。
 
 以下四项各自从 04 的 00-data/processed/03.visium_hd_annotated.rds 开始，可任意选用。
 
@@ -51,7 +51,7 @@ Rscript 00-workflow/standard_Seurat/01_load_QC.R
 | [08 Moran’s I](00-workflow/standard_Seurat/08_spatial_statistics.R) | 每张切片单独计算最多 2,000 个高变基因的空间自相关，输出排名、前 12 个基因和表达图。大切片请提前评估内存 | 08-Spatial_statistics |
 | [09 邻域组成](00-workflow/standard_Seurat/09_neighborhood.R) | 每张切片取 20 个邻居，导出相对切片标签背景的 log2 富集与热图 | 09-Neighborhood |
 
-04 的注释映射只记录本次使用的群和标签，按样本的 bin 计数见 `annotation_bin_counts.csv`。空间图附表默认保留坐标、样本、组别和作图标签。若需全部元数据，将 `config/Seurat.yaml` 中 `spatial_plot` 下的 `export_full_metadata` 设为 `true`。
+04 的注释映射只记录本次使用的群和标签，按样本的 bin 计数见 `Annotation_bin_counts.csv`。空间图附表默认保留坐标、样本、组别和作图标签。若需全部元数据，将 `config/Seurat.yaml` 中 `spatial_plot` 下的 `export_full_metadata` 设为 `true`。
 
 06 使用 [dmcable/spacexr](https://github.com/dmcable/spacexr) 的 Reference、SpatialRNA 和 run.RCTD 接口。07 直接调用 [Banksy](https://bioconductor.org/packages/Banksy/) 和 SummarizedExperiment。默认使用邻域均值，设置 `banksy.use_agf: true` 可加入一阶方向梯度。内存用量随 bin 数和高变基因数增加，运行前请预估矩阵大小。
 
@@ -116,14 +116,14 @@ python 00-workflow/standard_Scanpy/02_QC.py
 
 04 只运行一种。GPU 另用 [GPU.yaml](envs/GPU.yaml) 安装 visium-hd-gpu，执行 python 00-workflow/standard_Scanpy/04_cluster_gpu.py --device 0，再切回普通环境。05 和 06 共用 resolution_key，切换后重跑 05 并复核标签。07 至 10 都独立读取 00-data/processed/04_adata_annotated.h5ad。可选 [H&E 工具](00-workflow/standard_Scanpy/spatial_plot_helpers.py) 保留轮廓、孔洞、仿射配准、等面积取景、裁剪、比例尺、共用色阶和带标签及无标签导出。
 
-**比例与 ROE**　05、06 和 08 分别按样本统计聚类、注释类型和细胞邻域，08 另按组合并计数。单位与原图一致，bin 表示空间单元。06 保留原比例宽表，另写 `annotation_proportions_by_sample_roe.tsv`。长表中的 `expected` 为当前样本或组的总数乘以该类别在本次统计范围内的总体占比，`roe` 为观察数除以期望数。期望数为正时，观察数为零记作 0。至少两个样本或组时输出 `*_roe.png` 和 `*_roe.pdf`，蓝色低于 1，白色等于 1，红色高于 1。ROE 仅描述相对富集程度，不代表统计显著性。
+**比例与 ROE**　05、06 和 08 分别按样本统计聚类、注释类型和细胞邻域，08 另按组合并计数。单位与原图一致，bin 表示空间单元。06 保留原比例宽表，另写 `Annotation_proportions_by_sample_ROE.tsv`。长表中的 `expected` 为当前样本或组的总数乘以该类别在本次统计范围内的总体占比，`roe` 为观察数除以期望数。期望数为正时，观察数为零记作 0。至少两个样本或组时输出 `*_ROE.png` 和 `*_ROE.pdf`，蓝色低于 1，白色等于 1，红色高于 1。ROE 仅描述相对富集程度，不代表统计显著性。
 
 `config/Scanpy.yaml` 中有两个可选导出开关，默认均为 `false`。
 
-- `export_full_metadata` 开启后另存过滤前后的完整元数据，并展开 `all_bin_annotations.tsv` 的字段。默认保留 QC 汇总、阈值、实际作图抽样行及注释表中的标识、标签和微米坐标，完整信息保存在 h5ad。
-- `export_cluster_markers` 开启后另存逐群 marker 表。默认保存 `all_cluster_positive_markers.tsv`。`cluster_proportions_by_sample.tsv` 包含 `bins`、`total_bins` 和 `proportion`。
+- `export_full_metadata` 开启后另存过滤前后的完整元数据，并展开 `All_bin_annotations.tsv` 的字段。默认保留 QC 汇总、阈值、实际作图抽样行及注释表中的标识、标签和微米坐标，完整信息保存在 h5ad。
+- `export_cluster_markers` 开启后另存逐群 marker 表。默认保存 `All_cluster_positive_markers.tsv`。`Cluster_proportions_by_sample.tsv` 包含 `bins`、`total_bins` 和 `proportion`。
 
-08 的 `neighbor_composition.tsv` 按 `unit_id` 保存近邻组成和各套 CN 标签。各簇数的富集、样本比例与图分别保存。
+08 的 `Neighbor_composition.tsv` 按 `unit_id` 保存近邻组成和各套 CN 标签。各簇数的富集、样本比例与图分别保存。
 
 08 比较样本比例用 Welch t 检验，09 和 10 用 Mann–Whitney U 检验，均仅处理两组并报告原始 p 值。无适用比较或全部 p 值缺失时跳过检验表。这里假定每张切片来自独立样本。同一供体多张切片时应先按供体汇总或按研究设计建模。bin 的标签是主要表达特征，混合区域须结合组织图和参考细胞复核。
 

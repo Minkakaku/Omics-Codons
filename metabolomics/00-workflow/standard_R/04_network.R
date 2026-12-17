@@ -58,13 +58,13 @@ l.network.plot=function(network,data,lion.data, font=4){
 # Network plot
 values = list()
 if (workflow =="Metabolomics"){
-  files = list.files(path = result_dirs$enrichment,pattern = "Table 4a")
+  files = list.files(path = result_dirs$enrichment,pattern = "^Table_4a_.*[.]xls$")
   data.kegg = lapply(files, function(x) fread(file.path(result_dirs$enrichment, x)))
-  names(data.kegg) = gsub("Table 4a.KEGG Annotation of ","",gsub(".xls","", files))
+  names(data.kegg) = sub("^Table_4a_KEGG_annotation_", "", tools::file_path_sans_ext(files))
 
-  files = list.files(path = result_dirs$enrichment,pattern = "Table 4c")
+  files = list.files(path = result_dirs$enrichment,pattern = "^Table_4c_.*[.]xls$")
   gsea.enrich = lapply(files, function(x) fread(file.path(result_dirs$enrichment, x)))
-  names(gsea.enrich) = gsub("Table 4c.MSEA Enrichment of ","", gsub(".xls","",files))
+  names(gsea.enrich) = sub("^Table_4c_MSEA_enrichment_", "", tools::file_path_sans_ext(files))
   com = names(data.kegg)
   for (x in names(data.kegg)){
     if(!is.null(gsea.enrich[[x]])){
@@ -74,9 +74,9 @@ if (workflow =="Metabolomics"){
 }
 if(workflow =="Lipidomics"){
   temp.dir=result_dirs$differential
-  files = list.files(path = temp.dir, pattern = "Table 3a.")
+  files = list.files(path = temp.dir, pattern = "^Table_3a_.*[.]xls$")
   diff.list = lapply(files, function(x) fread(paste(temp.dir,x,sep="/")))
-  names(diff.list) = gsub("Table 3a. Differentially abundant lipids list of ","",gsub(".xls","", files))
+  names(diff.list) = sub("^Table_3a_differentially_abundant_lipids_list_", "", tools::file_path_sans_ext(files))
 
   lion.anno=fread(paste0(db_dir, "/LION_data.txt"))
   network=fread(paste0(db_dir,"/Network.txt"),sep="\t")
@@ -93,12 +93,12 @@ dir.create(temp.dir,recursive=TRUE,showWarnings=FALSE)
 for (x in com){
   if(!is.null(values[[paste(x,"network.plot",sep=".")]])){
     if(workflow=="Metabolomics"){
-      ggsave(values[[paste(x,"network.plot",sep=".")]], filename = paste0(temp.dir,"/Figure 5. Pathway network plot of ", x,".pdf"),width=12, height=12)
-      ggsave(values[[paste(x,"network.plot",sep=".")]], filename = paste0(temp.dir,"/Figure 5. Pathway network plot of ", x,".png"),width=12, height=12, bg="white")
+      ggsave(values[[paste(x,"network.plot",sep=".")]], filename = paste0(temp.dir,"/Figure_5_pathway_network_plot_", x,".pdf"),width=12, height=12)
+      ggsave(values[[paste(x,"network.plot",sep=".")]], filename = paste0(temp.dir,"/Figure_5_pathway_network_plot_", x,".png"),width=12, height=12, bg="white")
     }
     if(workflow=="Lipidomics"){
-      ggsave(values[[paste(x,"network.plot",sep=".")]], filename = paste0(temp.dir,"/Figure 5. Lipids reactome network plot of ", x,".pdf"),width=14, height=14)
-      ggsave(values[[paste(x,"network.plot",sep=".")]], filename = paste0(temp.dir,"/Figure 5. Lipids reactome network plot of ", x,".png"),width=14, height=14, bg="white")
+      ggsave(values[[paste(x,"network.plot",sep=".")]], filename = paste0(temp.dir,"/Figure_5_lipids_reactome_network_plot_", x,".pdf"),width=14, height=14)
+      ggsave(values[[paste(x,"network.plot",sep=".")]], filename = paste0(temp.dir,"/Figure_5_lipids_reactome_network_plot_", x,".png"),width=14, height=14, bg="white")
     }
   }
 }

@@ -6,8 +6,8 @@ out <- "04-Annotation"
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 obj <- readRDS("00-data/processed/03_pac_trna.rds")
 annotations <- anno(obj)
-saveRDS(annotations,file.path(out,"pac_trna_annotation.rds"))
-write.csv(annotations,file.path(out,"pac_trna_annotation.csv"))
+saveRDS(annotations,file.path(out,"PAC_tRNA_annotation.rds"))
+write.csv(annotations,file.path(out,"PAC_tRNA_annotation.csv"))
 trf <- annotations[grepl("tRF",annotations$class),,drop=FALSE]
 trf$tRF_type <- rep("Other",nrow(trf))
 trf$tRF_type[grepl("5'-tRF",trf$class)] <- "tRF-5"
@@ -34,5 +34,5 @@ for (i in seq_len(nrow(pairs))) {
     plots$Expression_Anno_1$Grand_means + scale_fill_discrete(),
     plots$Log2FC_Anno_1 + scale_fill_discrete() + labs(y="log2 fold change"),
     plots$Percent_bars$Grand_means + scale_fill_discrete(),nrow=1,ncol=3)
-  save_pair(panel,file.path(out,paste0("PAC_trna_",paste(groups,collapse="-vs-"))),14,7)
+  save_pair(panel,file.path(out,paste0("PAC_tRNA_",paste(groups,collapse="_vs_"))),14,7)
 }

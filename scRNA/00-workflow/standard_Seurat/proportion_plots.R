@@ -32,6 +32,6 @@ plot_composition <- function(df, field, label, colors, stem, write_table, aliase
                          limits = c(0, upper), breaks = c(0, 1, upper), na.value = palette_cfg$missing) +
     scale_x_discrete(expand = c(0, 0)) + scale_y_discrete(limits = rev(colnames(counts)), expand = c(0, 0)) +
     labs(x = field, y = NULL, fill = "ROE") + style + theme(axis.ticks = element_blank())
-  save_plot(heatmap, paste0(stem, "_roe"), max(4, 0.7 * nrow(counts) + 2.5),
+  save_plot(heatmap, paste0(stem, "_ROE"), max(4, 0.7 * nrow(counts) + 2.5),
             max(3, 0.35 * ncol(counts) + 1.5))
 }

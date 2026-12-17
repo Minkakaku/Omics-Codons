@@ -40,7 +40,7 @@ factors <- data.frame(ratio = scales$um_per_pixel[match(samples, scales$sample)]
                       tol = VISIUM_HD$bin_size / 2, row.names = samples)
 coords <- as.matrix(positions[c("x", "y")])
 stopifnot(identical(rownames(coords), colnames(expr)), all(is.finite(coords)))
-save_table(cbind(positions, label = labels), file.path(out, "bin_coordinates.tsv"))
+save_table(cbind(positions, label = labels), file.path(out, "Bin_coordinates.tsv"))
 
 chat <- createCellChat(object = expr, meta = meta, group.by = "labels",
                        datatype = "spatial", coordinates = coords, spatial.factors = factors)
@@ -61,12 +61,12 @@ chat <- computeCommunProbPathway(chat)
 chat <- aggregateNet(chat)
 chat <- netAnalysis_computeCentrality(chat, slot.name = "netP")
 save_object(chat, file.path("00-data/processed/CellChat", params$analysis, "netP.rds"))
-save_table(subsetCommunication(chat), file.path(out, "interactions.csv"))
-save_table(data.frame(pathway = chat@netP$pathways), file.path(out, "pathways.tsv"))
+save_table(subsetCommunication(chat), file.path(out, "Interactions.csv"))
+save_table(data.frame(pathway = chat@netP$pathways), file.path(out, "Pathways.tsv"))
 for (stat in c("count", "weight")) {
   mat <- chat@net[[stat]]
   save_table(data.frame(source = rownames(mat), mat, check.names = FALSE),
-             file.path(out, paste0(stat, ".tsv")))
+             file.path(out, paste0(tools::toTitleCase(stat), ".tsv")))
 }
 save_results_note(file.path(out, "README_results_CN.md"), c(
   "# 空间通信",

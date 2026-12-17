@@ -149,7 +149,7 @@ score_long <- do.call(
 
 write.table(
   score_long,
-  file.path(out_dir, "drug_fgsea_long.tsv"),
+  file.path(out_dir, "Drug_FGSEA_long.tsv"),
   sep = "\t",
   quote = FALSE,
   row.names = FALSE
@@ -173,11 +173,11 @@ heatmap <- pheatmap(
   fontsize_col = 9,
   main = "Program scores (NES)"
 )
-save_pair(heatmap$gtable, file.path(out_dir, "program_scores_heatmap"), 4.5, 8)
+save_pair(heatmap$gtable, file.path(out_dir, "Program_scores_heatmap"), 4.5, 8)
 
 write.table(
   cbind(Drug = rownames(score_df), score_df),
-  file.path(out_dir, "program_scores_matrix.tsv"),
+  file.path(out_dir, "Program_scores_matrix.tsv"),
   sep = "\t",
   quote = FALSE,
   row.names = FALSE
@@ -249,11 +249,11 @@ p_pair <- ggplot(pair_top, aes(x = A - 1, y = B - 1)) +
     size = 3
   )
 
-save_plot(p_pair, file.path(out_dir, "top_pairs_sparse_map"), width = 12, height = 5)
+save_plot(p_pair, file.path(out_dir, "Top_pairs_sparse_map"), width = 12, height = 5)
 
 write.table(
   pair_top,
-  file.path(out_dir, "top_pairs_table.tsv"),
+  file.path(out_dir, "Top_pairs_table.tsv"),
   sep = "\t",
   quote = FALSE,
   row.names = FALSE

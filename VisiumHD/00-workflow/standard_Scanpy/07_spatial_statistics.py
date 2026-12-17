@@ -53,14 +53,14 @@ def spatial_statistics(adata, out_dir, label_col="celltype", moran_genes=(), n_n
 
     if score_tables:
         scores = pd.concat(score_tables, ignore_index=True)
-        scores.to_csv(out_dir / "centrality_scores_by_sample.tsv", sep="\t", index=False)
+        scores.to_csv(out_dir / "Centrality_scores_by_sample.tsv", sep="\t", index=False)
         # 先按片建图，再对各片等权平均。该标签缺失的切片不当作零。
         metrics = [c for c in scores if c not in (label_col, "sample", "group")]
         grouped = scores.groupby(["group", label_col], observed=True, sort=False)
         means = grouped[metrics].mean()
         means["n_samples"] = grouped["sample"].nunique()
         means = means.reset_index()
-        means.to_csv(out_dir / "centrality_scores_by_group.tsv", sep="\t", index=False)
+        means.to_csv(out_dir / "Centrality_scores_by_group.tsv", sep="\t", index=False)
         colors = categorical_palette(adata.obs[label_col].cat.categories, palette["cell_types"])
         for group, table in means.groupby("group", observed=True):
             fig, axes = plt.subplots(1, len(metrics), sharey=True, squeeze=False,
@@ -74,7 +74,7 @@ def spatial_statistics(adata, out_dir, label_col="celltype", moran_genes=(), n_n
             save_figure(out_dir / f"{safe_label(group)}_centrality_scores_plot", fig)
     if moran_tables:
         pd.concat(moran_tables, ignore_index=True).to_csv(
-            out_dir / "moran_by_sample.tsv", sep="\t", index=False
+            out_dir / "Moran_by_sample.tsv", sep="\t", index=False
         )
     write_result_readme(
         out_dir,

@@ -4,7 +4,7 @@ suppressPackageStartupMessages(library(CellChat))
 params <- yaml::read_yaml("config/CellChat.yaml")
 chat <- readRDS(file.path("00-data/processed/CellChat", params$analysis, "netP.rds"))
 out <- file.path("10-Spatial_CellChat", params$analysis)
-links <- read.csv(file.path(out, "interactions.csv"), check.names = FALSE)
+links <- read.csv(file.path(out, "Interactions.csv"), check.names = FALSE)
 pathways <- unlist(params$pathways) %||% chat@netP$pathways
 pairs <- unlist(params$pairs) %||% unique(links$interaction_name)
 stopifnot(all(pathways %in% chat@netP$pathways), all(pairs %in% links$interaction_name))
@@ -29,7 +29,7 @@ for (sample in levels(chat@meta$samples)) {
                               color.heatmap = HONGF_NPG_SEQUENTIAL, direction = 1,
                               color.use = c(HONGF_NPG[1:3], "grey90"), point.size = dot_size)
       p <- p & theme_void() & theme(plot.title = element_text(hjust = 0.5), plot.margin = margin(8, 8, 8, 8))
-      stem <- paste0(if (binary) "binary_" else "expression_", utils::URLencode(pair, reserved = TRUE))
+      stem <- paste0(if (binary) "Binary_" else "Expression_", utils::URLencode(pair, reserved = TRUE))
       save_plot(p, file.path(out, "pairs", sample, stem), 12, 6, dpi = 300)
     }
   }

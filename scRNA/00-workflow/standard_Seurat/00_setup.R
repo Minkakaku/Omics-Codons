@@ -72,7 +72,7 @@ plot_qc <- function(obj, stage, out_dir) {
   stem <- function(name) file.path(out_dir, paste0("QC_", name, "_", stage))
   colors <- npg_colors(levels(Idents(obj)))
   save_plot(VlnPlot(obj, features = fields, ncol = 5, pt.size = 0.1, cols = colors), stem("violin"), 16, 5)
-  save_plot(FeatureScatter(obj, "nCount_RNA", "nFeature_RNA", cols = colors), stem("scatter_gene_umi"), 10, 5)
+  save_plot(FeatureScatter(obj, "nCount_RNA", "nFeature_RNA", cols = colors), stem("scatter_gene_UMI"), 10, 5)
   save_plot(FeatureScatter(obj, "nCount_RNA", "percent.mt", cols = colors), stem("scatter_mt"), 10, 5)
   rotate <- theme(axis.text.x = element_text(angle = 45, hjust = 1))
   p <- ggplot(obj[[]], aes(orig.ident)) + geom_bar() + theme_classic() + rotate

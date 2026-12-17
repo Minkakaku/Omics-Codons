@@ -8,7 +8,7 @@ db <- dba.contrast(obj$db, design=paste0("~",cfg$group_by),
                    contrast=c(cfg$group_by,cfg$case,cfg$control), minMembers=2)
 db <- dba.analyze(db, method=DBA_ALL_METHODS, bParallel=FALSE)
 saveRDS(db, file.path(object_dir,"02_differential.rds"))
-write.table(dba.show(db, bContrasts=TRUE),file.path(out,"contrast.tsv"),
+write.table(dba.show(db, bContrasts=TRUE),file.path(out,"Contrast.tsv"),
             sep="\t", quote=FALSE, row.names=FALSE)
 
 hits <- list()
@@ -25,7 +25,7 @@ for (key in names(methods)) {
   hits[[key]] <- do.call(paste,c(bed,sep="_"))
 }
 # 使用同一显著性阈值和峰坐标绘制两种方法的交集。
-draw_pair("overlap", function() {
+draw_pair("Overlap", function() {
   common <- length(intersect(hits$edgeR, hits$DESeq2))
   plot.new()
   plot.window(xlim=c(0,1),ylim=c(0,1),asp=1)

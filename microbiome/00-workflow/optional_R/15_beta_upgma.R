@@ -2,7 +2,7 @@ source("00-workflow/standard_R/00_setup.R")
 
 # R script to generate UPGMA tree plot merged with taxonomic composition barplot
 # By Yewei on 2024.4.16
-# Output: {opts$outdir}/{opts$prefix}.UPGMA.{png,pdf,tre}
+# Output: {opts$outdir}/{opts$prefix}_UPGMA.{png,pdf,tre}
 
 library(optparse)
 library(dplyr)
@@ -31,7 +31,7 @@ if (TRUE){
                 help="Sample variable name in metadata [default %default]"),
     make_option(c("-o", "--outdir"), type="character", default="15-Beta_UPGMA",
                 help="Output directory [default %default]"),
-    make_option(c("-p", "--prefix"), type="character", default="output",
+    make_option(c("-p", "--prefix"), type="character", default="Output",
                 help="Output file name prefix [default %default]"),
     make_option(c("-t", "--topn"), type="integer", default=10,
                 help="Top N items with highest abundance to present [default %default]"),
@@ -77,7 +77,7 @@ samples_to_drop <- setdiff(tree$tip.label,meta_df$sample)
 
 # Filter tree file and output
 tree_filter <- drop.tip(tree, samples_to_drop)
-write.tree(tree_filter, file=glue("{opts$outdir}/{opts$prefix}.UPGMA.tre"))
+write.tree(tree_filter, file=glue("{opts$outdir}/{opts$prefix}_UPGMA.tre"))
 
 # Plot
 # Beta distance type
@@ -166,12 +166,12 @@ bar <- abundance_top_long_df %>% ggplot(aes(sample, value, fill=level)) +
 
 options("aplot_guides" = "keep")
 p_out <- bar %>% insert_left(p, width=.8)
-ggsave(filename = file.path(opts$outdir, glue("{opts$prefix}.UPGMA.png")),
+ggsave(filename = file.path(opts$outdir, glue("{opts$prefix}_UPGMA.png")),
        device = "png",
        plot = p_out,
        width = opts$plot_width,
        height = opts$plot_height)
-ggsave(filename = file.path(opts$outdir, glue("{opts$prefix}.UPGMA.pdf")),
+ggsave(filename = file.path(opts$outdir, glue("{opts$prefix}_UPGMA.pdf")),
        device = "pdf",
        plot = p_out,
        width = opts$plot_width,

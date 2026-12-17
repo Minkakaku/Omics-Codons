@@ -170,7 +170,7 @@ plot_single_cellchat <- function(cellchat, dataset_name) {
         title.name = paste0(dataset_name, " - interaction count")
       )
     },
-    file.path(out, "01_network_count")
+    file.path(out, "01_Network_count")
   )
 
   # 全局通讯强度网络。
@@ -186,7 +186,7 @@ plot_single_cellchat <- function(cellchat, dataset_name) {
         title.name = paste0(dataset_name, " - interaction strength")
       )
     },
-    file.path(out, "02_network_weight")
+    file.path(out, "02_Network_weight")
   )
 
   # 细胞类型之间通讯数量和强度热图。
@@ -194,22 +194,22 @@ plot_single_cellchat <- function(cellchat, dataset_name) {
     function() ComplexHeatmap::draw(
       netVisual_heatmap(cellchat, measure = "count", color.heatmap = "Reds")
     ),
-    file.path(out, "03_heatmap_count")
+    file.path(out, "03_Heatmap_count")
   )
   save_draw(
     function() ComplexHeatmap::draw(
       netVisual_heatmap(cellchat, measure = "weight", color.heatmap = "Reds")
     ),
-    file.path(out, "04_heatmap_weight")
+    file.path(out, "04_Heatmap_weight")
   )
 
   # 配体-受体气泡图。
   bubble <- netVisual_bubble(cellchat, remove.isolate = FALSE, angle.x = 45)
-  save_ggplot(bubble, file.path(out, "05_ligand_receptor_bubble"), 10, 8)
+  save_ggplot(bubble, file.path(out, "05_Ligand_receptor_bubble"), 10, 8)
 
   # 发送和接收信号的中心性散点图。
   role_scatter <- netAnalysis_signalingRole_scatter(cellchat)
-  save_ggplot(role_scatter, file.path(out, "06_signaling_role_scatter"), 7, 6)
+  save_ggplot(role_scatter, file.path(out, "06_Signaling_role_scatter"), 7, 6)
 
   # 通路层面的 outgoing / incoming 信号热图。
   heatmap_height <- min(18, max(6, length(cellchat@netP$pathways) * 0.24))
@@ -218,7 +218,7 @@ plot_single_cellchat <- function(cellchat, dataset_name) {
       function() ComplexHeatmap::draw(
         netAnalysis_signalingRole_heatmap(cellchat, pattern = pattern)
       ),
-      file.path(out, paste0("07_signaling_role_", pattern)),
+      file.path(out, paste0("07_Signaling_role_", pattern)),
       width = 9,
       height = heatmap_height
     )
@@ -260,8 +260,8 @@ plot_cellchat_comparison <- function(cellchat_list, merged_cellchat) {
     measure = "weight",
     color.use = unname(dataset_colors)
   )
-  save_ggplot(p_count, file.path(out, "01_total_interaction_count"), 7, 6)
-  save_ggplot(p_weight, file.path(out, "02_total_interaction_weight"), 7, 6)
+  save_ggplot(p_count, file.path(out, "01_Total_interaction_count"), 7, 6)
+  save_ggplot(p_weight, file.path(out, "02_Total_interaction_weight"), 7, 6)
 
   # 两组时只比较一次；三组及以上时自动生成所有两两比较。
   pairs <- combn(seq_along(groups), 2, simplify = FALSE)
@@ -280,7 +280,7 @@ plot_cellchat_comparison <- function(cellchat_list, merged_cellchat) {
         weight.scale = TRUE,
         measure = "count"
       ),
-      file.path(pair_out, "03_difference_count")
+      file.path(pair_out, "03_Difference_count")
     )
     save_draw(
       function() netVisual_diffInteraction(
@@ -289,7 +289,7 @@ plot_cellchat_comparison <- function(cellchat_list, merged_cellchat) {
         weight.scale = TRUE,
         measure = "weight"
       ),
-      file.path(pair_out, "04_difference_weight")
+      file.path(pair_out, "04_Difference_weight")
     )
 
     # 差异热图使用蓝-白-红配色：红色为第二组更强，蓝色为第一组更强。
@@ -303,7 +303,7 @@ plot_cellchat_comparison <- function(cellchat_list, merged_cellchat) {
             color.heatmap = c("#2166AC", "#B2182B")
           )
         ),
-        file.path(pair_out, "05_difference_heatmap_count")
+        file.path(pair_out, "05_Difference_heatmap_count")
       )
     }
     if (has_network_difference(merged_cellchat, pair, "weight")) {
@@ -316,7 +316,7 @@ plot_cellchat_comparison <- function(cellchat_list, merged_cellchat) {
             color.heatmap = c("#2166AC", "#B2182B")
           )
         ),
-        file.path(pair_out, "06_difference_heatmap_weight")
+        file.path(pair_out, "06_Difference_heatmap_weight")
       )
     }
 
@@ -327,7 +327,7 @@ plot_cellchat_comparison <- function(cellchat_list, merged_cellchat) {
       remove.isolate = FALSE,
       angle.x = 45
     )
-    save_ggplot(bubble, file.path(pair_out, "07_ligand_receptor_bubble"), 11, 8)
+    save_ggplot(bubble, file.path(pair_out, "07_Ligand_receptor_bubble"), 11, 8)
 
     rank_count <- rankNet(
       merged_cellchat,
@@ -345,8 +345,8 @@ plot_cellchat_comparison <- function(cellchat_list, merged_cellchat) {
       stacked = TRUE,
       do.stat = TRUE
     )
-    save_ggplot(rank_count, file.path(pair_out, "08_information_flow_count"), 8, 7)
-    save_ggplot(rank_weight, file.path(pair_out, "09_information_flow_weight"), 8, 7)
+    save_ggplot(rank_count, file.path(pair_out, "08_Information_flow_count"), 8, 7)
+    save_ggplot(rank_weight, file.path(pair_out, "09_Information_flow_weight"), 8, 7)
   }
 }
 
@@ -443,7 +443,7 @@ if (analysis_mode == "single") {
   )
   write.csv(
     combined_communication,
-    file.path(table_dir, "all_groups_ligand_receptor.csv"),
+    file.path(table_dir, "All_groups_ligand_receptor.csv"),
     row.names = FALSE
   )
 
@@ -453,7 +453,7 @@ if (analysis_mode == "single") {
     "# CellChat 分析结果",
     "",
     paste0("- 分析模式：", ifelse(analysis_mode == "two", "双样本比较", "多样本比较")),
-    "- 各组配体受体结果见 tables/all_groups_ligand_receptor.csv，按 dataset 区分。",
+    "- 各组配体受体结果见 tables/All_groups_ligand_receptor.csv，按 dataset 区分。",
     paste0("- 比较顺序：", paste(names(cellchat_list), collapse = " → ")),
     paste0("- 共同细胞类型：", paste(shared_celltypes, collapse = ", ")),
     "- 差异图命名为 第二组_vs_第一组；红色表示第二组增强，蓝色表示第一组增强。"
@@ -461,7 +461,7 @@ if (analysis_mode == "single") {
 }
 
 writeLines(result_note, file.path(output_dir, "README_results_CN.md"))
-capture.output(sessionInfo(), file = file.path(output_dir, "sessionInfo.txt"))
+capture.output(sessionInfo(), file = file.path(output_dir, "Session_info.txt"))
 future::plan("sequential")
 
 message("CellChat analysis completed: ", normalizePath(output_dir))

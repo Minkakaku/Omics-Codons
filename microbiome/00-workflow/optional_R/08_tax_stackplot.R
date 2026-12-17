@@ -2,7 +2,7 @@ source("00-workflow/standard_R/00_setup.R")
 
 # R script to generate stack barplots based on relative taxonomic abundance matrix for AmpliSeq workflow
 # by Yewei on 2024.4.9
-# Output: {opts$outdir}/{opts$contrast}.{opts$level}.barplot.{png,pdf,xls}
+# Output: {opts$outdir}/{opts$contrast}_{opts$level}_barplot.{png,pdf,xls}
 
 library(optparse)
 library(dplyr)
@@ -114,7 +114,7 @@ order_vector <- rev(abundance_top_df[[1]])
 # Data
 
 write.table(abundance_top_df,
-            file=file.path(opts$outdir, glue("{opts$contrast}.{opts$level}.barplot.xls")),
+            file=file.path(opts$outdir, glue("{opts$contrast}_{opts$level}_barplot.xls")),
             row.names = FALSE, col.names = TRUE, quote = FALSE, sep = "\t")
 
 # Plot
@@ -148,12 +148,12 @@ p <- ggplot(plot_df, aes(fill=!!sym(opts$level), y=value, x=sample)) +
   scale_y_continuous(expand = expansion(mult = c(0, 0))) +
   scale_fill_manual(values=rev(get_palette(color_count)))
 
-ggsave(filename = file.path(opts$outdir, glue("{opts$contrast}.{opts$level}.barplot.png")),
+ggsave(filename = file.path(opts$outdir, glue("{opts$contrast}_{opts$level}_barplot.png")),
        device = "png",
        plot = p,
        width = opts$plot_width_sample,
        height = opts$plot_height_sample)
-ggsave(filename = file.path(opts$outdir, glue("{opts$contrast}.{opts$level}.barplot.pdf")),
+ggsave(filename = file.path(opts$outdir, glue("{opts$contrast}_{opts$level}_barplot.pdf")),
        device = "pdf",
        plot = p,
        width = opts$plot_width_sample,
@@ -178,7 +178,7 @@ for (g in group_list) {
 abundance_top_group_df <- abundance_top_group_df[, c(opts$level, group_list)]
 
 write.table(abundance_top_group_df,
-            file=file.path(opts$outdir, glue("{opts$contrast}.{opts$level}.group.barplot.xls")),
+            file=file.path(opts$outdir, glue("{opts$contrast}_{opts$level}_group_barplot.xls")),
             row.names = FALSE, col.names = TRUE, quote = FALSE, sep = "\t")
 
 # Plot
@@ -208,12 +208,12 @@ p <- ggplot(plot_df, aes(fill=!!sym(opts$level), y=value, x=group)) +
   scale_y_continuous(expand = expansion(mult = c(0, 0))) +
   scale_fill_manual(values=rev(get_palette(color_count)))
 
-ggsave(filename = file.path(opts$outdir, glue("{opts$contrast}.{opts$level}.group.barplot.png")),
+ggsave(filename = file.path(opts$outdir, glue("{opts$contrast}_{opts$level}_group_barplot.png")),
        device = "png",
        plot = p,
        width = 10,
        height = 8)
-ggsave(filename = file.path(opts$outdir, glue("{opts$contrast}.{opts$level}.group.barplot.pdf")),
+ggsave(filename = file.path(opts$outdir, glue("{opts$contrast}_{opts$level}_group_barplot.pdf")),
        device = "pdf",
        plot = p,
        width = 10,

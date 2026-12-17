@@ -62,13 +62,13 @@ membership <- data.frame(
     cluster = cl$cluster,
     stringsAsFactors = FALSE
 )
-write.table(membership, file.path(args$outdir, "cluster_membership.tsv"),
+write.table(membership, file.path(args$outdir, "Cluster_membership.tsv"),
     sep = "\t", quote = FALSE, row.names = FALSE
 )
 
 centers <- as.data.frame(cl$centers)
 centers$cluster <- seq_len(nrow(centers))
-write.table(centers, file.path(args$outdir, "cluster_centers.tsv"),
+write.table(centers, file.path(args$outdir, "Cluster_centers.tsv"),
     sep = "\t", quote = FALSE, row.names = FALSE
 )
 

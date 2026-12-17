@@ -48,7 +48,7 @@ def cn_group_comparison(sample_table, out_dir, n_clusters, group_colors=None):
 
     pooled = sample_table.pivot_table(index="group", columns="CN", values="n_cells", aggfunc="sum", fill_value=0)
     pooled = pooled.reindex(index=group_order, columns=cn_order, fill_value=0)
-    stem = out_dir / f"CNs_{n_clusters}_group_pooled_roe"
+    stem = out_dir / f"CNs_{n_clusters}_group_pooled_ROE"
     pooled, group_table = summarize_composition(pooled, stem, "CN", "n_cells")
     group_table.to_csv(stem.with_suffix(".tsv"), sep="\t", index=False)
     colors = categorical_palette(cn_order)
@@ -156,7 +156,7 @@ def cell_neighborhoods(
 
     counts = pd.crosstab(adata.obs["sample"], adata.obs[cn_col])
     sample_groups = adata.obs[["sample", "group"]].drop_duplicates("sample")
-    _, long = summarize_composition(counts, out_dir / f"CNs_{n_clusters}_proportions_by_sample_roe", "CN", "n_cells")
+    _, long = summarize_composition(counts, out_dir / f"CNs_{n_clusters}_proportions_by_sample_ROE", "CN", "n_cells")
     long = long.merge(sample_groups, on="sample", how="left")
     long.to_csv(out_dir / f"CNs_{n_clusters}_proportions_by_sample.tsv", sep="\t", index=False)
     tests = cn_group_comparison(long, out_dir, n_clusters, group_colors)
@@ -195,5 +195,5 @@ if __name__ == "__main__":
     labels = [f"CNs_{n}" for n in cfg["cn_clusters"]]
     composition.columns = [f"fraction_{name}" for name in composition.columns]
     composition[["sample", "group", *labels]] = adata.obs[["sample", "group", *labels]]
-    composition.to_csv(out_dir / "neighbor_composition.tsv", sep="\t", index_label="unit_id")
+    composition.to_csv(out_dir / "Neighbor_composition.tsv", sep="\t", index_label="unit_id")
     adata.write(processed / "05_adata_with_neighborhoods.h5ad")

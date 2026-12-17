@@ -52,7 +52,7 @@ run_spatial_statistics <- function(obj) {
       features = top_genes,
       images = image,
       output_dir = SPATIAL_STATS_DIR,
-      stem_prefix = "top_spatial_features"
+      stem_prefix = "Top_spatial_features"
     )
     table
   })
@@ -65,7 +65,7 @@ save_spatial_statistics_outputs <- function(table) {
     table,
     file.path(
       SPATIAL_STATS_DIR,
-      "spatial_variable_features_all.csv"
+      "Spatial_variable_features_all.csv"
     )
   )
   top <- table |>
@@ -81,7 +81,7 @@ save_spatial_statistics_outputs <- function(table) {
     top,
     file.path(
       SPATIAL_STATS_DIR,
-      "spatial_variable_features_top.csv"
+      "Spatial_variable_features_top.csv"
     )
   )
 

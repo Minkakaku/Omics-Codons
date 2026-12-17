@@ -186,7 +186,7 @@ def plot_sample_scores(
         axis.set_ylabel("Sample-level mean score")
         axis.set_title(score.removeprefix("score_"))
         sns.despine(ax=axis)
-        save_figure(figure, output / f"sample_level_{score}", 11, 7)
+        save_figure(figure, output / f"Sample_level_{score}", 11, 7)
 
 
 # 功能：定义输入 h5ad、GMT、metadata 列和评分参数。
@@ -232,14 +232,14 @@ def main() -> None:
     score_columns, mapping = calculate_scores(
         adata, read_gmt(args.gmt), args.ctrl_size, args.n_bins, args.seed
     )
-    mapping.to_csv(args.output / "gene_set_mapping_summary.csv", index=False)
+    mapping.to_csv(args.output / "Gene_set_mapping_summary.csv", index=False)
     adata.write_h5ad(args.object_dir / "module_score_annotated.h5ad")
     summary = summarize_by_sample(
         adata, score_columns, args.sample_col, args.group_col, args.celltype_col
     )
-    summary.to_csv(args.output / "sample_level_score_summary.csv", index=False)
+    summary.to_csv(args.output / "Sample_level_score_summary.csv", index=False)
     compare_groups(summary, score_columns, args.group_col, args.celltype_col).to_csv(
-        args.output / "sample_level_CON_EXP_statistics.csv", index=False
+        args.output / "Sample_level_CON_EXP_statistics.csv", index=False
     )
     plot_umap_scores(adata, score_columns, args.output)
     plot_sample_scores(summary, score_columns, args.group_col, args.celltype_col, args.output)

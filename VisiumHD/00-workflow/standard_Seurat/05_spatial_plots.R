@@ -22,7 +22,7 @@ write_spatial_results_note <- function(obj) {
         "；resolution = ", settings$resolution, "。"
       ),
       "- 每张正式图均成对保存为 600 dpi PNG 和矢量 PDF。",
-      "- spatial_metadata_*.csv 保存坐标、样本、cluster 和细胞类型。",
+      "- Spatial_metadata_*.csv 保存坐标、样本、cluster 和细胞类型。",
       "- Visium HD 的观测单位为空间 bins，不等同于 Xenium 单细胞边界。"
     )
   )
@@ -33,7 +33,7 @@ save_spatial_annotation_plots(
   obj,
   group_by = "cell_type",
   output_dir = SPATIAL_DIR,
-  stem_prefix = "spatial"
+  stem_prefix = "Spatial"
 )
 save_spatial_feature_plots(obj)
 write_spatial_results_note(obj)

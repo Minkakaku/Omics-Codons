@@ -405,7 +405,7 @@ def plot_qc_review(
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     data = sample_plot_table(qc_frame(adata), plot_cells_per_sample, seed)
-    data.to_csv(out_dir / f"{prefix}_qc_plot_input_sampled.tsv", sep="\t", index=False)
+    data.to_csv(out_dir / f"{prefix.capitalize()}_QC_plot_input_sampled.tsv", sep="\t", index=False)
     samples = data["sample"].drop_duplicates().tolist()
     colors = _palette(samples, sample_colors)
     reference = _reference_rows(references, candidate_quantile)
@@ -413,12 +413,12 @@ def plot_qc_review(
 
     _violin(
         data, samples, colors, reference, f"{stage} Visium HD QC",
-        out_dir / f"{prefix}_qc_violin", dpi,
+        out_dir / f"{prefix.capitalize()}_QC_violin", dpi,
     )
     _scatter(
         data, samples, colors, reference,
         f"{stage} Visium HD count-feature relationships",
-        out_dir / f"{prefix}_qc_scatter", dpi,
+        out_dir / f"{prefix.capitalize()}_QC_scatter", dpi,
     )
     for sample in samples:
         sample_data = data.loc[data["sample"] == sample]
@@ -431,23 +431,23 @@ def plot_qc_review(
         _violin(
             sample_data, [sample], colors, sample_reference,
             f"{sample}: {stage.lower()} QC",
-            out_dir / f"{prefix}_qc_violin_{safe_sample}", dpi,
+            out_dir / f"{prefix.capitalize()}_QC_violin_{safe_sample}", dpi,
         )
         _scatter(
             sample_data, [sample], colors, sample_reference,
             f"{sample}: {stage.lower()} count-feature relationships",
-            out_dir / f"{prefix}_qc_scatter_{safe_sample}", dpi,
+            out_dir / f"{prefix.capitalize()}_QC_scatter_{safe_sample}", dpi,
         )
     _distributions(
         data, samples, colors, f"{stage} Visium HD QC distributions",
-        out_dir / f"{prefix}_qc_distributions_by_sample", dpi,
+        out_dir / f"{prefix.capitalize()}_QC_distributions_by_sample", dpi,
     )
     _density(
         data, samples, reference, f"{stage} Visium HD QC density",
-        out_dir / f"{prefix}_qc_density_by_sample", dpi,
+        out_dir / f"{prefix.capitalize()}_QC_density_by_sample", dpi,
     )
     if references is not None and "lower_quantile" in references:
         _retention(
-            references, colors, out_dir / f"{prefix}_qc_candidate_retention", dpi
+            references, colors, out_dir / f"{prefix.capitalize()}_QC_candidate_retention", dpi
         )
     return data

@@ -118,7 +118,7 @@ summary.table <- data.frame(
   `Identified sites` = nrow(data),check.names = F
 )
 
-fwrite(summary.table,file=file.path(output.dir, 'Table 1b. MS identified modification summary.xls'),sep="\t")
+fwrite(summary.table,file=file.path(output.dir, 'Table_1b_MS_identified_modification_summary.xls'),sep="\t")
 
 ## qc plot
 data.raw1 = t(na.omit(subset(data,select=sample$Sample)));data.raw1 <- data.raw1[, which(apply(data.raw1, 2, var) != 0)]
@@ -142,15 +142,15 @@ p1=ggplot(data.wid[abs(value)<5,],aes(Sample,value,fill=Group))+geom_violin(widt
 
 ## output
 
-fwrite(data,file=file.path(output.dir, 'Table 1a. MS identified modification site detail.xls'),sep="\t")
+fwrite(data,file=file.path(output.dir, 'Table_1a_MS_identified_modification_site_detail.xls'),sep="\t")
 
 temp.dir=file.path(output.dir, 'Quantification_QC')
   dir.create(temp.dir, recursive = TRUE, showWarnings = FALSE)
-ggsave(plot = p1,filename = paste0(temp.dir,"/Figure 1a. Protein quantitation density plot.pdf"),width = 1+2*log2(nrow(sample)),height = 6,create.dir = T)
-ggsave(plot = p1,filename = paste0(temp.dir,"/Figure 1a. Protein quantitation density plot.png"),width = 1+2*log2(nrow(sample)),height = 6)
-ggsave(plot = p2,filename = paste0(temp.dir,"/Figure 1b. Protein quantitation CV plot.pdf"),width = 6,height = 5)
-ggsave(plot = p2,filename = paste0(temp.dir,"/Figure 1b. Protein quantitation CV plot.png"),width = 6,height = 5)
-ggsave(plot = p3,filename = paste0(temp.dir,"/Figure 1c. Protein quantitation PCA plot.pdf"),width = 9,height = 8)
-ggsave(plot = p3,filename = paste0(temp.dir,"/Figure 1c. Protein quantitation PCA plot.png"),width = 9,height = 8)
-ggsave(plot = p4,filename = paste0(temp.dir,"/Figure 1d. Protein quantitation PCC plot.pdf"),width = 2+2*log2(nrow(sample)),height = 1+2*log2(nrow(sample)),bg='white')
-ggsave(plot = p4,filename = paste0(temp.dir,"/Figure 1d. Protein quantitation PCC plot.png"),width = 2+2*log2(nrow(sample)),height = 1+2*log2(nrow(sample)),bg='white')
+ggsave(plot = p1,filename = paste0(temp.dir,"/Figure_1a_protein_quantitation_density_plot.pdf"),width = 1+2*log2(nrow(sample)),height = 6,create.dir = T)
+ggsave(plot = p1,filename = paste0(temp.dir,"/Figure_1a_protein_quantitation_density_plot.png"),width = 1+2*log2(nrow(sample)),height = 6)
+ggsave(plot = p2,filename = paste0(temp.dir,"/Figure_1b_protein_quantitation_CV_plot.pdf"),width = 6,height = 5)
+ggsave(plot = p2,filename = paste0(temp.dir,"/Figure_1b_protein_quantitation_CV_plot.png"),width = 6,height = 5)
+ggsave(plot = p3,filename = paste0(temp.dir,"/Figure_1c_protein_quantitation_PCA_plot.pdf"),width = 9,height = 8)
+ggsave(plot = p3,filename = paste0(temp.dir,"/Figure_1c_protein_quantitation_PCA_plot.png"),width = 9,height = 8)
+ggsave(plot = p4,filename = paste0(temp.dir,"/Figure_1d_protein_quantitation_PCC_plot.pdf"),width = 2+2*log2(nrow(sample)),height = 1+2*log2(nrow(sample)),bg='white')
+ggsave(plot = p4,filename = paste0(temp.dir,"/Figure_1d_protein_quantitation_PCC_plot.png"),width = 2+2*log2(nrow(sample)),height = 1+2*log2(nrow(sample)),bg='white')

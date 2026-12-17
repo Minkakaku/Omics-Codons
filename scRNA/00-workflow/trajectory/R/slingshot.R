@@ -55,12 +55,12 @@ pseudotime <- slingPseudotime(sce, na = FALSE)
 weights <- slingCurveWeights(sce)
 write.csv(
   data.frame(cell = colnames(sce), pseudotime, check.names = FALSE),
-  file.path(output_dir, "slingshot_pseudotime.csv"),
+  file.path(output_dir, "Slingshot_pseudotime.csv"),
   row.names = FALSE
 )
 write.csv(
   data.frame(cell = colnames(sce), weights, check.names = FALSE),
-  file.path(output_dir, "slingshot_lineage_weights.csv"),
+  file.path(output_dir, "Slingshot_lineage_weights.csv"),
   row.names = FALSE
 )
 
@@ -93,10 +93,10 @@ plot_trajectory <- function() {
   lines(SlingshotDataSet(sce), lwd = 2, col = "black")
   legend("topright", legend = levels(cluster_factor), col = cluster_colors, pch = 16, cex = 0.7, bty = "n")
 }
-pdf(file.path(output_dir, "slingshot_trajectory.pdf"), width = 8, height = 7)
+pdf(file.path(output_dir, "Slingshot_trajectory.pdf"), width = 8, height = 7)
 plot_trajectory()
 dev.off()
-png(file.path(output_dir, "slingshot_trajectory.png"), width = 8, height = 7, units = "in", res = 600)
+png(file.path(output_dir, "Slingshot_trajectory.png"), width = 8, height = 7, units = "in", res = 600)
 plot_trajectory()
 dev.off()
 
@@ -112,4 +112,4 @@ writeLines(c(
   paste0("- Slingshot SCE：", object_path),
   "- 起始 cluster 必须由已知生物学起点指定；lineage 和 pseudotime 是低维结构的计算推断。"
 ), file.path(output_dir, "README_results_CN.md"))
-capture.output(sessionInfo(), file = file.path(output_dir, "sessionInfo.txt"))
+capture.output(sessionInfo(), file = file.path(output_dir, "Session_info.txt"))

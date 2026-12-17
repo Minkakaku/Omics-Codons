@@ -59,7 +59,7 @@ for (i in seq_len(nrow(comparisons))) {
   d$adj.P.Val <- p.adjust(d$P.Value, method = cfg$adjust)
   hit <- is.finite(d$adj.P.Val) & d$adj.P.Val < cfg$fdr & abs(d$log2FC) > log2(cfg$fc)
   d$Regulation <- ifelse(hit, ifelse(d$log2FC > 0, "up-regulated", "down-regulated"), "unchanged")
-  data.table::fwrite(d, file.path(out, paste0("Table 2. DEPs list of ", name, ".xls")), sep = "\t")
+  data.table::fwrite(d, file.path(out, paste0("Table_2_DEPs_list_", name, ".xls")), sep = "\t")
 
   d$label <- ifelse(is.na(d[["Gene name"]]), d[["Protein accession"]], d[["Gene name"]])
   if (cfg$level == "PTM") d$label <- paste0(d$label, "_", d[["Amino acid"]], d$Position)
@@ -72,7 +72,7 @@ for (i in seq_len(nrow(comparisons))) {
     geom_vline(xintercept = c(-1, 1) * log2(cfg$fc), linetype = 2) +
     geom_text_repel(data = d[which(hit)[best], ], aes(label = label), seed = 1) +
     labs(title = name, y = "-log10(adjusted P)")
-  save_pair(v, file.path(out, paste0("Figure 2a. DEPs volcano of ", name)), 8, 8)
+  save_pair(v, file.path(out, paste0("Figure_2a_DEPs_volcano_", name)), 8, 8)
   rows <- which(hit & apply(x, 1, sd, na.rm = TRUE) > 0)
   if (length(rows) < 2) next
   h <- x[rows, , drop = FALSE]
@@ -81,5 +81,5 @@ for (i in seq_len(nrow(comparisons))) {
   heat <- pheatmap::pheatmap(h, scale = "row", cluster_cols = FALSE, cluster_rows = !anyNA(h),
     color = colorRampPalette(diverging)(101), annotation_col = ann, border_color = NA,
     annotation_colors = list(Group = group_colors(s$Group)), show_rownames = nrow(h) <= 60, silent = TRUE)
-  save_pair(heat$gtable, file.path(out, paste0("Figure 2b. DEPs heatmap of ", name)), 6, 8)
+  save_pair(heat$gtable, file.path(out, paste0("Figure_2b_DEPs_heatmap_", name)), 6, 8)
 }

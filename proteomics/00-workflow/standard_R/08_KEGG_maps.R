@@ -12,7 +12,7 @@ library(XML)
 # parameter
 db.dir=cfg$db_dir
 diff.data.file=dep_file
-enrich.file=file.path("05-Enrichment", cfg$level,paste0("Table 4. Functional enrichment of ",compare,".xls"))
+enrich.file=file.path("05-Enrichment", cfg$level,paste0("Table_4_functional_enrichment_",compare,".xls"))
 out.dir=out
 
 # function defined
@@ -56,7 +56,7 @@ pathway_color_plot=function(kegg.dir,kegg.data,out.dir){
 # Execute the main program
 
 ## load data
-compare.name=sub(sub(diff.data.file,pattern=".*Table 2. DEPs list of ",replacement=""),pattern=".xls$",replacement="")
+compare.name=sub("^Table_2_DEPs_list_", "", tools::file_path_sans_ext(basename(diff.data.file)))
 data.kegg.enrich=fread(enrich.file) %>% filter(Category=="KEGG",p.value<0.05)
 data.kegg.diff=merge(fread(file=paste(db.dir,"KEGG_annotation.tsv",sep="/")),fread(diff.data.file) %>%
                        filter(Regulation!='unchanged'),by="Protein accession") %>% filter(Terms %in% data.kegg.enrich$Terms) %>%

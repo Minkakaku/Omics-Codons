@@ -23,7 +23,7 @@ apply_spatial_annotation <- function(obj, path = ANNOTATION_PATH) {
   Seurat::Idents(obj) <- "cell_type"
   save_table(
     mapping[mapping$cluster %in% obj$cluster_full, , drop = FALSE],
-    file.path(ANNOTATION_DIR, "cluster_celltype_mapping.csv")
+    file.path(ANNOTATION_DIR, "Cluster_celltype_mapping.csv")
   )
   obj
 }
@@ -73,7 +73,7 @@ summary <- dplyr::count(
 )
 save_table(
   summary,
-  file.path(ANNOTATION_DIR, "annotation_bin_counts.csv")
+  file.path(ANNOTATION_DIR, "Annotation_bin_counts.csv")
 )
 
 save_results_note(
@@ -83,8 +83,8 @@ save_results_note(
     "",
     paste0("- 输入对象：", OBJECT_CLUSTERED, "。"),
     paste0("- 人工映射表：", ANNOTATION_PATH, "。"),
-    "- cluster_celltype_mapping.csv 保存 cluster 到细胞类型的映射。",
-    "- annotation_bin_counts.csv 保存各样本、分组和标签的空间 bin 数。",
+    "- Cluster_celltype_mapping.csv 保存 cluster 到细胞类型的映射。",
+    "- Annotation_bin_counts.csv 保存各样本、分组和标签的空间 bin 数。",
     "- UMAP_cell_type.png/.pdf 使用完整投射 UMAP。",
     "-空间 bin 不等同于单细胞；标签应结合 marker 和组织位置复核。"
   )

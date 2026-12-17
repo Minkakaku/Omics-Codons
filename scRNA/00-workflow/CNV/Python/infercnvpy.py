@@ -121,14 +121,14 @@ def run_infercnvpy(
         if column in adata.var
     ]
     adata.var[position_columns].reset_index(names="gene").to_csv(
-        output / "genomic_positions_used.csv",
+        output / "Genomic_positions_used.csv",
         index=False,
     )
 
     if "X_umap" in adata.obsm:
         sc.pl.umap(adata, color=celltype_col, show=False)
         plt.gca().set_aspect("equal")
-        save_current_figure(output / "input_umap_celltype", width=8, height=7)
+        save_current_figure(output / "Input_UMAP_celltype", width=8, height=7)
 
     # reference_cat 是已知正常细胞；窗口平滑得到的是相对于 reference 的表达偏移。
     cnv.tl.infercnv(
@@ -138,7 +138,7 @@ def run_infercnvpy(
         window_size=window_size,
     )
     cnv.pl.chromosome_heatmap(adata, groupby=celltype_col, show=False)
-    save_current_figure(output / "cnv_chromosome_heatmap_celltype", width=12, height=8)
+    save_current_figure(output / "CNV_chromosome_heatmap_celltype", width=12, height=8)
 
     cnv.tl.pca(adata)
     cnv.pp.neighbors(adata)
@@ -149,7 +149,7 @@ def run_infercnvpy(
         dendrogram=True,
         show=False,
     )
-    save_current_figure(output / "cnv_chromosome_heatmap_leiden", width=12, height=8)
+    save_current_figure(output / "CNV_chromosome_heatmap_leiden", width=12, height=8)
     cnv.tl.umap(adata)
     cnv.tl.cnv_score(adata)
 
@@ -158,7 +158,7 @@ def run_infercnvpy(
     cnv.pl.umap(adata, color=celltype_col, ax=axes[1], show=False)
     for axis in axes:
         axis.set_aspect("equal")
-    save_current_figure(output / "cnv_score_umap", width=12, height=5.5)
+    save_current_figure(output / "CNV_score_UMAP", width=12, height=5.5)
 
     columns = [celltype_col, "cnv_leiden", "cnv_score"]
     metadata = adata.obs[columns].copy()
@@ -166,7 +166,7 @@ def run_infercnvpy(
     metadata.to_csv(output / "infercnvpy_metadata.csv", index=False)
     adata.write_h5ad(object_path)
 
-    (output / "reference_categories.txt").write_text(
+    (output / "Reference_categories.txt").write_text(
         "\n".join(references) + "\n",
         encoding="utf-8",
     )
@@ -189,7 +189,7 @@ def run_infercnvpy(
         + "\n",
         encoding="utf-8",
     )
-    (output / "environment_versions.txt").write_text(
+    (output / "Environment_versions.txt").write_text(
         "\n".join(
             [
                 f"scanpy=={version('scanpy')}",

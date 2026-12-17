@@ -37,10 +37,10 @@ def nearest_neighbor_analysis(adata, out_dir, group_colors=None):
     distances = nearest_neighbor_table(adata)
     summary = distances.groupby(["sample", "group", "source", "target"], observed=True)["distance_um"].median().reset_index()
     tests = two_group_tests(summary, "distance_um", ["source", "target"])
-    distances.to_csv(out_dir / "nearest_neighbor_distances_by_bin.tsv", sep="\t", index=False)
-    summary.to_csv(out_dir / "nearest_neighbor_median_by_sample.tsv", sep="\t", index=False)
+    distances.to_csv(out_dir / "Nearest_neighbor_distances_by_bin.tsv", sep="\t", index=False)
+    summary.to_csv(out_dir / "Nearest_neighbor_median_by_sample.tsv", sep="\t", index=False)
     if not tests.empty and tests["p_value"].notna().any():
-        tests.to_csv(out_dir / "nearest_neighbor_group_tests.tsv", sep="\t", index=False)
+        tests.to_csv(out_dir / "Nearest_neighbor_group_tests.tsv", sep="\t", index=False)
     else:
         print("没有可报告的两组检验，跳过检验表。已有的检验表不适用于本次结果。")
     palette = group_palette(summary["group"].drop_duplicates(), group_colors)

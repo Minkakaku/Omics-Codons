@@ -38,7 +38,7 @@ python 00-workflow/standard_Python/02_QC.py
 | [11 聚类图及 marker](00-workflow/standard_Python/11_markers.py) | 聚类和分组 UMAP、各视野空间图、比例图、含群号的差异总表、Top 3 和注释参考 DotPlot、可选 GO | `03-Dimension_reduction_cluster`、`04-Marker_gene_analysis` |
 | [20 人工注释](00-workflow/standard_Python/20_annotation.py) | 先填 `config/celltype_annotation.tsv` 的 `celltype` 列，再输出注释 UMAP、分组 UMAP、各视野空间图及比例图表 | `05-Cell_type_annotation`、`04_adata_annotated.h5ad` |
 
-**Marker DotPlot**　按 cluster 绘制 Top 3 图，填写项目参考基因后另出注释图。`dotplot_top3_marker_gene` 从各流程通过筛选的正向 marker 中按 log2FC 降序取每群前 3 个，并列按基因名排序，不足 3 个按实际数量绘制。`dotplot_annotation_markers` 按 [注释参考面板](config/annotation_markers.tsv) 的顺序展示，独立于差异筛选。模板只提供表头。按本项目的物种、组织和检测面板填写，每行一个 `label`，`genes` 用分号分隔。参考表为空时跳过注释图，Top 3 照常运行。每张图保存 PNG 和 PDF，点大小表示表达比例，颜色表示按基因缩放的平均表达。`*_genes.tsv` 记录所选基因与命中情况，跨组重复基因只绘制一次，`*_data.tsv` 保存作图数值。无可用基因时只跳过对应图并提示。
+**Marker DotPlot**　按 cluster 绘制 Top 3 图，填写项目参考基因后另出注释图。`DotPlot_Top3_markers` 从各流程通过筛选的正向 marker 中按 log2FC 降序取每群前 3 个，并列按基因名排序，不足 3 个按实际数量绘制。`DotPlot_annotation_markers` 按 [注释参考面板](config/annotation_markers.tsv) 的顺序展示，独立于差异筛选。模板只提供表头。按本项目的物种、组织和检测面板填写，每行一个 `label`，`genes` 用分号分隔。参考表为空时跳过注释图，Top 3 照常运行。每张图保存 PNG 和 PDF，点大小表示表达比例，颜色表示按基因缩放的平均表达。`*_genes.tsv` 记录所选基因与命中情况，跨组重复基因只绘制一次，`*_data.tsv` 保存作图数值。无可用基因时只跳过对应图并提示。
 
 02 默认以各样本基因数的 5% 和 99.5% 分位数、复杂度 0.8 和 0.99 生成建议值。03 严格排除等于边界的细胞。10 还会按 50 个总计数和 30 个表达细胞筛选，需结合面板大小核对。聚类对象的 `.raw` 保存这次筛选后的全基因对数表达，`.X`、`layers["counts"]` 和 `layers["scaled"]` 只对应高变基因。
 
@@ -52,9 +52,9 @@ conda activate python-xenium
 python 00-workflow/standard_Python/11_markers.py
 ```
 
-02 和 03 各保存一份全体 QC 明细。11 的 `cluster_cell_proportion.tsv` 合并计数、分母与比例，`all_cluster_markers.tsv` 汇总各群 marker，注释模板的 `marker_count` 记录命中数。需要拆表时，在 [settings.py](00-workflow/standard_Python/settings.py) 将 `export_sample_qc` 或 `export_cluster_markers` 设为 `True`。20 的 `celltype_annotation_used.tsv` 只记录本次使用的群和标签。
+02 和 03 各保存一份全体 QC 明细。11 的 `Cluster_cell_proportion.tsv` 合并计数、分母与比例，`All_cluster_markers.tsv` 汇总各群 marker，注释模板的 `marker_count` 记录命中数。需要拆表时，在 [settings.py](00-workflow/standard_Python/settings.py) 将 `export_sample_qc` 或 `export_cluster_markers` 设为 `True`。20 的 `Celltype_annotation_used.tsv` 只记录本次使用的群和标签。
 
-**比例与 ROE**　11、20 和 51 分别按样本统计聚类、注释类型和细胞邻域。20 保留原比例宽表，另写 `celltype_proportion_roe.tsv`。长表中的 `expected` 为当前样本或组的总数乘以该类别在本次统计范围内的总体占比，`roe` 为观察数除以期望数。期望数为正时，观察数为零记作 0。至少两个样本或组时输出 `*_roe.png` 和 `*_roe.pdf`，蓝色低于 1，白色等于 1，红色高于 1。ROE 仅描述相对富集程度，不代表统计显著性。
+**比例与 ROE**　11、20 和 51 分别按样本统计聚类、注释类型和细胞邻域。20 保留原比例宽表，另写 `Celltype_proportion_ROE.tsv`。长表中的 `expected` 为当前样本或组的总数乘以该类别在本次统计范围内的总体占比，`roe` 为观察数除以期望数。期望数为正时，观察数为零记作 0。至少两个样本或组时输出 `*_ROE.png` 和 `*_ROE.pdf`，蓝色低于 1，白色等于 1，红色高于 1。ROE 仅描述相对富集程度，不代表统计显著性。
 
 **选择分辨率。** 默认生成 `res_0.3`、`res_0.6`、`res_0.8`、`res_1`，11 和 20 默认选择 `res_0.3`。切换时先重跑 11 并核对注释表。即使编号相同，重聚类后也需重新核对 marker。DotPlot 用 Nature 连续色、白底和外框，关闭内网格。
 
@@ -73,7 +73,7 @@ python 00-workflow/standard_Python/11_markers.py
 
 50 在不同坐标上建立三角网。坐标完全相同的细胞彼此相邻，并共享周围的邻居。少于三个不同坐标、坐标共线或仅含一个细胞类型的视野跳过中心性计算。
 
-51 将同一套近邻的组成和不同簇数的标签合并到 `neighbor_composition.tsv`，按 `cell_id` 关联注释。各簇数的富集、样本比例和图分别保留。
+51 将同一套近邻的组成和不同簇数的标签合并到 `Neighbor_composition.tsv`，按 `cell_id` 关联注释。各簇数的富集、样本比例和图分别保留。
 
 52 和 53 仅在两组时进行样本级 Mann–Whitney U 检验，报告未经多重校正的 p 值。无适用比较或没有可报告的 p 值时跳过检验表。最近邻密度图描述细胞分布。独立样本过少时不宜作显著性解释。
 

@@ -37,7 +37,7 @@ with rc_context({"figure.figsize": (6, 6)}):
         show=False,
     )
     fix_umap_axes(plt.gca(), xlim, ylim)
-    save_figure(out_dir / "umap_dimplot_celltype")
+    save_figure(out_dir / "UMAP_DimPlot_celltype")
 
 groups = adata.obs["group"].drop_duplicates().tolist()
 if len(groups) > 1:
@@ -56,16 +56,16 @@ if len(groups) > 1:
         )
     fix_umap_axes(axes, xlim, ylim)
     fig.tight_layout()
-    save_figure(out_dir / "umap_dimplot_celltype_groups", fig)
+    save_figure(out_dir / "UMAP_DimPlot_celltype_groups", fig)
 
 spatial_panels(adata, "celltype", out_dir, "celltype")
 used = mapping.loc[mapping["cluster"].isin(clusters), ["cluster", "celltype"]]
-used.to_csv(out_dir / "celltype_annotation_used.tsv", sep="\t", index=False)
-adata.obs.to_csv(out_dir / "all_cell_features_celltype.tsv", sep="\t")
+used.to_csv(out_dir / "Celltype_annotation_used.tsv", sep="\t", index=False)
+adata.obs.to_csv(out_dir / "All_cell_features_celltype.tsv", sep="\t")
 counts = pd.crosstab(adata.obs["sample"], adata.obs["celltype"])
-proportions, long = summarize_composition(counts, out_dir / "celltype_proportion_roe", "celltype", "cells")
-long.to_csv(out_dir / "celltype_proportion_roe.tsv", sep="\t", index=False)
-proportions.to_csv(out_dir / "celltype_proportion.tsv", sep="\t")
+proportions, long = summarize_composition(counts, out_dir / "Celltype_proportion_ROE", "celltype", "cells")
+long.to_csv(out_dir / "Celltype_proportion_ROE.tsv", sep="\t", index=False)
+proportions.to_csv(out_dir / "Celltype_proportion.tsv", sep="\t")
 colors = adata.uns["celltype_colors"]
 palette = dict(zip(adata.obs["celltype"].cat.categories, colors))
 ax = proportions.plot(
@@ -81,6 +81,6 @@ ax.set_xlabel("")
 ax.set_ylabel("Cell proportion")
 ax.set_title("Cell type proportions")
 ax.legend(bbox_to_anchor=(1.02, 1), loc="upper left")
-save_figure(out_dir / "celltype_proportion", ax.figure)
+save_figure(out_dir / "Celltype_proportion", ax.figure)
 
 adata.write_h5ad(processed / "04_adata_annotated.h5ad")

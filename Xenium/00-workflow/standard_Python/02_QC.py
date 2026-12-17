@@ -23,7 +23,7 @@ with np.errstate(divide="ignore", invalid="ignore"):
     )
 
 plot_qc_panel(adata, out_dir, "raw")
-adata.obs.to_csv(out_dir / "all_cell_features_raw.tsv", sep="\t")
+adata.obs.to_csv(out_dir / "All_cell_features_raw.tsv", sep="\t")
 
 for sample in adata.obs["sample"].drop_duplicates():
     sample_dir = out_dir / str(sample)
@@ -31,7 +31,7 @@ for sample in adata.obs["sample"].drop_duplicates():
     tmp = adata[adata.obs["sample"] == sample].copy()
     plot_qc_panel(tmp, sample_dir, "raw")
     if export_sample_qc:
-        tmp.obs.to_csv(sample_dir / "all_cell_features_raw.tsv", sep="\t")
+        tmp.obs.to_csv(sample_dir / "All_cell_features_raw.tsv", sep="\t")
 
 adata.write_h5ad(processed / "01_adata_qc.h5ad")
 

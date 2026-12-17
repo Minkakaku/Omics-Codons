@@ -43,8 +43,8 @@ def prepare_expression(args: argparse.Namespace) -> ad.AnnData:
 
 # 功能：依次执行 GRNBoost2、cisTarget motif pruning 和 AUCell 三个官方步骤。
 def run_pyscenic(args: argparse.Namespace, loom_path: Path) -> tuple[Path, Path, Path]:
-    adjacency = args.output / "01_grnboost2_adjacencies.tsv"
-    regulons = args.output / "02_ctx_regulons.csv"
+    adjacency = args.output / "01_GRNBoost2_adjacencies.tsv"
+    regulons = args.output / "02_CTX_regulons.csv"
     auc_loom = args.object_dir / "03_aucell.loom"
     run_command(
         [
@@ -128,7 +128,7 @@ def plot_top_regulons(adata: ad.AnnData, auc: pd.DataFrame, output: Path, top_n:
         figure.colorbar(points, ax=axis, fraction=0.04)
     for axis in axes.ravel()[len(top):]:
         axis.set_axis_off()
-    save_figure(figure, output / "top_variable_regulon_umap", 12, 4 * nrow)
+    save_figure(figure, output / "Top_variable_regulon_UMAP", 12, 4 * nrow)
 
 
 # 功能：定义 h5ad、TF 列表、cisTarget 数据库和运行参数。
@@ -161,12 +161,12 @@ def main() -> None:
     expression.write_loom(loom_path)
     _, _, auc_loom = run_pyscenic(args, loom_path)
     auc = read_regulon_auc(auc_loom)
-    auc.to_csv(args.output / "regulon_auc.csv", index=True)
+    auc.to_csv(args.output / "Regulon_AUC.csv", index=True)
 
     original = ad.read_h5ad(args.input)
     if args.celltype_col in original.obs:
         calculate_rss(auc, original.obs, args.celltype_col).to_csv(
-            args.output / "regulon_specificity_scores.csv", index=True
+            args.output / "Regulon_specificity_scores.csv", index=True
         )
     original.obsm["X_regulon_auc"] = auc.reindex(original.obs_names).to_numpy()
     original.uns["regulon_names"] = auc.columns.to_list()
@@ -182,10 +182,10 @@ def main() -> None:
                 f"- TF 列表：{args.tf_list}",
                 f"- cisTarget 数据库：{', '.join(map(str, args.databases))}",
                 f"- motif annotations：{args.motif_annotations}",
-                "- 01_grnboost2_adjacencies.tsv：TF-target 候选共表达边。",
-                "- 02_ctx_regulons.csv：经 motif 富集和剪枝后的 regulon。",
-                "- regulon_auc.csv：每个细胞的 AUCell regulon 活性。",
-                "- regulon_specificity_scores.csv：按细胞类型计算的 RSS。",
+                "- 01_GRNBoost2_adjacencies.tsv：TF-target 候选共表达边。",
+                "- 02_CTX_regulons.csv：经 motif 富集和剪枝后的 regulon。",
+                "- Regulon_AUC.csv：每个细胞的 AUCell regulon 活性。",
+                "- Regulon_specificity_scores.csv：按细胞类型计算的 RSS。",
                 "- SCENIC 推断的是调控关联；motif 支持不等同于实验验证的 TF 直接结合。",
             ]
         ) + "\n",

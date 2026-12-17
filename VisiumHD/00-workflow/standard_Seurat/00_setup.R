@@ -178,7 +178,7 @@ save_spatial_annotation_plots <- function(
   obj,
   group_by = "cell_type",
   output_dir = SPATIAL_DIR,
-  stem_prefix = "spatial"
+  stem_prefix = "Spatial"
 ) {
   for (image in Seurat::Images(obj)) {
     labels <- obj[[group_by, drop = TRUE]]
@@ -217,7 +217,7 @@ save_spatial_feature_plots <- function(
   features = SPATIAL_FEATURES,
   images = Seurat::Images(obj),
   output_dir = SPATIAL_DIR,
-  stem_prefix = "spatial_features"
+  stem_prefix = "Spatial_features"
 ) {
   Seurat::DefaultAssay(obj) <- VISIUM_HD$assay
   features <- intersect(features, rownames(obj))

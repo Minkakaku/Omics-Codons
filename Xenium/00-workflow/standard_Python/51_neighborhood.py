@@ -55,7 +55,7 @@ for n_clusters in cn_clusters:
     save_figure(out_dir / f"CNs_{n_clusters}_log2_enrichment", grid.fig)
 
     counts = pd.crosstab(adata.obs["sample"], adata.obs[label_col])
-    _, long = summarize_composition(counts, out_dir / f"CNs_{n_clusters}_proportion_by_sample_roe", "CN")
+    _, long = summarize_composition(counts, out_dir / f"CNs_{n_clusters}_proportion_by_sample_ROE", "CN")
     long = long.merge(sample_groups, on="sample", how="left")
     long.to_csv(out_dir / f"CNs_{n_clusters}_proportion_by_sample.tsv", sep="\t", index=False)
 
@@ -74,5 +74,5 @@ labels = [f"CNs_{n}" for n in cn_clusters]
 metadata = [key for key in ("sample", "fov", "group", column, *labels) if key in adata.obs]
 composition.columns = [f"fraction_{name}" for name in composition.columns]
 composition[metadata] = adata.obs[metadata]
-composition.to_csv(out_dir / "neighbor_composition.tsv", sep="\t", index_label="cell_id")
+composition.to_csv(out_dir / "Neighbor_composition.tsv", sep="\t", index_label="cell_id")
 adata.write_h5ad(processed / "05_adata_with_neighborhoods.h5ad")

@@ -39,8 +39,8 @@ enrich.cluster=function(enrich.data,topn=40,th.pvalue=0.05){
 }
 
 # Execute the main program
-files=dir(enrich.out.dir,pattern = "Table 4. Functional enrichment of ",full.names = T)
-file.list=setNames(files,sub(sub(files,pattern=".*Table 4. Functional enrichment of ",replacement=""),pattern=".xls$",replacement=""))
+files=dir(enrich.out.dir,pattern = "^Table_4_functional_enrichment_.*[.]xls$",full.names = T)
+file.list=setNames(files,sub("^Table_4_functional_enrichment_", "", tools::file_path_sans_ext(basename(files))))
 if (!length(file.list)) stop("请先完成 05 富集")
 data=rbindlist(lapply(file.list,fread),idcol = "Compare",fill=TRUE)
 
@@ -48,6 +48,6 @@ plot.list=lapply(split(data,data$Category),function(x) enrich.cluster(x,topn = 4
 
 for(i in names(plot.list)){
   if (is.null(plot.list[[i]])) next
-  ggsave(plot.list[[i]]$gtable,filename=file.path(output.dir, paste0("Figure 5. Enrichment cluster of ",i,".pdf")),width = 9,height = 8,create.dir = T)
-  ggsave(plot.list[[i]]$gtable,filename=file.path(output.dir, paste0("Figure 5. Enrichment cluster of ",i,".png")),width = 9,height = 8)
+  ggsave(plot.list[[i]]$gtable,filename=file.path(output.dir, paste0("Figure_5_enrichment_cluster_",i,".pdf")),width = 9,height = 8,create.dir = T)
+  ggsave(plot.list[[i]]$gtable,filename=file.path(output.dir, paste0("Figure_5_enrichment_cluster_",i,".png")),width = 9,height = 8)
 }

@@ -126,8 +126,8 @@ for sample in samples:
                 layer = axes[2].scatter(*points.T, c=values[ids], cmap="npg_sequential", s=size,
                                         vmin=0, vmax=vmax, linewidths=0, rasterized=True)
                 fig.colorbar(layer, cax=axes[2].inset_axes([1.02, 0.15, 0.035, 0.7]))
-            name = f"field_{number:02d}" + (f"_{safe_label(gene)}" if gene else "")
+            name = f"Field_{number:02d}" + (f"_{safe_label(gene)}" if gene else "")
             save_label_variants(fig, out / name, [legend, *(ax.title for ax in axes)], dpi=300)
             plt.close(fig)
     pd.DataFrame(rows, columns=["field", "xmin_um", "xmax_um", "ymin_um", "ymax_um", "n_units",
-                                "um_per_pixel", "scale_bar_um"]).to_csv(out / "fields.tsv", sep="\t", index=False)
+                                "um_per_pixel", "scale_bar_um"]).to_csv(out / "Fields.tsv", sep="\t", index=False)

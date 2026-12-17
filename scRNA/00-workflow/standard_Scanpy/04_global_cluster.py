@@ -57,7 +57,7 @@ if adata.obs["sample"].nunique() > 1:
 sc.pp.highly_variable_genes(adata, **hvg_kwargs)
 sc.pl.highly_variable_genes(adata, show=False)
 save_figure(
-    out_dir / "highly_variable_genes",
+    out_dir / "Highly_variable_genes",
     fig_size={"width": 16, "height": 8},
 )
 
@@ -69,11 +69,11 @@ sc.pp.scale(adata, max_value=10)
 sc.tl.pca(adata, svd_solver="arpack", random_state=seed)
 
 sc.pl.pca(adata, color="sample", show=False)
-save_figure(out_dir / "pca_sample")
+save_figure(out_dir / "PCA_sample")
 sc.pl.pca(adata, color="group", show=False)
-save_figure(out_dir / "pca_group")
+save_figure(out_dir / "PCA_group")
 sc.pl.pca_variance_ratio(adata, log=True, show=False)
-save_figure(out_dir / "pca_variance_ratio")
+save_figure(out_dir / "PCA_variance_ratio")
 
 if batch_method not in ("none", "harmony", "bbknn"):
     raise ValueError("请检查 batch_method。")
@@ -123,9 +123,9 @@ else:
 adata.uns["cluster_colors"] = colors(adata.obs["cluster"].cat.categories)
 xlim, ylim = umap_limits(adata)
 for color, name, title in (
-    ("cluster", "umap_dimplot", "Cluster"),
-    ("sample", "umap_sample_dimplot", ""),
-    ("group", "umap_group_dimplot", ""),
+    ("cluster", "UMAP_DimPlot", "Cluster"),
+    ("sample", "UMAP_sample_DimPlot", ""),
+    ("group", "UMAP_group_DimPlot", ""),
 ):
     sc.pl.umap(
         adata,
@@ -158,23 +158,23 @@ for ax in plt.gcf().axes:
         ax.set_ylim(ylim)
         ax.set_aspect("equal")
 save_figure(
-    out_dir / "cluster_total_counts_n_genes_by_counts",
+    out_dir / "Cluster_total_counts_n_genes_by_counts",
     fig_size={"width": 8, "height": 8},
 )
 
-_split_umap(adata, "group", "cluster", out_dir / "umap_split_group_cluster")
-_split_umap(adata, "sample", "cluster", out_dir / "umap_split_sample_cluster")
+_split_umap(adata, "group", "cluster", out_dir / "UMAP_split_group_cluster")
+_split_umap(adata, "sample", "cluster", out_dir / "UMAP_split_sample_cluster")
 
 # 保留细胞 ID 和作图标签。完整细胞属性随对象保存，注释完成后导出一次。
 counts = pd.crosstab(adata.obs["sample"], adata.obs["cluster"])
-_, long = summarize_composition(counts, out_dir / "cluster_proportion_by_sample_roe", "cluster", "cells")
+_, long = summarize_composition(counts, out_dir / "Cluster_proportion_by_sample_ROE", "cluster", "cells")
 groups = adata.obs[["sample", "group"]].drop_duplicates("sample")
-long.merge(groups, on="sample", how="left").to_csv(out_dir / "cluster_proportion_by_sample.csv", index=False)
+long.merge(groups, on="sample", how="left").to_csv(out_dir / "Cluster_proportion_by_sample.csv", index=False)
 umap = adata.obs[["sample", "group", "cluster"]].copy()
 umap[["UMAP_1", "UMAP_2"]] = adata.obsm["X_umap"]
-umap.to_csv(out_dir / "data_umap.csv")
+umap.to_csv(out_dir / "UMAP_coordinates.csv")
 
 if adata.obs["cluster"].nunique() > 1:
     sc.pl.correlation_matrix(adata, "cluster", show=False)
-    save_figure(out_dir / "cluster_correlation")
+    save_figure(out_dir / "Cluster_correlation")
 adata.write_h5ad(processed / "03_adata_clustered.h5ad")

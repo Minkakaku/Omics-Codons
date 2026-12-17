@@ -101,19 +101,19 @@ run_tradeseq <- function(
 
   association <- add_qvalue(associationTest(gam))
   start_end <- add_qvalue(startVsEndTest(gam))
-  write.csv(association, file.path(output_dir, "association_test.csv"), row.names = FALSE)
-  write.csv(start_end, file.path(output_dir, "start_vs_end_test.csv"), row.names = FALSE)
+  write.csv(association, file.path(output_dir, "Association_test.csv"), row.names = FALSE)
+  write.csv(start_end, file.path(output_dir, "Start_vs_end_test.csv"), row.names = FALSE)
 
   if (ncol(cell_weights) > 1) {
-    write.csv(add_qvalue(patternTest(gam)), file.path(output_dir, "pattern_test.csv"), row.names = FALSE)
-    write.csv(add_qvalue(diffEndTest(gam)), file.path(output_dir, "differential_end_test.csv"), row.names = FALSE)
+    write.csv(add_qvalue(patternTest(gam)), file.path(output_dir, "Pattern_test.csv"), row.names = FALSE)
+    write.csv(add_qvalue(diffEndTest(gam)), file.path(output_dir, "Differential_end_test.csv"), row.names = FALSE)
   }
 
   # 对 associationTest 最显著基因绘制平滑表达曲线，展示而非替代统计检验。
   selected <- head(association$gene[!is.na(association$qvalue)], top_genes)
   for (gene in selected) {
     plot <- plotSmoothers(gam, counts, gene = gene) + ggtitle(gene) + theme_classic()
-    save_plot(plot, file.path(output_dir, paste0("smoother_", make.names(gene))))
+    save_plot(plot, file.path(output_dir, paste0("Smoother_", make.names(gene))))
   }
 
   saveRDS(sce, file.path(object_dir, "slingshot_sce.rds"))
@@ -129,7 +129,7 @@ run_tradeseq <- function(
     "- patternTest/diffEndTest：多 lineage 时比较表达模式或终点。",
     "- 各检验分别使用 BH qvalue；pseudotime 是相对顺序，不等于真实时间。"
   ), file.path(output_dir, "README_results_CN.md"))
-  capture.output(sessionInfo(), file = file.path(output_dir, "sessionInfo.txt"))
+  capture.output(sessionInfo(), file = file.path(output_dir, "Session_info.txt"))
   invisible(list(sce = sce, gam = gam))
 }
 

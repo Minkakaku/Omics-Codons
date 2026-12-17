@@ -156,11 +156,11 @@ write_tcga_bundle_outputs <- function(bundle, outdir) {
   ensure_dir(file.path(outdir, "rds"))
   ensure_dir(file.path(outdir, "tables"))
 
-  saveRDS(bundle, file.path(outdir, "rds", "tcga_bundle.rds"))
-  readr::write_csv(bundle$meta_std, file.path(outdir, "tables", "meta_full.csv"))
-  readr::write_csv(bundle$panorg_map, file.path(outdir, "tables", "panorg_gene_map.csv"))
+  saveRDS(bundle, file.path(outdir, "rds", "TCGA_bundle.rds"))
+  readr::write_csv(bundle$meta_std, file.path(outdir, "tables", "Meta_full.csv"))
+  readr::write_csv(bundle$panorg_map, file.path(outdir, "tables", "PANoRG_gene_map.csv"))
   if (nrow(bundle$molecular_entity_candidates) > 0L) {
-    readr::write_csv(bundle$molecular_entity_candidates, file.path(outdir, "tables", "molecular_entity_candidates.csv"))
+    readr::write_csv(bundle$molecular_entity_candidates, file.path(outdir, "tables", "Molecular_entity_candidates.csv"))
   }
 }
 

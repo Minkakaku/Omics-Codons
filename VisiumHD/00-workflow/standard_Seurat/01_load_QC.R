@@ -228,7 +228,7 @@ save_spatial_qc_plot <- function(obj, sample_name, stage) {
 
   save_plot(
     p,
-    file.path(QC_DIR, paste0(sample_name, "_", stage, "_qc")),
+    file.path(QC_DIR, paste0(sample_name, "_", stage, "_QC")),
     width = 18, height = 5
   )
 }
@@ -257,10 +257,10 @@ run_visium_hd_qc <- function(objects, sheet) {
     filtered[[sample_name]] <- obj
   }
 
-  save_table(do.call(rbind, summaries), file.path(QC_DIR, "qc_summary.csv"))
+  save_table(do.call(rbind, summaries), file.path(QC_DIR, "QC_summary.csv"))
   save_table(
     thresholds,
-    file.path(QC_DIR, "qc_thresholds_used.csv")
+    file.path(QC_DIR, "QC_thresholds_used.csv")
   )
   filtered
 }
@@ -271,12 +271,12 @@ sheet <- read_spatial_sample_sheet()
 platform_table <- audit_sample_platforms(sheet)
 save_table(
   platform_table,
-  file.path(QC_DIR, "platform_detection.csv")
+  file.path(QC_DIR, "Platform_detection.csv")
 )
 if (any(platform_table$detected_platform != PLATFORM)) {
   stop(
     "All formal inputs must be detected as visium_hd. See ",
-    file.path(QC_DIR, "platform_detection.csv"), ".",
+    file.path(QC_DIR, "Platform_detection.csv"), ".",
     call. = FALSE
   )
 }
@@ -298,9 +298,9 @@ save_results_note(
       VISIUM_HD$bin_size,
       " µm；assay = ", VISIUM_HD$assay, "。"
     ),
-    "- platform_detection.csv 记录每个样本的平台判定。",
-    "- qc_summary.csv 记录过滤前后 bin 数和主要 QC 指标。",
-    "- qc_thresholds_used.csv 记录本次实际使用的逐样本阈值。",
+    "- Platform_detection.csv 记录每个样本的平台判定。",
+    "- QC_summary.csv 记录过滤前后 bin 数和主要 QC 指标。",
+    "- QC_thresholds_used.csv 记录本次实际使用的逐样本阈值。",
     "- 每个 QC 图同时保存 600 dpi PNG 和矢量 PDF。"
   )
 )

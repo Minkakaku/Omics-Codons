@@ -77,7 +77,7 @@ save_banksy_outputs <- function(obj) {
     obj,
     group_by = BANKSY$cluster_col,
     output_dir = BANKSY_DIR,
-    stem_prefix = "spatial_domain"
+    stem_prefix = "Spatial_domain"
   )
 
   meta <- obj[[]]
@@ -92,7 +92,7 @@ save_banksy_outputs <- function(obj) {
   )
   save_table(
     summary,
-    file.path(BANKSY_DIR, "banksy_domain_bin_counts.csv")
+    file.path(BANKSY_DIR, "BANKSY_domain_bin_counts.csv")
   )
 
   save_results_note(
@@ -107,7 +107,7 @@ save_banksy_outputs <- function(obj) {
         "；resolution = ", BANKSY$resolution, "。"
       ),
       "- lambda 控制邻域信息权重；k_geom 越大，得到的组织域通常越大。",
-      "- banksy_domain_bin_counts.csv 保存每个样本的域组成。",
+      "- BANKSY_domain_bin_counts.csv 保存每个样本的域组成。",
       "- BANKSY domain 是空间组织域，不应直接当作单细胞类型。"
     )
   )

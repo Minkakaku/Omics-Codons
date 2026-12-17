@@ -15,7 +15,7 @@ if (length(remove_clusters)) {
   sub$subcluster_before_annotation_cleanup <- as.character(sub$cluster_id)
   summary <- as.data.frame(table(as.character(sub$cluster_id[removed])))
   names(summary) <- c("removed_cluster", "cell_count")
-  write.csv(summary, file.path(out, "subcluster_removed_clusters.csv"), row.names = FALSE)
+  write.csv(summary, file.path(out, "Subcluster_removed_clusters.csv"), row.names = FALSE)
   sub <- sub[, !removed]
   sub$cluster_id <- factor(sub$cluster_id)
   sub$seurat_clusters <- factor(sub$seurat_clusters)
@@ -52,4 +52,4 @@ for (field in c("group", "samples")) {
 used <- data.frame(cluster_id = sub$cluster_id, sub_cell_type = sub$sub_cell_type)
 if (length(remove_clusters) && rerun_neighbors_clusters) used$current_cluster <- sub$seurat_clusters
 counts <- dplyr::count(used, dplyr::across(dplyr::everything()), name = "cells")
-write.csv(counts, file.path(out, "subcluster_celltype_mapping.csv"), row.names = FALSE)
+write.csv(counts, file.path(out, "Subcluster_celltype_mapping.csv"), row.names = FALSE)

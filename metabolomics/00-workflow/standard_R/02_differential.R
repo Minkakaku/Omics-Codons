@@ -254,11 +254,11 @@ for(x in names(diff.data)){
   data.diff.long.temp=data.long %>% filter(Group %in% group) %>% distinct(`Alignment ID`, Sample, value) %>% merge(diff.data[[x]]$data,by="Alignment ID")
   if (workflow =="Metabolomics"){
     values[[paste(x,"diff.table",sep=".")]]=reshape2::dcast(as.data.frame(data.diff.long.temp), `Alignment ID`+`Metabolite name` + HMDB_SuperClass + HMDB_Class + HMDB_SubClass + `HMDB ID` + log2fc + p.value + fdr + VIP + regulation ~ Sample) %>% arrange(regulation)
-    fwrite(values[[paste(x,"diff.table",sep=".")]],file=paste0(temp.dir,"/Table 3a. Differentially abundant metabolites list of ",x,".xls"),sep = "\t")
+    fwrite(values[[paste(x,"diff.table",sep=".")]],file=paste0(temp.dir,"/Table_3a_differentially_abundant_metabolites_list_",x,".xls"),sep = "\t")
   }
   if (workflow =="Lipidomics"){
     values[[paste(x,"diff.table",sep=".")]]=reshape2::dcast(as.data.frame(data.diff.long.temp), `Alignment ID`+`Metabolite name` + Abbreviation + Categories+`LION ID`+`LION name` + Name + log2fc + p.value + fdr + VIP + regulation ~ Sample) %>% arrange(regulation)
-    fwrite(values[[paste(x,"diff.table",sep=".")]],file=paste0(temp.dir,"/Table 3a. Differentially abundant lipids list of ",x,".xls"),sep = "\t")
+    fwrite(values[[paste(x,"diff.table",sep=".")]],file=paste0(temp.dir,"/Table_3a_differentially_abundant_lipids_list_",x,".xls"),sep = "\t")
   }
 
   t=data.frame(Label=x,
@@ -273,18 +273,18 @@ for(x in names(diff.data)){
   if(nrow(s)>50){width2=width2+nrow(s)*0.08}
 
   if(max(nchar(s$Group))>20){width=12}else{width=8}
-  ggsave(values[[paste(x,"plot2",sep=".")]],filename = paste0(temp.dir,"/Figure 3b. Volcano plot of ",x,".pdf"),width = 6,height=6)
-  ggsave(values[[paste(x,"plot2",sep=".")]],filename = paste0(temp.dir,"/Figure 3b. Volcano plot of ",x,".png"),width = 6,height=6)
-  if (!is.null(values[[paste(x,"plot3",sep=".")]])) ggsave(values[[paste(x,"plot3",sep=".")]],filename = paste0(temp.dir,"/Figure 3c. Heatmap of ",x,".pdf"),width = width2,height=10)
-  if (!is.null(values[[paste(x,"plot3",sep=".")]])) ggsave(values[[paste(x,"plot3",sep=".")]],filename = paste0(temp.dir,"/Figure 3c. Heatmap of ",x,".png"),width = width2,height=10)
+  ggsave(values[[paste(x,"plot2",sep=".")]],filename = paste0(temp.dir,"/Figure_3b_volcano_plot_",x,".pdf"),width = 6,height=6)
+  ggsave(values[[paste(x,"plot2",sep=".")]],filename = paste0(temp.dir,"/Figure_3b_volcano_plot_",x,".png"),width = 6,height=6)
+  if (!is.null(values[[paste(x,"plot3",sep=".")]])) ggsave(values[[paste(x,"plot3",sep=".")]],filename = paste0(temp.dir,"/Figure_3c_heatmap_",x,".pdf"),width = width2,height=10)
+  if (!is.null(values[[paste(x,"plot3",sep=".")]])) ggsave(values[[paste(x,"plot3",sep=".")]],filename = paste0(temp.dir,"/Figure_3c_heatmap_",x,".png"),width = width2,height=10)
   diff.table = diff.table
   if(is.null(values[[paste(x,"table.list",sep=".")]]) == F){
-    ggsave(values[[paste(x,"plot1",sep=".")]],filename = paste0(temp.dir,"/Figure 3a. OPLS-DA plot of ",x,".pdf"),width = width1,height=8)
-    ggsave(values[[paste(x,"plot1",sep=".")]],filename = paste0(temp.dir,"/Figure 3a. OPLS-DA plot of ",x,".png"),width = width1,height=8)
+    ggsave(values[[paste(x,"plot1",sep=".")]],filename = paste0(temp.dir,"/Figure_3a_OPLS_DA_plot_",x,".pdf"),width = width1,height=8)
+    ggsave(values[[paste(x,"plot1",sep=".")]],filename = paste0(temp.dir,"/Figure_3a_OPLS_DA_plot_",x,".png"),width = width1,height=8)
 
-    openxlsx::write.xlsx(values[[paste(x,"table.list",sep=".")]],file = paste0(temp.dir,"/Table 3c. OPLS-DA results of ",x,".xlsx"))
-    saveRDS(diff.data[[x]]$model, file = paste0(temp.dir, "/OPLSDA ",x, ".RData"))
+    openxlsx::write.xlsx(values[[paste(x,"table.list",sep=".")]],file = paste0(temp.dir,"/Table_3c_OPLS_DA_results_",x,".xlsx"))
+    saveRDS(diff.data[[x]]$model, file = paste0(temp.dir, "/OPLS_DA_",x, ".rds"))
   }
 }
-fwrite(as.data.frame(merge(data.final.table,data.diff.combine,by="Alignment ID")), file=paste0(temp.dir, "/Table 3b. Combined DEMs list.xls"), sep ="\t")
-write.table(diff.table, file=paste0(temp.dir, "/diff.stats.txt"), sep = "\t", row.names = F, quote = F)
+fwrite(as.data.frame(merge(data.final.table,data.diff.combine,by="Alignment ID")), file=paste0(temp.dir, "/Table_3b_combined_DEMs_list.xls"), sep ="\t")
+write.table(diff.table, file=paste0(temp.dir, "/Diff_stats.txt"), sep = "\t", row.names = F, quote = F)

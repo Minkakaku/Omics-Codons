@@ -87,7 +87,7 @@ save_spatial_neighborhood_outputs <- function(table) {
     table,
     file.path(
       NEIGHBORHOOD_DIR,
-      "spatial_knn_neighborhood_enrichment.csv"
+      "Spatial_kNN_neighborhood_enrichment.csv"
     )
   )
 
@@ -125,7 +125,7 @@ save_spatial_neighborhood_outputs <- function(table) {
     p,
     file.path(
       NEIGHBORHOOD_DIR,
-      "spatial_knn_neighborhood_enrichment"
+      "Spatial_kNN_neighborhood_enrichment"
     ),
     width = 10,
     height = 8,

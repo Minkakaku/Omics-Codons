@@ -69,13 +69,13 @@ occor.p[lower.tri(occor.p)] <- t(occor.p)[lower.tri(occor.p)]
 
 # Output Spearman correlation p-value and coefficient matrix (top50 Genus)
 write.table(occor.p,
-            file = file.path(out,"p_table.tsv"),
+            file = file.path(out,"P_table.tsv"),
             row.names = TRUE,
             col.names = NA,
             quote = FALSE,
             sep = "\t")
 write.table(occor.r,
-            file = file.path(out,"r_table.tsv"),
+            file = file.path(out,"R_table.tsv"),
             row.names = TRUE,
             col.names = NA,
             quote = FALSE,
@@ -150,7 +150,7 @@ legend_df$num <- 1:nrow(legend_df)
 legend_df$label_show <- paste0(legend_df$num, ": ", legend_df$Genus)
 
 # Output plot
-pdf(file=file.path(out,"plot.pdf"), width=20, height=10)
+pdf(file=file.path(out,"Plot.pdf"), width=20, height=10)
 par(mfrow=c(1,2))
 set.seed(123)
 p <- plot(igraph,
@@ -188,7 +188,7 @@ legend("bottomleft",
        cex=0.9)
 dev.off()
 
-png(file.path(out,"plot.png"), width=2000, height=1000, res=100)
+png(file.path(out,"Plot.png"), width=2000, height=1000, res=100)
 par(mfrow=c(1,2))
 set.seed(123)
 p <- plot(igraph,

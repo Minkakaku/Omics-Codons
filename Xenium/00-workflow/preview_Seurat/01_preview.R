@@ -17,7 +17,7 @@ colors <- unlist(yaml::read_yaml("config/palette.yaml")$sequential)
 xenium.obj <- LoadXenium(input, fov = "fov", segmentations = "cell", flip.xy = TRUE)
 metadata <- xenium.obj[[]]
 print(head(metadata, n = 3))
-write.table(metadata, file.path(out, "cell_metadata.tsv"), sep = "\t", quote = FALSE, col.names = NA)
+write.table(metadata, file.path(out, "Cell_metadata.tsv"), sep = "\t", quote = FALSE, col.names = NA)
 p <- ImageFeaturePlot(xenium.obj, fov = "fov", features = "nCount_Xenium",
                       cols = colors, max.cutoff = "q95") + scale_y_reverse()
 for (ext in c("png", "pdf")) {

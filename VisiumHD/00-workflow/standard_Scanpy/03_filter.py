@@ -49,9 +49,9 @@ def filter_bins(
         references=thresholds,
     )
     if cfg.get("export_full_metadata", False):
-        adata.obs.to_csv(out_dir / "all_bin_features_filtered.tsv", sep="\t")
+        adata.obs.to_csv(out_dir / "All_bin_features_filtered.tsv", sep="\t")
     pd.DataFrame(rows).to_csv(
-        out_dir / "filter_summary_by_sample.tsv", sep="\t", index=False
+        out_dir / "Filter_summary_by_sample.tsv", sep="\t", index=False
     )
     write_result_readme(
         out_dir,

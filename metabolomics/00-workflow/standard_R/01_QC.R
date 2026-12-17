@@ -261,52 +261,52 @@ temp.dir <- result_dirs$identified
 dir.create(temp.dir,recursive=TRUE,showWarnings=FALSE)
 
 if(workflow =="Metabolomics"){
-  fwrite(meta.data,file=paste0(temp.dir,"/Table 1.1 MS identified metabolites detail_raw.xls"),sep = "\t")
-  fwrite(data.final.table, file=paste0(temp.dir,"/Table 1.2 MS identified metabolites detail_normalized.xls"),sep = "\t")
+  fwrite(meta.data,file=paste0(temp.dir,"/Table_1_1_MS_identified_metabolites_detail_raw.xls"),sep = "\t")
+  fwrite(data.final.table, file=paste0(temp.dir,"/Table_1_2_MS_identified_metabolites_detail_normalized.xls"),sep = "\t")
 }
 if(workflow =="Lipidomics"){
-  openxlsx::write.xlsx(meta.data, file=paste0(temp.dir,"/Table 1.1 MS identified lipids detail_raw.xlsx"),rowNames = FALSE, overwrite = TRUE)
-  openxlsx::write.xlsx(data.final.table, file=paste0(temp.dir,"/Table 1.2 MS identified lipids detail_normalized.xlsx"),rowNames = FALSE, overwrite = TRUE)
+  openxlsx::write.xlsx(meta.data, file=paste0(temp.dir,"/Table_1_1_MS_identified_lipids_detail_raw.xlsx"),rowNames = FALSE, overwrite = TRUE)
+  openxlsx::write.xlsx(data.final.table, file=paste0(temp.dir,"/Table_1_2_MS_identified_lipids_detail_normalized.xlsx"),rowNames = FALSE, overwrite = TRUE)
 }
 
 temp.dir <- file.path(result_dirs$identified, "Identification_QC")
 if(!dir.exists(temp.dir)){dir.create(temp.dir,recursive=TRUE,showWarnings=FALSE)}
 if(!is.null(qc.plot)){
-  ggsave(plot=qc.plot,filename=paste0(temp.dir, "/QC plot.pdf"), width=10, height=12)
-  ggsave(plot=qc.plot,filename=paste0(temp.dir, "/QC plot.png"), width=10, height=12)
+  ggsave(plot=qc.plot,filename=paste0(temp.dir, "/QC_plot.pdf"), width=10, height=12)
+  ggsave(plot=qc.plot,filename=paste0(temp.dir, "/QC_plot.png"), width=10, height=12)
 }
 if(workflow=="Metabolomics"){
-  if (file.exists(pos.png)) file.copy(from = pos.png, to = paste(temp.dir,"/Pos TIC plot.png", sep = "/"),overwrite = T)
-  if (file.exists(neg.png)) file.copy(from = neg.png, to = paste(temp.dir,"/Neg TIC plot.png", sep = "/"),overwrite = T)
+  if (file.exists(pos.png)) file.copy(from = pos.png, to = paste(temp.dir,"/Pos_TIC_plot.png", sep = "/"),overwrite = T)
+  if (file.exists(neg.png)) file.copy(from = neg.png, to = paste(temp.dir,"/Neg_TIC_plot.png", sep = "/"),overwrite = T)
 }
 
 temp.dir <- file.path(result_dirs$identified, "Quantification_QC")
 if(!dir.exists(temp.dir)){dir.create(temp.dir,recursive=TRUE,showWarnings=FALSE)}
-if(workflow=="Metabolomics"){t="Metabolites"}else{t="Lipids"}
+if(workflow=="Metabolomics"){t="metabolites"}else{t="lipids"}
 
-ggsave(plot = quant.qc1,filename = paste0(temp.dir,"/Figure 1a. ",t," quantitation density plot.pdf"),width = 8,height = 6)
-ggsave(plot = quant.qc1,filename = paste0(temp.dir,"/Figure 1a. ",t," quantitation density plot.png"),width = 8,height = 6)
+ggsave(plot = quant.qc1,filename = paste0(temp.dir,"/Figure_1a_",t,"_quantitation_density_plot.pdf"),width = 8,height = 6)
+ggsave(plot = quant.qc1,filename = paste0(temp.dir,"/Figure_1a_",t,"_quantitation_density_plot.png"),width = 8,height = 6)
 
 if(min(table(sample$Group)) != 1){
-  ggsave(plot = quant.qc2,filename = paste0(temp.dir,"/Figure 1b. ",t," quantitation CV plot.pdf"),width = 8,height = 6)
-  ggsave(plot = quant.qc2,filename = paste0(temp.dir,"/Figure 1b. ",t," quantitation CV plot.png"),width = 8,height = 6)
+  ggsave(plot = quant.qc2,filename = paste0(temp.dir,"/Figure_1b_",t,"_quantitation_CV_plot.pdf"),width = 8,height = 6)
+  ggsave(plot = quant.qc2,filename = paste0(temp.dir,"/Figure_1b_",t,"_quantitation_CV_plot.png"),width = 8,height = 6)
 }
 
-ggsave(plot = quant.qc3,filename = paste0(temp.dir,"/Figure 1c. ",t," quantitation PCA plot.pdf"),width = 8,height = 6)
-ggsave(plot = quant.qc3,filename = paste0(temp.dir,"/Figure 1c. ",t," quantitation PCA plot.png"),width = 8,height = 6)
-ggsave(plot = quant.qc4,filename = paste0(temp.dir,"/Figure 1d. ",t," quantitation PCC plot.pdf"),width = 8,height = 6,bg = "white")
-ggsave(plot = quant.qc4,filename = paste0(temp.dir,"/Figure 1d. ",t," quantitation PCC plot.png"),width = 8,height = 6,bg = "white")
+ggsave(plot = quant.qc3,filename = paste0(temp.dir,"/Figure_1c_",t,"_quantitation_PCA_plot.pdf"),width = 8,height = 6)
+ggsave(plot = quant.qc3,filename = paste0(temp.dir,"/Figure_1c_",t,"_quantitation_PCA_plot.png"),width = 8,height = 6)
+ggsave(plot = quant.qc4,filename = paste0(temp.dir,"/Figure_1d_",t,"_quantitation_PCC_plot.pdf"),width = 8,height = 6,bg = "white")
+ggsave(plot = quant.qc4,filename = paste0(temp.dir,"/Figure_1d_",t,"_quantitation_PCC_plot.png"),width = 8,height = 6,bg = "white")
 
 temp.dir <- result_dirs$classification
 if(!dir.exists(temp.dir)){dir.create(temp.dir,recursive=TRUE,showWarnings=FALSE)}
-ggsave(plot=classify.plot1,filename=paste0(temp.dir,"/Figure 2a. ",t," Classification by Category.pdf"), width=16, height=8)
-ggsave(plot=classify.plot1,filename=paste0(temp.dir,"/Figure 2a. ",t," Classification by Category.png"), width=16, height=8)
+ggsave(plot=classify.plot1,filename=paste0(temp.dir,"/Figure_2a_",t,"_classification_by_category.pdf"), width=16, height=8)
+ggsave(plot=classify.plot1,filename=paste0(temp.dir,"/Figure_2a_",t,"_classification_by_category.png"), width=16, height=8)
 if(workflow=="Metabolomics"){
-  ggsave(plot=classify.plot2,filename=paste0(temp.dir,"/Figure 2b. Metabolites Classification by Pathway.pdf"), width=12, height=8)
-  ggsave(plot=classify.plot2,filename=paste0(temp.dir,"/Figure 2b. Metabolites Classification by Pathway.png"), width=12, height=8)
-  fwrite(as.data.frame(data.classify), file=paste0(temp.dir,"/Table 2a. Metabolite Classification by Category.xls"),sep = "\t")
-  fwrite(as.data.frame(data.classify2), file=paste0(temp.dir,"/Table 2b. Metabolite Classification by Pathway.xls"),sep = "\t")
+  ggsave(plot=classify.plot2,filename=paste0(temp.dir,"/Figure_2b_metabolites_classification_by_pathway.pdf"), width=12, height=8)
+  ggsave(plot=classify.plot2,filename=paste0(temp.dir,"/Figure_2b_metabolites_classification_by_pathway.png"), width=12, height=8)
+  fwrite(as.data.frame(data.classify), file=paste0(temp.dir,"/Table_2a_metabolite_classification_by_category.xls"),sep = "\t")
+  fwrite(as.data.frame(data.classify2), file=paste0(temp.dir,"/Table_2b_metabolite_classification_by_pathway.xls"),sep = "\t")
 }
 if(workflow=="Lipidomics"){
-  fwrite(as.data.frame(subset(meta.data, select=c("Metabolite name","Name","LION name","LION ID","Categories","ChEBI"))),file=paste0(temp.dir,"/Table 2. Lipid Classification.xls"),sep = "\t")
+  fwrite(as.data.frame(subset(meta.data, select=c("Metabolite name","Name","LION name","LION ID","Categories","ChEBI"))),file=paste0(temp.dir,"/Table_2_lipid_classification.xls"),sep = "\t")
 }

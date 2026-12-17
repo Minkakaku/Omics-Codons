@@ -34,18 +34,18 @@ def annotate_bins(adata, cluster_key, annotation_file, out_dir):
     colors = set_adata_palette(adata, "celltype", configured=palette["cell_types"])
     sc.pl.umap(adata, color="celltype", title="Bin annotation", legend_loc="right margin", show=False)
     _fix_embedding_axes(plt.gca(), xlim, ylim)
-    save_figure(out_dir / "umap_annotation")
+    save_figure(out_dir / "UMAP_annotation")
 
     for sample in adata.obs["sample"].drop_duplicates():
         tmp = adata[adata.obs["sample"] == sample]
         fig, ax = plt.subplots(figsize=(7, 7))
         spatial_scatter(tmp, "celltype", ax=ax, size=2, title=str(sample), palette=colors)
-        save_figure(out_dir / f"spatial_{sample}_annotation", fig)
+        save_figure(out_dir / f"Spatial_{sample}_annotation", fig)
 
     counts = pd.crosstab(adata.obs["sample"], adata.obs["celltype"])
-    proportions, long = summarize_composition(counts, out_dir / "annotation_proportions_by_sample_roe", "celltype", "bins")
-    long.to_csv(out_dir / "annotation_proportions_by_sample_roe.tsv", sep="\t", index=False)
-    proportions.to_csv(out_dir / "annotation_proportions_by_sample.tsv", sep="\t")
+    proportions, long = summarize_composition(counts, out_dir / "Annotation_proportions_by_sample_ROE", "celltype", "bins")
+    long.to_csv(out_dir / "Annotation_proportions_by_sample_ROE.tsv", sep="\t", index=False)
+    proportions.to_csv(out_dir / "Annotation_proportions_by_sample.tsv", sep="\t")
     annotations = adata.obs
     if not cfg.get("export_full_metadata", False):
         fields = ["barcode", "sample", "group", "analysis_unit", cluster_key, "celltype",
@@ -54,7 +54,7 @@ def annotate_bins(adata, cluster_key, annotation_file, out_dir):
     if "spatial_um" in adata.obsm:
         x_um, y_um = np.asarray(adata.obsm["spatial_um"]).T
         annotations = annotations.assign(x_um=x_um, y_um=y_um)
-    annotations.to_csv(out_dir / "all_bin_annotations.tsv", sep="\t")
+    annotations.to_csv(out_dir / "All_bin_annotations.tsv", sep="\t")
     ax = proportions.plot(
         kind="bar",
         stacked=True,
@@ -66,7 +66,7 @@ def annotate_bins(adata, cluster_key, annotation_file, out_dir):
     ax.set(xlabel="", ylabel="Bin proportion", title="Annotation proportions by sample")
     ax.legend(bbox_to_anchor=(1.02, 1), loc="upper left", frameon=False)
     ax.grid(False)
-    save_figure(out_dir / "annotation_proportions_by_sample", ax.figure)
+    save_figure(out_dir / "Annotation_proportions_by_sample", ax.figure)
     write_result_readme(
         out_dir,
         "05 Bin annotation",
@@ -90,7 +90,7 @@ def spatial_gene_plots(adata, genes, out_dir):
             tmp.obs[f"__plot_{gene}"] = values
             fig, ax = plt.subplots(figsize=(7, 7))
             spatial_scatter(tmp, f"__plot_{gene}", ax=ax, size=2, title=f"{sample}: {gene}")
-            save_figure(out_dir / f"spatial_{sample}_{safe_label(gene)}", fig)
+            save_figure(out_dir / f"Spatial_{sample}_{safe_label(gene)}", fig)
 
 
 if __name__ == "__main__":

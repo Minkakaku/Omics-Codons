@@ -16,6 +16,7 @@ stopifnot(mode %in% c("full", "pca", "from_pca", "redraw"),
 
 # 仅分步运行时保存两份中间对象，母群和归一化方法分别命名。
 route <- if (normalization == "SCT") "sct_subcluster" else "normalize_subcluster"
+plot_route <- sub("^sct", "SCT", sub("^normalize", "Normalize", route))
 step_fig <- file.path(out, "stepwise")
 step_obj <- file.path(objects, "stepwise", name)
 pca_file <- file.path(step_obj, paste0(route, if (normalization == "SCT") "_01_integrate_pca.qs2" else "_01_preprocess_pca.qs2"))
@@ -58,7 +59,7 @@ if (mode == "redraw") {
   if (mode == "pca") {
     dir.create(step_obj, recursive = TRUE, showWarnings = FALSE)
     dir.create(step_fig, recursive = TRUE, showWarnings = FALSE)
-    elbow_alias <- file.path(step_fig, paste0(route, "_PCA_elbow"))
+    elbow_alias <- file.path(step_fig, paste0(plot_route, "_PCA_elbow"))
     qs_save(sub, pca_file)
   }
   save_elbow(sub, out, aliases = elbow_alias)
@@ -109,9 +110,9 @@ if (mode != "pca") {
   )
   for (key in names(plots)) {
     aliases <- if (key == "UMAP_clusters") file.path(out, "UMAP_subclusters") else character()
-    if (mode == "from_pca") aliases <- c(aliases, file.path(step_fig, paste0(route, "_", key)))
+    if (mode == "from_pca") aliases <- c(aliases, file.path(step_fig, paste0(plot_route, "_", key)))
     save_plot(plots[[key]] + coord_fixed(), file.path(out, key), 12, 9, aliases)
   }
   write.csv(as.data.frame(table(cluster_id = sub$cluster_id, sample = sub$sample)),
-            file.path(out, "cluster_by_sample_counts.csv"), row.names = FALSE)
+            file.path(out, "Cluster_by_sample_counts.csv"), row.names = FALSE)
 }

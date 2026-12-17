@@ -17,7 +17,7 @@ if (online) {
     stop("请为每个 pathway 提供一个 term 和非空的 gene 符号")
   }
 }
-markers <- read.csv(file.path(MARKER_DIR, "all_markers.csv"))
+markers <- read.csv(file.path(MARKER_DIR, "All_markers.csv"))
 filtered <- subset(markers, p_val_adj < 0.05 & pct.1 > 0.25 & abs(avg_log2FC) > 1)
 out <- file.path(MARKER_DIR, "KEGG")
 save_results_note(file.path(out, "README_results_CN.md"), c(
@@ -30,14 +30,14 @@ counts <- list()
 for (id in unique(as.character(markers$cluster))) {
   genes <- unique(filtered$gene[filtered$cluster == id])
   folder <- file.path(out, paste0("cluster_", utils::URLencode(id, reserved = TRUE)))
-  save_table(data.frame(gene = genes), file.path(folder, "genes.tsv"))
+  save_table(data.frame(gene = genes), file.path(folder, "Genes.tsv"))
   counts[[id]] <- data.frame(cluster = id, markers = length(genes), tested = 0, significant = 0)
   if (!length(genes)) next
   if (online) {
     symbols <- intersect(genes, AnnotationDbi::keys(getExportedValue(org_db, org_db), keytype = "SYMBOL"))
     if (!length(symbols)) next
     ids <- clusterProfiler::bitr(symbols, fromType = "SYMBOL", toType = "ENTREZID", OrgDb = org_db)
-    save_table(ids, file.path(folder, "entrez_ids.tsv"))
+    save_table(ids, file.path(folder, "Entrez_ids.tsv"))
     if (!nrow(ids)) next
     x <- clusterProfiler::enrichKEGG(
       unique(ids$ENTREZID), organism = if (human) "hsa" else "mmu", keyType = "ncbi-geneid",
@@ -51,14 +51,14 @@ for (id in unique(as.character(markers$cluster))) {
     )
   }
   if (is.null(x)) next
-  save_table(x@result, file.path(folder, "enrichment.csv"))
+  save_table(x@result, file.path(folder, "Enrichment.csv"))
   sig <- as.data.frame(x)
   counts[[id]]$tested <- nrow(x@result)
   counts[[id]]$significant <- nrow(sig)
   if (!nrow(sig)) next
   top <- head(sig[order(sig$p.adjust, sig$pvalue), ], 10)
   top$ratio <- as.numeric(sub("/.*", "", top$GeneRatio)) / as.numeric(sub(".*/", "", top$GeneRatio))
-  save_table(top, file.path(folder, "dotplot.tsv"))
+  save_table(top, file.path(folder, "DotPlot.tsv"))
   top$ID <- factor(top$ID, levels = rev(top$ID))
   lab <- vapply(top$Description, function(x) paste(strwrap(x, width = 50), collapse = "\n"), character(1))
   p <- ggplot(top, aes(ratio, ID, size = Count, colour = p.adjust)) +
@@ -67,6 +67,6 @@ for (id in unique(as.character(markers$cluster))) {
     labs(x = "Gene ratio", y = NULL, title = paste("Cluster", id)) +
     theme_classic() + theme(panel.grid = element_blank(), axis.line = element_blank(),
                             panel.border = element_rect(fill = NA, colour = "black"))
-  save_plot(p, file.path(folder, "dotplot"), 9, max(4, 1.8 + 0.5 * nrow(top)), dpi = 300)
+  save_plot(p, file.path(folder, "DotPlot"), 9, max(4, 1.8 + 0.5 * nrow(top)), dpi = 300)
 }
-if (length(counts)) save_table(do.call(rbind, counts), file.path(out, "clusters.tsv"))
+if (length(counts)) save_table(do.call(rbind, counts), file.path(out, "Clusters.tsv"))

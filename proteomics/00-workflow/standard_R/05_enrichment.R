@@ -50,7 +50,7 @@ enrich.combine=function(go.data,diff.list){
 }
 
 # Execute the main program
-compare.name=sub(sub(diff.data.file,pattern=".*Table 2. DEPs list of ",replacement=""),pattern=".xls$",replacement="")
+compare.name=sub("^Table_2_DEPs_list_", "", tools::file_path_sans_ext(basename(diff.data.file)))
 data.diff=fread(diff.data.file) %>% filter(Regulation!='unchanged') %>% distinct(`Protein accession`,Regulation,.keep_all = T)
 go.data=fread(file=paste(db.dir,"GO_annotation.tsv",sep="/"))
 pfam.data=fread(file=paste(db.dir,"Pfam_annotation.tsv",sep="/"))
@@ -70,7 +70,7 @@ enrich.out=lapply(split(gmt.data,gmt.data$Category),function(x) enrich.combine(x
 ## data output
 combined <- rbindlist(enrich.out,idcol = "Category")
 if (!nrow(combined)) combined <- data.table(Category=character(), Regulation=character(), Terms=character(), p.value=numeric())
-fwrite(combined,file = file.path(out.dir, paste0('Table 4. Functional enrichment of ',compare.name,'.xls')),sep="\t")
+fwrite(combined,file = file.path(out.dir, paste0('Table_4_functional_enrichment_',compare.name,'.xls')),sep="\t")
 
 ## plot output
 lapply(names(enrich.out),function(x){
@@ -80,6 +80,6 @@ lapply(names(enrich.out),function(x){
   p=ggplot(selected,aes(y=reorder(Terms,`Fold enrich`),x=log2(`Fold enrich`),color=p.value))+
     geom_point(aes(size=mapping))+theme_test(base_size = 14)+ylab("Terms")+facet_grid(.~Regulation)+scale_color_gradientn(colours = rev(sequential))+
     scale_size(range = c(3,6))+scale_x_continuous(expand = expansion(mult = c(0.2,0.2)))+scale_y_discrete(expand = expansion(mult = c(0.02,0.02)))
-  ggsave(plot = p,filename = file.path(out.dir, paste0("Figure 4. ",x," enrichment of ",compare.name,".pdf")),width = 10,height = 8)
-  ggsave(plot = p,filename = file.path(out.dir, paste0("Figure 4. ",x," enrichment of ",compare.name,".png")),width = 10,height = 8)
+  ggsave(plot = p,filename = file.path(out.dir, paste0("Figure_4_",x,"_enrichment_",compare.name,".pdf")),width = 10,height = 8)
+  ggsave(plot = p,filename = file.path(out.dir, paste0("Figure_4_",x,"_enrichment_",compare.name,".png")),width = 10,height = 8)
 })

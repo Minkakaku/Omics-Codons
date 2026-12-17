@@ -2,7 +2,7 @@ source("00-workflow/standard_R/00_setup.R")
 
 # R script to generate heatmap based on beta distance matrix among samples
 # by Yewei on 2024.4.16
-# Output: {opts$outdir}/{opts$prefix}.heatmap.{png,pdf}
+# Output: {opts$outdir}/{opts$prefix}_heatmap.{png,pdf}
 
 library(optparse)
 library(dplyr)
@@ -31,7 +31,7 @@ if (TRUE){
                 help="Font size for sample names (6 does a good job for sample size less than 30) [default %default]"),
     make_option(c("-c", "--cluster"), type="logical", action = "store_true", default = FALSE,
                 help="Cluster columns and rows in heatmap [default %default]"),
-    make_option(c("-p", "--prefix"), type="character", default="output",
+    make_option(c("-p", "--prefix"), type="character", default="Output",
                 help="Output file name prefix [default %default]")
   )
   opts = parse_args(OptionParser(option_list=option_list))
@@ -88,7 +88,7 @@ pheatmap::pheatmap(plot_df,
                    cluster_rows = opts$cluster,
                    cluster_cols = opts$cluster,
                    annotation_col = meta_df,
-                   filename = file.path(opts$outdir, glue("{opts$prefix}.heatmap.pdf")))
+                   filename = file.path(opts$outdir, glue("{opts$prefix}_heatmap.pdf")))
 pheatmap::pheatmap(plot_df,
                    color=colorRampPalette(sequential)(100),
                    annotation_colors=list(group=group_colors(meta_df$group)),
@@ -101,4 +101,4 @@ pheatmap::pheatmap(plot_df,
                    cluster_rows = opts$cluster,
                    cluster_cols = opts$cluster,
                    annotation_col = meta_df,
-                   filename = file.path(opts$outdir, glue("{opts$prefix}.heatmap.png")))
+                   filename = file.path(opts$outdir, glue("{opts$prefix}_heatmap.png")))

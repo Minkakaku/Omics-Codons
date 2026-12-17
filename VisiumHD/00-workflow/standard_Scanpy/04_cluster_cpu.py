@@ -43,14 +43,14 @@ table = pd.DataFrame({"PC": np.arange(1, len(variance) + 1), "variance_ratio": v
 table["selected_pc"] = selected
 out_dir = Path(out_dir)
 out_dir.mkdir(parents=True, exist_ok=True)
-table.to_csv(out_dir / "pca_variance_and_selected_pc.tsv", sep="\t", index=False)
+table.to_csv(out_dir / "PCA_variance_and_selected_PC.tsv", sep="\t", index=False)
 fig, ax = plt.subplots(figsize=(6, 4))
 ax.plot(table["PC"], table["variance_ratio"], marker="o", markersize=3)
 ax.axvline(selected, linestyle="--", color="#E64B35", label=f"PC = {selected}")
 ax.set(xlabel="Principal component", ylabel="Variance ratio", title="Automatic PCA knee")
 ax.legend(frameon=False)
 ax.grid(False)
-save_figure(out_dir / "pca_automatic_knee", fig)
+save_figure(out_dir / "PCA_automatic_knee", fig)
 
 use_rep = "X_pca"
 if use_harmony and batch_key in adata.obs and adata.obs[batch_key].nunique() > 1:

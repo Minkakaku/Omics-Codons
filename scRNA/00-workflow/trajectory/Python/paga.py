@@ -36,7 +36,7 @@ def run_paga(
     object_path = (
         Path(object_out).expanduser().resolve()
         if object_out
-        else output / "paga.h5ad"
+        else output / "PAGA.h5ad"
     )
     output.mkdir(parents=True, exist_ok=True)
     object_path.parent.mkdir(parents=True, exist_ok=True)
@@ -59,7 +59,7 @@ def run_paga(
     sc.tl.paga(adata, groups=groupby)
 
     sc.pl.paga(adata, color=groupby, threshold=threshold, show=False)
-    save_current_figure(output / "paga_graph")
+    save_current_figure(output / "PAGA_graph")
     sc.pl.paga_compare(
         adata,
         color=groupby,
@@ -68,12 +68,12 @@ def run_paga(
         edge_width_scale=0.4,
         show=False,
     )
-    save_current_figure(output / "paga_compare", width=12, height=6)
+    save_current_figure(output / "PAGA_compare", width=12, height=6)
 
     categories = adata.obs[groupby].cat.categories
     connectivities = adata.uns["paga"]["connectivities"].toarray()
     pd.DataFrame(connectivities, index=categories, columns=categories).to_csv(
-        output / "paga_connectivities.csv",
+        output / "PAGA_connectivities.csv",
         index=True,
         index_label=groupby,
     )
@@ -89,12 +89,12 @@ def run_paga(
         sc.tl.diffmap(adata)
         sc.tl.dpt(adata)
         adata.obs[[groupby, "dpt_pseudotime"]].reset_index(names="cell").to_csv(
-            output / "paga_dpt_pseudotime.csv",
+            output / "PAGA_DPT_pseudotime.csv",
             index=False,
         )
         if "X_umap" in adata.obsm:
             sc.pl.umap(adata, color="dpt_pseudotime", show=False)
-            save_current_figure(output / "paga_dpt_pseudotime")
+            save_current_figure(output / "PAGA_DPT_pseudotime")
 
     adata.write_h5ad(object_path)
     (output / "README_results_CN.md").write_text(

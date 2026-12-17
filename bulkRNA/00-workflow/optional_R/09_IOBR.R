@@ -85,7 +85,7 @@ run_tme_deconvolution <- function(config = load_config()) {
     )
     results[[method]] <- deconv
 
-    output_path <- file.path(output_dir, paste0("tme_deconvolution_", method, ".tsv"))
+    output_path <- file.path(output_dir, paste0("TME_deconvolution_", method, ".tsv"))
     write.table(
       deconv,
       file = output_path,
@@ -95,7 +95,7 @@ run_tme_deconvolution <- function(config = load_config()) {
     )
   }
 
-  saveRDS(results, file = file.path(output_dir, "tme_deconvolution_all_methods.rds"))
+  saveRDS(results, file = file.path(output_dir, "TME_deconvolution_all_methods.rds"))
 
   results
 }

@@ -78,7 +78,7 @@ if (opts$database == "KEGG") {
 
 # Output
 write.table( abundance_annotated,
-            file=file.path(opts$outdir, glue("all.{opts$database}.abundance.xls")),
+            file=file.path(opts$outdir, glue("All_{opts$database}_abundance.xls")),
             row.names = FALSE,
             col.names = TRUE,
             quote = FALSE,

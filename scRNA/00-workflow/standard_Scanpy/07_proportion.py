@@ -15,13 +15,13 @@ def plot_proportions(adata, out_dir=result_dirs["proportion"]):
     out_dir.mkdir(parents=True, exist_ok=True)
     for field in ["sample", "group"]:
         counts = pd.crosstab(adata.obs[field], adata.obs["cell_type"])
-        table, long = summarize_composition(counts, out_dir / f"celltype_proportion_{field}_roe", "cell_type")
+        table, long = summarize_composition(counts, out_dir / f"Celltype_proportion_by_{field}_ROE", "cell_type")
         if field == "sample":
             groups = adata.obs[["sample", "group"]].drop_duplicates("sample")
             by_sample = long.merge(groups, on="sample", how="left")
-            by_sample.to_csv(out_dir / "celltype_proportion_by_sample.csv", index=False)
+            by_sample.to_csv(out_dir / "Celltype_proportion_by_sample.csv", index=False)
         else:
-            long.to_csv(out_dir / "celltype_proportion_group.csv", index=False)
+            long.to_csv(out_dir / "Celltype_proportion_by_group.csv", index=False)
 
         type_colors = adata.uns["cell_type_colors"]
         type_palette = dict(zip(adata.obs["cell_type"].cat.categories, type_colors))
@@ -46,7 +46,7 @@ def plot_proportions(adata, out_dir=result_dirs["proportion"]):
             title="Cell types",
             frameon=False,
         )
-        save_figure(out_dir / f"celltype_proportion_{field}", ax.figure)
+        save_figure(out_dir / f"Celltype_proportion_by_{field}", ax.figure)
 
     observed = by_sample["group"].drop_duplicates().tolist()
     if len(observed) != 2:
@@ -76,7 +76,7 @@ def plot_proportions(adata, out_dir=result_dirs["proportion"]):
                 )
         tests = pd.DataFrame(tests)
         if not tests.empty:
-            tests.to_csv(out_dir / "celltype_proportion_group_tests.csv", index=False)
+            tests.to_csv(out_dir / "Celltype_proportion_group_tests.csv", index=False)
 
         fig, ax = plt.subplots(
             figsize=(max(8, table["cell_type"].nunique() * 0.8), 6)
@@ -120,7 +120,7 @@ def plot_proportions(adata, out_dir=result_dirs["proportion"]):
         ax.tick_params(axis="x", rotation=75)
         ax.grid(False)
         ax.legend(title="", loc="upper left", bbox_to_anchor=(1.02, 1))
-        save_figure(out_dir / "celltype_proportion_group_comparison", fig)
+        save_figure(out_dir / "Celltype_proportion_group_comparison", fig)
 
 
 if __name__ == "__main__":

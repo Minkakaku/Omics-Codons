@@ -62,7 +62,7 @@ def data_qc(
         max_pct_counts_mt,
         min_complexity,
     )
-    candidates.to_csv(out_dir / "qc_threshold_candidates.tsv", sep="\t", index=False)
+    candidates.to_csv(out_dir / "QC_threshold_candidates.tsv", sep="\t", index=False)
     plot_qc_review(
         adata,
         out_dir,
@@ -73,7 +73,7 @@ def data_qc(
         candidate_quantile,
     )
     if cfg.get("export_full_metadata", False):
-        adata.obs.to_csv(out_dir / "all_bin_features_raw.tsv", sep="\t")
+        adata.obs.to_csv(out_dir / "All_bin_features_raw.tsv", sep="\t")
     summary = adata.obs.groupby(["sample", "group"], observed=True).agg(
         bins=("total_counts", "size"),
         median_counts=("total_counts", "median"),
@@ -82,7 +82,7 @@ def data_qc(
         median_pct_ribo=("pct_counts_ribo", "median"),
         median_complexity=("log10GenesPerUMI", "median"),
     )
-    summary.to_csv(out_dir / "qc_summary_by_sample.tsv", sep="\t")
+    summary.to_csv(out_dir / "QC_summary_by_sample.tsv", sep="\t")
     write_result_readme(
         out_dir,
         "01 Data QC",

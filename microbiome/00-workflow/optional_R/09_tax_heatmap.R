@@ -2,7 +2,7 @@ source("00-workflow/standard_R/00_setup.R")
 
 # R script to generate heatmap based on taxonomic/functional abundance matrix
 # by Yewei on 2024.1.4
-# Output: {opts$outdir}/top{opts$topn}.{opts$level}.heatmap.{png,pdf}
+# Output: {opts$outdir}/{opts$contrast}_{opts$level}_heatmap.{png,pdf}
 
 library(optparse)
 library(dplyr)
@@ -100,7 +100,7 @@ pheatmap::pheatmap(plot_df,
                    cluster_rows = nrow(plot_df)>1,
                    cluster_cols = opts$cluster_cols,
                    annotation_col = meta_df,
-                   filename = file.path(opts$outdir, glue("{opts$contrast}.{opts$level}.heatmap.pdf")))
+                   filename = file.path(opts$outdir, glue("{opts$contrast}_{opts$level}_heatmap.pdf")))
 pheatmap::pheatmap(plot_df,
                    color=colorRampPalette(diverging)(100),
                    annotation_colors=list(group=group_colors(meta_df$group)),
@@ -114,4 +114,4 @@ pheatmap::pheatmap(plot_df,
                    cluster_rows = nrow(plot_df)>1,
                    cluster_cols = opts$cluster_cols,
                    annotation_col = meta_df,
-                   filename = file.path(opts$outdir, glue("{opts$contrast}.{opts$level}.heatmap.png")))
+                   filename = file.path(opts$outdir, glue("{opts$contrast}_{opts$level}_heatmap.png")))

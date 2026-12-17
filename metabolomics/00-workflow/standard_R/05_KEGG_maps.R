@@ -48,21 +48,21 @@ pathway_color_plot=function(kegg.dir,kegg.data,out.dir){
 
 # KEGG pathway images
 if(workflow =="Metabolomics"){
-  files = list.files(path = result_dirs$differential, pattern = "Table 3a")
+  files = list.files(path = result_dirs$differential, pattern = "^Table_3a_.*[.]xls$")
   diff.list = lapply(files, function(x) fread(file.path(result_dirs$differential, x)))
-  names(diff.list) = gsub("Table 3a. Differentially abundant metabolites list of ","",gsub(".xls","", files))
+  names(diff.list) = sub("^Table_3a_differentially_abundant_metabolites_list_", "", tools::file_path_sans_ext(files))
 
-  files = list.files(path = result_dirs$enrichment,pattern = "Table 4a")
+  files = list.files(path = result_dirs$enrichment,pattern = "^Table_4a_.*[.]xls$")
   kegg.data = lapply(files, function(x) fread(file.path(result_dirs$enrichment, x)))
-  names(kegg.data) = gsub("Table 4a.KEGG Annotation of ","",gsub(".xls","", files))
+  names(kegg.data) = sub("^Table_4a_KEGG_annotation_", "", tools::file_path_sans_ext(files))
 
-  files = list.files(path = result_dirs$enrichment,pattern = "Table 4b")
+  files = list.files(path = result_dirs$enrichment,pattern = "^Table_4b_.*[.]xls$")
   kegg.enrich = lapply(files, function(x) fread(file.path(result_dirs$enrichment, x)))
-  names(kegg.enrich) = gsub("Table 4b.KEGG Enrichment of ","", gsub(".xls","",files))
+  names(kegg.enrich) = sub("^Table_4b_KEGG_enrichment_", "", tools::file_path_sans_ext(files))
 
-  files = list.files(path = result_dirs$enrichment,pattern = "Table 4c")
+  files = list.files(path = result_dirs$enrichment,pattern = "^Table_4c_.*[.]xls$")
   gsea.enrich = lapply(files, function(x) fread(file.path(result_dirs$enrichment, x)))
-  names(gsea.enrich) = gsub("Table 4c.MSEA Enrichment of ","", gsub(".xls","",files))
+  names(gsea.enrich) = sub("^Table_4c_MSEA_enrichment_", "", tools::file_path_sans_ext(files))
 
   temp.dir=result_dirs$maps
   dir.create(temp.dir,recursive=TRUE,showWarnings=FALSE)

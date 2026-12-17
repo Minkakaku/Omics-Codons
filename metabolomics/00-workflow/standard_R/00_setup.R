@@ -10,8 +10,8 @@ result_dirs <- list(
   maps = file.path("06-KEGG_pathway_image", cfg$workflow)
 )
 cfg$data_final_table <- file.path(result_dirs$identified,
-  if (cfg$workflow == "Metabolomics") "Table 1.2 MS identified metabolites detail_normalized.xls" else
-  "Table 1.2 MS identified lipids detail_normalized.xlsx")
+  if (cfg$workflow == "Metabolomics") "Table_1_2_MS_identified_metabolites_detail_normalized.xls" else
+  "Table_1_2_MS_identified_lipids_detail_normalized.xlsx")
 # 优先使用项目内的 KEGG 通路列表。联网时仅查询物种代码。
 pathway_ids <- function() {
   src <- cfg$pathway_list

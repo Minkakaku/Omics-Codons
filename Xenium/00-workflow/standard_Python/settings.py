@@ -79,7 +79,7 @@ def plot_qc_panel(adata, out_dir, prefix):
     )
     for ax in plt.gcf().get_axes():
         ax.grid(False)
-    save_figure(Path(out_dir) / f"{prefix}_nCount_nFeature_violin")
+    save_figure(Path(out_dir) / f"{prefix.capitalize()}_nCount_nFeature_violin")
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 7))
     sc.pl.scatter(
@@ -104,7 +104,7 @@ def plot_qc_panel(adata, out_dir, prefix):
     for ax in axes:
         ax.grid(False)
     fig.tight_layout()
-    save_figure(Path(out_dir) / f"{prefix}_nCount_nFeature_scatter", fig)
+    save_figure(Path(out_dir) / f"{prefix.capitalize()}_nCount_nFeature_scatter", fig)
 
 
 def fields(adata):
@@ -131,7 +131,7 @@ def spatial_panels(adata, key, out_dir, suffix, size=1.5):
             continue
         fig, ax = plt.subplots(figsize=(8, 8))
         sq.pl.spatial_scatter(tmp, color=key, title=name, shape=None, size=size, img=False, ax=ax)
-        stem = f"{name}_spatial_{key}" if key.startswith("CNs_") else f"spatial_{name}_{suffix}"
+        stem = f"{name}_spatial_{key}" if key.startswith("CNs_") else f"Spatial_{name}_{suffix}"
         save_figure(out_dir / stem, fig)
 
 

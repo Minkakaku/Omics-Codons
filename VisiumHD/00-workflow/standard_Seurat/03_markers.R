@@ -37,7 +37,7 @@ obj <- readRDS(OBJECT_CLUSTERED)
 # 与 Seurat Visium HD 官方教程一致：完整 bins 分层抽样后找 marker。
 marker_obj <- prepare_visium_hd_marker_object(obj)
 markers <- find_visium_hd_markers(marker_obj)
-save_table(markers, file.path(MARKER_DIR, "all_markers.csv"))
+save_table(markers, file.path(MARKER_DIR, "All_markers.csv"))
 positive <- markers
 if (nrow(markers)) {
   positive <- markers |>
@@ -48,7 +48,7 @@ if (nrow(markers)) {
     dplyr::slice_head(n = 3L) |>
     dplyr::ungroup()
 }
-save_table(positive, file.path(MARKER_DIR, "top_markers.csv"))
+save_table(positive, file.path(MARKER_DIR, "Top_markers.csv"))
 marker_dotplots(marker_obj, positive, MARKERS$assay, MARKER_DIR, HONGF_NPG_SEQUENTIAL)
 
 # 首次运行 marker 后生成待填写的人工注释表。
@@ -72,8 +72,8 @@ save_results_note(
       "；logFC threshold = ",
       MARKERS$logfc_threshold, "。"
     ),
-    "- all_markers.csv 保存完整 marker 表。",
-    "- top_markers.csv 保存每群 Top 3。注释参考基因来自 config/annotation_markers.tsv，两张 DotPlot 附各自的基因清单和绘图表。",
+    "- All_markers.csv 保存完整 marker 表。",
+    "- Top_markers.csv 保存每群 Top 3。注释参考基因来自 config/annotation_markers.tsv，两张 DotPlot 附各自的基因清单和绘图表。",
     paste0(
       "- 根据 marker 编辑 ",
       ANNOTATION_PATH,

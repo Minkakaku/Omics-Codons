@@ -2,7 +2,7 @@ source("00-workflow/standard_R/00_setup.R")
 
 # R script to perform PCA, PCoA, NMDS analysis based on ASVs table (PCA) or beta diversity distance matrix (PCoA, NMDS)
 # by Yewei on 2024.4.15
-# Output: {opts$outdir}/{opts$contrast}.{opts$dist}.{png,pdf,xls}
+# Output: {opts$outdir}/{opts$prefix}_{analysis_type}.{png,pdf,xls}
 
 library(optparse)
 library(dplyr)
@@ -36,7 +36,7 @@ if (TRUE){
                 help="Output directory [default %default]"),
     make_option(c("-t", "--type"), type="character", default="PCA",
                 help="Analysis type (PCA, PCoA, NMDS) [default %default]"),
-    make_option(c("-p", "--prefix"), type="character", default="output",
+    make_option(c("-p", "--prefix"), type="character", default="Output",
                 help="Output file name prefix [default %default]"),
     make_option(c("-e", "--ellipse"), type="logical", action="store_true", default=FALSE,
                 help="Add ellipse in PCA plot [default %default]"),
@@ -465,17 +465,17 @@ if (tolower(opts$type) == "pca") {
 
 # Output
 write.table(output_df,
-            file=file.path(opts$outdir, glue("{opts$prefix}.{analysis_type}.xls")),
+            file=file.path(opts$outdir, glue("{opts$prefix}_{analysis_type}.xls")),
             row.names = FALSE,
             col.names = TRUE,
             quote = FALSE,
             sep = "\t")
-ggsave(filename = file.path(opts$outdir, glue("{opts$prefix}.{analysis_type}.png")),
+ggsave(filename = file.path(opts$outdir, glue("{opts$prefix}_{analysis_type}.png")),
        device = "png",
        plot = output_p,
        width = 10,
        height = 8)
-ggsave(filename = file.path(opts$outdir, glue("{opts$prefix}.{analysis_type}.pdf")),
+ggsave(filename = file.path(opts$outdir, glue("{opts$prefix}_{analysis_type}.pdf")),
        device = "pdf",
        plot = output_p,
        width = 10,

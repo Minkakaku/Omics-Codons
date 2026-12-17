@@ -14,7 +14,7 @@ def marker_dotplots(adata, cluster_key, positive, out_dir, *, logfc=False):
            .drop_duplicates(["cluster", "gene"]).groupby("cluster", observed=True).head(3))
     top = top.sort_values("cluster", key=lambda s: s.map(dict(zip(order, range(len(order))))), kind="stable")
     by_cluster = top.groupby("cluster", observed=True, sort=False)["gene"].agg(list).to_dict()
-    draw_panel(adata, cluster_key, by_cluster, out_dir / "dotplot_top3_marker_gene", ranked=True, logfc=logfc)
+    draw_panel(adata, cluster_key, by_cluster, out_dir / "DotPlot_Top3_markers", ranked=True, logfc=logfc)
 
     panel = pd.read_csv(Path("config/annotation_markers.tsv"), sep="\t", dtype=str, keep_default_na=False)
     if panel.empty:
@@ -23,7 +23,7 @@ def marker_dotplots(adata, cluster_key, positive, out_dir, *, logfc=False):
     if panel["label"].duplicated().any() or panel["label"].str.strip().eq("").any():
         raise ValueError("annotation_markers.tsv 需要非空且唯一的 label")
     reference = dict(zip(panel["label"], panel["genes"].str.split(";")))
-    draw_panel(adata, cluster_key, reference, out_dir / "dotplot_annotation_markers")
+    draw_panel(adata, cluster_key, reference, out_dir / "DotPlot_annotation_markers")
 
 
 def draw_panel(adata, cluster_key, groups, stem, *, ranked=False, logfc=False):

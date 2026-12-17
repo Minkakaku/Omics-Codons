@@ -16,7 +16,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--online", choices=("human", "mouse"), help="将 marker 基因列表发送给 Enrichr")
 args = parser.parse_args()
 folder = results / "04-Marker_gene_analysis"
-markers = pd.read_table(folder / "all_cluster_positive_markers.tsv", dtype={"cluster": str})
+markers = pd.read_table(folder / "All_cluster_positive_markers.tsv", dtype={"cluster": str})
 out = folder / "GO"
 if args.online:
     organism = args.online.title()
@@ -36,7 +36,7 @@ for cluster, frame in markers.groupby("cluster", sort=False):
     genes = frame["names"].dropna().unique().tolist()
     target = out / f"cluster_{safe_label(cluster)}"
     target.mkdir(exist_ok=True)
-    pd.Series(genes, name="gene").to_csv(target / "genes.tsv", index=False, sep="\t")
+    pd.Series(genes, name="gene").to_csv(target / "Genes.tsv", index=False, sep="\t")
     if args.online:
         analysis = gp.enrichr(gene_list=genes, gene_sets=list(libraries), organism=organism,
                               background=background, outdir=None, no_plot=True, cutoff=0.05)
@@ -51,11 +51,11 @@ for cluster, frame in markers.groupby("cluster", sort=False):
                                  outdir=None, no_plot=True, cutoff=0.05)
             tables.append(analysis.results.drop(columns="Gene_set", errors="ignore").assign(GO=go))
         table = pd.concat(tables, ignore_index=True) if tables else pd.DataFrame(columns=["GO", "Term", "Adjusted P-value"])
-    table.to_csv(target / "enrichment.tsv", sep="\t", index=False)
+    table.to_csv(target / "Enrichment.tsv", sep="\t", index=False)
     sig = table[table["Adjusted P-value"] < 0.05]
     summary.append((cluster, len(genes), len(table), len(sig)))
     top = sig.sort_values(["GO", "Adjusted P-value"]).groupby("GO").head(5)
-    top.to_csv(target / "barplot.tsv", sep="\t", index=False)
+    top.to_csv(target / "Barplot.tsv", sep="\t", index=False)
     if top.empty:
         continue
     colors = dict(zip(libraries.values(), NPG_COLORS))
@@ -66,6 +66,6 @@ for cluster, frame in markers.groupby("cluster", sort=False):
     ax.invert_yaxis()
     ax.set(xlabel="−log₁₀(adjusted P)", title=f"GO enrichment · Cluster {cluster}")
     ax.spines[["top", "right"]].set_visible(False)
-    save_figure(target / "GO_Enrichment", fig, dpi=300)
+    save_figure(target / "GO_enrichment", fig, dpi=300)
 pd.DataFrame(summary, columns=["cluster", "markers", "tested", "significant"]).to_csv(
-    out / "clusters.tsv", sep="\t", index=False)
+    out / "Clusters.tsv", sep="\t", index=False)

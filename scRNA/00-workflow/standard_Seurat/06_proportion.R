@@ -6,7 +6,7 @@ dir.create(proportion_dir, recursive = TRUE, showWarnings = FALSE)
 sc <- sample_groups(qs_read(file.path(objects, "04.sc_annotated.qs2")))
 meta <- sc[[]]
 colors <- sc@misc$cell_type_colors
-prefix <- file.path(proportion_dir, "sc_proportion")
+prefix <- file.path(proportion_dir, "Seurat_proportion")
 
 comparisons <- list(c("CON", "EXP"))  # 可继续添加比较，list() 表示只画全体
 make_sankey <- TRUE

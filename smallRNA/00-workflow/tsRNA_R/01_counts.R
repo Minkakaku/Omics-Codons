@@ -28,11 +28,11 @@ stopifnot(is.numeric(mat),all(is.finite(mat)),all(mat>=0),all(mat==round(mat)),a
 mat <- mat[rowSums(mat)>0,,drop=FALSE]
 saveRDS(mat, "00-data/processed/01_counts.rds")
 write.table(data.frame(sequence=rownames(mat),mat,check.names=FALSE),
-            file.path(out,"counts.tsv"),sep="\t",row.names=FALSE,quote=FALSE)
+            file.path(out,"Counts.tsv"),sep="\t",row.names=FALSE,quote=FALSE)
 qc <- data.frame(Sample_ID=ids, Group=samples$Group, reads=colSums(mat),
                  observed=colSums(mat>0))
-write.table(qc,file.path(out,"sample_qc.tsv"),sep="\t",row.names=FALSE,quote=FALSE)
+write.table(qc,file.path(out,"Sample_QC.tsv"),sep="\t",row.names=FALSE,quote=FALSE)
 library(ggplot2)
 p <- ggplot(qc,aes(Sample_ID,reads,fill=Group))+geom_col()+theme_classic()+
   scale_fill_manual(values=group_colors(qc$Group))+theme(axis.text.x=element_text(angle=45,hjust=1))
-save_pair(p,file.path(out,"reads"))
+save_pair(p,file.path(out,"Reads"))

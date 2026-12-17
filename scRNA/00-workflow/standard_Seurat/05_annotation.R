@@ -18,7 +18,7 @@ if (length(remove_clusters)) {
   sc$global_cluster_before_annotation_cleanup <- as.character(sc$seurat_clusters)
   summary <- as.data.frame(table(as.character(sc$seurat_clusters[removed])))
   names(summary) <- c("removed_cluster", "cell_count")
-  write.csv(summary, file.path(annotation_dir, "global_removed_clusters.csv"), row.names = FALSE)
+  write.csv(summary, file.path(annotation_dir, "Global_removed_clusters.csv"), row.names = FALSE)
   sc <- sc[, !removed]
   sc$seurat_clusters <- factor(sc$seurat_clusters)
 }
@@ -50,7 +50,7 @@ if (length(remove_clusters) && rerun_neighbors_clusters) {
   used$cluster <- sc$global_cluster_before_annotation_cleanup
 }
 counts <- dplyr::count(used, dplyr::across(dplyr::everything()), name = "cells")
-write.csv(counts, file.path(annotation_dir, "cluster_celltype_mapping.csv"), row.names = FALSE)
+write.csv(counts, file.path(annotation_dir, "Cluster_celltype_mapping.csv"), row.names = FALSE)
 p <- DimPlot(sc, reduction = "umap", group.by = "cell_type", cols = colors, label = TRUE, repel = TRUE)
 save_plot(p + coord_fixed(), file.path(annotation_dir, "UMAP_by_celltype"), 12, 9, file.path(annotation_dir, "UMAP_cell_type"))
 for (field in c("sample", "group")) {

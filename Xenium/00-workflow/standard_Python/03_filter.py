@@ -34,7 +34,7 @@ del objects
 before = adata_qc.obs["sample"].value_counts()
 after = adata.obs["sample"].value_counts().reindex(before.index, fill_value=0)
 pd.DataFrame({"before": before, "after": after, "retained_fraction": after / before}).to_csv(
-    out_dir / "cell_retention_by_sample.tsv", sep="\t"
+    out_dir / "Cell_retention_by_sample.tsv", sep="\t"
 )
 for key in ("sample", "group"):
     adata.obs[key] = pd.Categorical(adata.obs[key]).remove_unused_categories()
@@ -42,7 +42,7 @@ for key in ("sample", "group"):
         adata_qc.obs[key].cat.categories.get_indexer(adata.obs[key].cat.categories)
     ]
 plot_qc_panel(adata, out_dir, "filtered")
-adata.obs.to_csv(out_dir / "all_cell_features_filtered.tsv", sep="\t")
+adata.obs.to_csv(out_dir / "All_cell_features_filtered.tsv", sep="\t")
 
 for sample in adata.obs["sample"].drop_duplicates():
     sample_dir = out_dir / str(sample)
@@ -50,6 +50,6 @@ for sample in adata.obs["sample"].drop_duplicates():
     tmp = adata[adata.obs["sample"] == sample].copy()
     plot_qc_panel(tmp, sample_dir, "filtered")
     if export_sample_qc:
-        tmp.obs.to_csv(sample_dir / "all_cell_features_filtered.tsv", sep="\t")
+        tmp.obs.to_csv(sample_dir / "All_cell_features_filtered.tsv", sep="\t")
 
 adata.write_h5ad(processed / "02_adata_filtered.h5ad")

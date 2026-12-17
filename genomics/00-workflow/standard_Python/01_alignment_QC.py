@@ -19,9 +19,9 @@ with open("config/samples.tsv", encoding="utf-8-sig", newline="") as sheet:
 if not rows or len({row[0] for row in rows}) != len(rows) or any(not row[0] for row in rows):
     raise ValueError("请填写 config/samples.tsv，每个样本一行，sample_id 不可为空或重复")
 
-with (out / "alignment.tsv").open("w", encoding="utf-8", newline="") as dest:
+with (out / "Alignment.tsv").open("w", encoding="utf-8", newline="") as dest:
     csv.writer(dest, delimiter="\t", lineterminator="\n").writerows([columns, *rows])
-with (out / "alignment.html").open("w", encoding="utf-8") as report:
+with (out / "Alignment.html").open("w", encoding="utf-8") as report:
     report.write('<!doctype html><meta charset="utf-8"><title>BAM QC</title>')
     report.write("<style>body{font:16px sans-serif}th,td{padding:.6em}th{background:#3C5488;color:white}</style>")
     report.write("<h1>BAM 比对记录统计</h1><table><tr>")

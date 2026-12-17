@@ -171,7 +171,7 @@ run_workflow <- function(
   deg <- read.csv(input_csv, check.names = FALSE)
   resources <- species_resources(species)
   mapping <- map_symbols(deg[[gene_col]], resources$orgdb)
-  write.csv(mapping, file.path(output_dir, "gene_symbol_to_entrez_mapping.csv"), row.names = FALSE)
+  write.csv(mapping, file.path(output_dir, "Gene_symbol_to_Entrez_mapping.csv"), row.names = FALSE)
 
   ora <- run_ora(deg, mapping, resources, gene_col, logfc_col, padj_col, padj_cutoff, logfc_cutoff)
   save_ora_tables(ora, output_dir)

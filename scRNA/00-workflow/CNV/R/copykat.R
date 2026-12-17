@@ -87,7 +87,7 @@ run_one_sample <- function(
   prediction$sample <- sample_name
   prediction$copykat_prediction <- prediction[[pred_column]]
   if (export_sample_tables) {
-    write.csv(prediction, file.path(sample_dir, "copykat_predictions.csv"), row.names = FALSE)
+    write.csv(prediction, file.path(sample_dir, "CopyKAT_predictions.csv"), row.names = FALSE)
   }
   list(result = result, prediction = prediction)
 }
@@ -134,7 +134,7 @@ run_copykat <- function(
     )
   })
   prediction <- do.call(rbind, lapply(runs, `[[`, "prediction"))
-  write.csv(prediction, file.path(output_dir, "copykat_predictions_all_samples.csv"), row.names = FALSE)
+  write.csv(prediction, file.path(output_dir, "CopyKAT_predictions_all_samples.csv"), row.names = FALSE)
 
   obj$copykat_prediction <- prediction$copykat_prediction[match(colnames(obj), prediction$cell)]
   saveRDS(obj, file.path(object_dir, "copykat_annotated.rds"))
@@ -147,7 +147,7 @@ run_copykat <- function(
       raster = FALSE,
       cols = c(aneuploid = "#E64B35", diploid = "#4DBBD5", "not.defined" = "#C8C8C8")
     ) + ggplot2::coord_fixed()
-    save_plot(plot, file.path(output_dir, "UMAP_copykat_prediction"))
+    save_plot(plot, file.path(output_dir, "UMAP_CopyKAT_prediction"))
   }
 
   writeLines(

@@ -186,7 +186,7 @@ fit_and_save_cox <- function(df, time_col, event_col, feature_terms, prefix, out
   uni_fit <- tryCatch(survival::coxph(uni_formula, data = sub_df), error = function(e) NULL)
   if (!is.null(uni_fit)) {
     uni_tbl <- extract_cox_result_table(uni_fit)
-    readr::write_csv(uni_tbl, file.path(outdir, "tables", paste0("cox_", prefix, "_univariate.csv")))
+    readr::write_csv(uni_tbl, file.path(outdir, "tables", paste0("Cox_", prefix, "_univariate.csv")))
     save_cox_forest_plot(
       uni_tbl,
       file.path(outdir, "figures", paste0("Forest_", prefix, "_univariate.pdf")),
@@ -194,7 +194,7 @@ fit_and_save_cox <- function(df, time_col, event_col, feature_terms, prefix, out
     )
     zph_uni <- tryCatch(survival::cox.zph(uni_fit), error = function(e) NULL)
     if (!is.null(zph_uni)) {
-      capture.output(zph_uni, file = file.path(outdir, "tables", paste0("cox_", prefix, "_PHtest.txt")))
+      capture.output(zph_uni, file = file.path(outdir, "tables", paste0("Cox_", prefix, "_PH_test.txt")))
     }
   }
 
@@ -215,7 +215,7 @@ fit_and_save_cox <- function(df, time_col, event_col, feature_terms, prefix, out
     multi_fit <- tryCatch(survival::coxph(multi_formula, data = sub_df), error = function(e) NULL)
     if (!is.null(multi_fit)) {
       multi_tbl <- extract_cox_result_table(multi_fit)
-      readr::write_csv(multi_tbl, file.path(outdir, "tables", paste0("cox_", prefix, "_multivariate.csv")))
+      readr::write_csv(multi_tbl, file.path(outdir, "tables", paste0("Cox_", prefix, "_multivariate.csv")))
       save_cox_forest_plot(
         multi_tbl,
         file.path(outdir, "figures", paste0("Forest_", prefix, "_multivariate.pdf")),
@@ -335,7 +335,7 @@ run_clinical_association_user_style <- function(ann_df, features, outdir) {
 
   out_df <- do.call(rbind, out_list)
   if (!is.null(out_df) && nrow(out_df) > 0L) {
-    readr::write_csv(out_df, file.path(outdir, "tables", "clinical_associations.csv"))
+    readr::write_csv(out_df, file.path(outdir, "tables", "Clinical_associations.csv"))
   }
 }
 
@@ -367,8 +367,8 @@ run_panorg_pipeline_user_style <- function(bundle, cohort_row) {
   cluster_label <- rename_clusters(cluster_raw, panoscore)
   ann_df <- build_annotation_df(bundle, panoscore, cluster_label)
 
-  readr::write_csv(ann_df, file.path(outdir, "tables", "sample_annotations.csv"))
-  saveRDS(cluster_raw, file.path(outdir, "rds", "consensus_cluster_k2.rds"))
+  readr::write_csv(ann_df, file.path(outdir, "tables", "Sample_annotations.csv"))
+  saveRDS(cluster_raw, file.path(outdir, "rds", "Consensus_cluster_k2.rds"))
 
   plot_signature_heatmap_user_style(sig_expr, ann_df, file.path(outdir, "figures", "PANoRG_heatmap.pdf"))
   plot_pca_user_style(sig_expr, ann_df, file.path(outdir, "figures", "PCA_cluster.pdf"))
@@ -398,7 +398,7 @@ cohort_cfg <- readr::read_csv(project_path("config/TCGA", "tcga_cohorts.csv"), s
 for (i in seq_len(nrow(cohort_cfg))) {
   cohort_row <- as.list(cohort_cfg[i, , drop = FALSE])
   message("Running analysis for ", cohort_row$cohort_id, " ...")
-  bundle_file <- project_path("10-TCGA", cohort_row$cohort_id, "rds", "tcga_bundle.rds")
+  bundle_file <- project_path("10-TCGA", cohort_row$cohort_id, "rds", "TCGA_bundle.rds")
   if (!file.exists(bundle_file)) {
     stop("Missing bundle file: ", bundle_file, ". Please run 00-workflow/TCGA_R/01_download.R first.")
   }

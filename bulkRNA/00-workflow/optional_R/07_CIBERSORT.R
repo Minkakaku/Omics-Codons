@@ -184,7 +184,7 @@ if (!is.null(mark_matrix_file)) {
 
 mixture_df <- read_gene_matrix(mixture_file)
 
-raw_output_file <- file.path(out_dir, "CIBERSORT-Results.txt")
+raw_output_file <- file.path(out_dir, "CIBERSORT_results.txt")
 result_matrix <- run_cibersort_matrix(
   signature_matrix = signature_df,
   mixture_matrix = mixture_df,
@@ -193,14 +193,14 @@ result_matrix <- run_cibersort_matrix(
   output_file = raw_output_file
 )
 
-save(result_matrix, file = file.path(out_dir, "cibersort_output_obj.Rdata"))
+save(result_matrix, file = file.path(out_dir, "CIBERSORT_output_obj.rdata"))
 
 result_df <- as.data.frame(result_matrix, check.names = FALSE)
 result_df <- tibble::rownames_to_column(result_df, "Mixture")
 
 write.table(
   result_df,
-  file.path(out_dir, "cibersort_result_full.tsv"),
+  file.path(out_dir, "CIBERSORT_result_full.tsv"),
   sep = "\t",
   quote = FALSE,
   row.names = FALSE
@@ -223,7 +223,7 @@ filtered_df <- cbind(Mixture = rownames(filtered_df), filtered_df)
 
 write.table(
   filtered_df,
-  file.path(out_dir, "cibersort_result_matrix.tsv"),
+  file.path(out_dir, "CIBERSORT_result_matrix.tsv"),
   sep = "\t",
   quote = FALSE,
   row.names = FALSE

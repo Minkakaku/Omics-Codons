@@ -8,7 +8,7 @@ for (i in seq_len(nrow(pairs))) {
   input <- file.path("02-Differential", method, label)
   out <- file.path("03-Plots", method, label)
   dir.create(out, recursive = TRUE, showWarnings = FALSE)
-  table <- read.delim(file.path(input, "all_results.tsv"), check.names = FALSE)
+  table <- read.delim(file.path(input, "All_results.tsv"), check.names = FALSE)
   table$fc <- if (method == "deseq2") table$log2FoldChange else table$logFC
   table$q <- switch(method, deseq2 = table$padj, edger = table$FDR, limma = table$adj.P.Val)
   table <- table[is.finite(table$fc) & is.finite(table$q), ]
@@ -20,8 +20,8 @@ for (i in seq_len(nrow(pairs))) {
     geom_vline(xintercept = c(-1, 1) * cfg$log2fc, linetype = 2) +
     geom_hline(yintercept = -log10(cfg$padj), linetype = 2) +
     labs(x = "log2 fold change", y = "-log10 adjusted p", title = label)
-  save_pair(p, file.path(out, "volcano"))
-  counts <- read_counts_matrix(file.path(input, "counts_matrix.filtered.tsv"), "gene_id")
+  save_pair(p, file.path(out, "Volcano"))
+  counts <- read_counts_matrix(file.path(input, "Counts_matrix_filtered.tsv"), "gene_id")
   storage.mode(counts) <- "numeric"
   x <- calc_log2_cpm(counts)
   table$mean <- rowMeans(x)[as.character(table$gene_id)]
@@ -35,6 +35,6 @@ for (i in seq_len(nrow(pairs))) {
   if (nrow(mat)) {
     hm <- pheatmap::pheatmap(mat, scale = "row", cluster_rows = nrow(mat) > 1,
                             color = colorRampPalette(diverging)(101), silent = TRUE)
-    save_pair(hm$gtable, file.path(out, "top_genes"), 8, max(5, nrow(mat) * 0.2))
+    save_pair(hm$gtable, file.path(out, "Top_genes"), 8, max(5, nrow(mat) * 0.2))
   }
 }

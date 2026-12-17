@@ -274,23 +274,23 @@ output_test_df <- output_list$test_df
 output_p <- output_list$p
 
 write.table(output_abundance_df,
-            file=file.path(opts$outdir, glue("{opts$contrast}.{db_name}.abundance.xls")),
+            file=file.path(opts$outdir, glue("{opts$contrast}_{db_name}_abundance.xls")),
             row.names = FALSE,
             col.names = TRUE,
             quote = FALSE,
             sep = "\t")
 
 write.table(output_test_df,
-            file=file.path(opts$outdir, glue("{opts$contrast}.{db_name}.significant.xls")),
+            file=file.path(opts$outdir, glue("{opts$contrast}_{db_name}_significant.xls")),
             row.names = FALSE,
             col.names = TRUE,
             quote = FALSE,
             sep = "\t")
 
-pdf(glue("{opts$outdir}/{opts$contrast}.{db_name}.significant.pdf"), height=10, width=20)
+pdf(glue("{opts$outdir}/{opts$contrast}_{db_name}_significant.pdf"), height=10, width=20)
 output_p
 dev.off()
 
-png(glue("{opts$outdir}/{opts$contrast}.{db_name}.significant.png"), height=1000, width=2000, res=100)
+png(glue("{opts$outdir}/{opts$contrast}_{db_name}_significant.png"), height=1000, width=2000, res=100)
 output_p
 dev.off()

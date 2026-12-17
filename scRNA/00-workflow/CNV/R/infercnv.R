@@ -53,7 +53,7 @@ run_infercnv <- function(
     stop("以下 reference 不在注释列中：", paste(missing_reference, collapse = ", "))
   }
 
-  annotation_file <- file.path(output_dir, "infercnv_cell_annotations.tsv")
+  annotation_file <- file.path(output_dir, "inferCNV_cell_annotations.tsv")
   write.table(
     annotations,
     annotation_file,
@@ -64,7 +64,7 @@ run_infercnv <- function(
   )
   cell_counts <- as.data.frame(table(annotations$cell_type), stringsAsFactors = FALSE)
   colnames(cell_counts) <- c("cell_type", "n_cells")
-  write.csv(cell_counts, file.path(output_dir, "infercnv_input_cell_counts.csv"), row.names = FALSE)
+  write.csv(cell_counts, file.path(output_dir, "inferCNV_input_cell_counts.csv"), row.names = FALSE)
 
   # gene_order.tsv 通常为 gene、chromosome、start、end 四列且无表头；必须与 counts 行名一致。
   infer_obj <- infercnv::CreateInfercnvObject(

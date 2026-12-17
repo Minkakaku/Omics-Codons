@@ -130,18 +130,18 @@ save_rctd_outputs <- function(rctd_output) {
   assignments$cell_id <- rownames(assignments)
   save_table(
     assignments,
-    file.path(RCTD_DIR, "rctd_assignments.csv")
+    file.path(RCTD_DIR, "RCTD_assignments.csv")
   )
   save_table(
     rctd_output$weights,
-    file.path(RCTD_DIR, "rctd_weights.csv")
+    file.path(RCTD_DIR, "RCTD_weights.csv")
   )
 
   save_spatial_annotation_plots(
     rctd_output$object,
     group_by = "first_type",
     output_dir = RCTD_DIR,
-    stem_prefix = "spatial_RCTD"
+    stem_prefix = "Spatial_RCTD"
   )
 
   save_results_note(
@@ -158,9 +158,9 @@ save_rctd_outputs <- function(rctd_output) {
         "- UMI_min = ", RCTD$umi_min,
         "；doublet_mode = ", RCTD$doublet_mode, "。"
       ),
-      "- rctd_assignments.csv 保存每个 bin 的主要类型判断。",
+      "- RCTD_assignments.csv 保存每个 bin 的主要类型判断。",
       paste0(
-        "- rctd_weights.csv 为长表：cell_type 是细胞类型，",
+        "- RCTD_weights.csv 为长表：cell_type 是细胞类型，",
         "component 区分全类型权重或 doublet 第一/第二候选。"
       ),
       "- RCTD 结果依赖参考对象的细胞类型完整性和测序平台差异。"

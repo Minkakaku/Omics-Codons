@@ -32,7 +32,7 @@ alpha_name_list <- c("Observed Features", "ACE Index", "Chao1 Index", "Simpson I
 # Sample-level data
 sample_data_df <- alpha_merged_df[alpha_merged_df$sample %in% meta_df$sample,]
 write.table(sample_data_df,
-            file=file.path(out,"sample_data.tsv"),
+            file=file.path(out,"Sample_data.tsv"),
             row.names=FALSE, col.names = TRUE, quote = FALSE, sep = "\t")
 
 # Group-level data
@@ -54,7 +54,7 @@ group_data_df <- merge(alpha_merged_df, meta_df, by="sample", all.y=TRUE) %>%
             faith_pd_mean=mean(faith_pd),
             faith_pd_stderr=sd(faith_pd)/sqrt(n()))
 write.table(group_data_df,
-            file=file.path(out,"group_data.tsv"),
+            file=file.path(out,"Group_data.tsv"),
             row.names=FALSE, col.names = TRUE, quote = FALSE, sep = "\t")
 
 # Perform t-test
@@ -74,7 +74,7 @@ for (alpha in alpha_index_list) {
   }
 }
 if (exists("test_output_df")) write.table(test_output_df,
-            file=file.path(out,"test_p.tsv"),
+            file=file.path(out,"Test_p.tsv"),
             row.names=FALSE, col.names = TRUE, quote = FALSE, sep = "\t")
 
 # Boxplot
@@ -144,13 +144,13 @@ get_palette <- npg_colors
                          size = 4)
   }
 
-  outdir <- dirname(file.path(out,"boxplot.png")[1])
-  ggsave(filename = glue("{outdir}/{contrast}.{alpha}.boxplot.png"),
+  outdir <- dirname(file.path(out,"Boxplot.png")[1])
+  ggsave(filename = glue("{outdir}/{contrast}_{alpha}_boxplot.png"),
          device = "png",
          plot = p_boxplot,
          width = 10,
          height = 9)
-  ggsave(filename = glue("{outdir}/{contrast}.{alpha}.boxplot.pdf"),
+  ggsave(filename = glue("{outdir}/{contrast}_{alpha}_boxplot.pdf"),
          device = "pdf",
          plot = p_boxplot,
          width = 10,

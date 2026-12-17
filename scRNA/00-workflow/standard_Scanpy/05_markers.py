@@ -20,7 +20,7 @@ sc.tl.rank_genes_groups(
 )
 sc.pl.rank_genes_groups(adata, n_genes=25, sharey=False, show=False)
 save_figure(
-    out_dir / "rank_genes_groups",
+    out_dir / "Rank_genes_groups",
     fig_size={"width": 20, "height": 12},
 )
 
@@ -37,7 +37,7 @@ for cluster in adata.obs["cluster"].cat.categories:
     ].copy()
     if export_cluster_markers:
         cluster_dir.mkdir(parents=True, exist_ok=True)
-        markers.to_csv(cluster_dir / "differentially_expressed_genes.csv", index=False)
+        markers.to_csv(cluster_dir / "Differentially_expressed_genes.csv", index=False)
     markers["cluster"] = str(cluster)
     all_diff.append(markers)
 
@@ -51,11 +51,11 @@ for cluster in adata.obs["cluster"].cat.categories:
             size=0,
             show=False,
         )
-        save_figure(cluster_dir / "top_5_genes_violin")
+        save_figure(cluster_dir / "Top5_genes_violin")
 
 all_markers = pd.concat(all_diff, ignore_index=True)
 all_markers = all_markers.rename(columns={"names": "Symbol"})
-all_markers.to_csv(out_dir / "all_cluster_marker.csv", index=False)
+all_markers.to_csv(out_dir / "All_cluster_markers.csv", index=False)
 
 # 保留已填写的标签。重新聚类后，请复核新旧 cluster 的对应关系。
 path = Path("config/celltype_annotation.tsv")
@@ -88,6 +88,6 @@ if has_ranked_genes:
         show=False,
     )
     save_figure(
-        out_dir / "heatmap_top10_marker_gene",
+        out_dir / "Heatmap_Top10_marker_genes",
         fig_size={"width": 26, "height": 20},
     )

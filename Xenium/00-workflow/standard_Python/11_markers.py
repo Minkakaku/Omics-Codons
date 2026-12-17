@@ -38,7 +38,7 @@ with rc_context({"figure.figsize": (6, 6)}):
         show=False,
     )
     fix_umap_axes(plt.gca(), xlim, ylim)
-    save_figure(out_dir / "umap_dimplot_cluster")
+    save_figure(out_dir / "UMAP_DimPlot_cluster")
 
 spatial_panels(adata, res, out_dir, "cluster")
 groups = adata.obs["group"].drop_duplicates().tolist()
@@ -59,14 +59,14 @@ if len(groups) > 1:
         )
     fix_umap_axes(axes, xlim, ylim)
     fig.tight_layout()
-    save_figure(out_dir / "umap_split_group_cluster", fig)
+    save_figure(out_dir / "UMAP_split_group_cluster", fig)
 
 counts = pd.crosstab(adata.obs["sample"], adata.obs[res])
-proportions, long = summarize_composition(counts, out_dir / "cluster_cell_proportion_roe", "cluster", "cells")
-long.to_csv(out_dir / "cluster_cell_proportion.tsv", sep="\t", index=False)
+proportions, long = summarize_composition(counts, out_dir / "Cluster_cell_proportion_ROE", "cluster", "cells")
+long.to_csv(out_dir / "Cluster_cell_proportion.tsv", sep="\t", index=False)
 umap = adata.obs[[key for key in ("sample", "fov", "group", res) if key in adata.obs]].copy()
 umap[["UMAP_1", "UMAP_2"]] = adata.obsm["X_umap"]
-umap.to_csv(out_dir / "data_umap.tsv", sep="\t")
+umap.to_csv(out_dir / "UMAP_coordinates.tsv", sep="\t")
 
 color_key = f"{res}_colors"
 cluster_colors = adata.uns[color_key]
@@ -84,7 +84,7 @@ ax.set_xlabel("")
 ax.set_ylabel("Cell proportion")
 ax.set_title("Cluster cell proportions")
 ax.legend(bbox_to_anchor=(1.02, 1), loc="upper left", ncol=2)
-save_figure(out_dir / "cluster_cell_proportion", ax.figure)
+save_figure(out_dir / "Cluster_cell_proportion", ax.figure)
 
 # 全基因 log 表达用于差异检验。按原阈值保留正向 marker。
 out_dir = results / "04-Marker_gene_analysis"
@@ -104,14 +104,14 @@ for cluster in adata.obs[res].cat.categories:
     if export_cluster_markers:
         cluster_dir = out_dir / f"cluster_{cluster}"
         cluster_dir.mkdir(parents=True, exist_ok=True)
-        markers.to_csv(cluster_dir / "differentially_expressed_genes.tsv", sep="\t", index=False)
+        markers.to_csv(cluster_dir / "Differentially_expressed_genes.tsv", sep="\t", index=False)
 
     markers["cluster"] = str(cluster)
     all_markers.append(markers)
 
 all_markers = pd.concat(all_markers, ignore_index=True)
 all_markers = all_markers.rename(columns={"names": "Symbol"})
-all_markers.to_csv(out_dir / "all_cluster_markers.tsv", sep="\t", index=False)
+all_markers.to_csv(out_dir / "All_cluster_markers.tsv", sep="\t", index=False)
 
 marker_dotplots(adata, res, all_markers.rename(columns={"Symbol": "gene"}), out_dir)
 

@@ -20,6 +20,7 @@ stopifnot(mode %in% c("full", "pca", "from_pca", "recluster", "batch_umap", "red
 
 cluster_file <- file.path(objects, "02.sc_global_clustered.qs2")
 route <- if (normalization == "SCT") "sct_global" else "normalize_global"
+plot_route <- sub("^sct", "SCT", sub("^normalize", "Normalize", route))
 step_obj <- file.path(objects, "stepwise")
 step_fig <- file.path(cluster_dir, "stepwise")
 pca_file <- file.path(step_obj, paste0(route, if (normalization == "SCT") "_01_integrate_pca.qs2" else "_01_preprocess_pca.qs2"))
@@ -99,7 +100,7 @@ if (mode %in% c("full", "recluster", "pca")) {
   if (mode == "pca") {
     dir.create(step_obj, recursive = TRUE, showWarnings = FALSE)
     dir.create(step_fig, recursive = TRUE, showWarnings = FALSE)
-    elbow_alias <- file.path(step_fig, paste0(route, "_PCA_elbow"))
+    elbow_alias <- file.path(step_fig, paste0(plot_route, "_PCA_elbow"))
     qs_save(sc, pca_file)
   }
   save_elbow(sc, cluster_dir, aliases = elbow_alias)
@@ -150,9 +151,9 @@ if (run_cluster) {
                  clustering_dims = dim_range, resolution = resolution, clusters = nrow(counts))
   if (reduction == "harmony") params$harmony_dims <- ncol(Embeddings(sc, "harmony"))
   write.csv(data.frame(parameter = names(params), value = unlist(params)),
-            file.path(cluster_dir, "clustering_parameters.csv"), row.names = FALSE)
-  write.csv(as.data.frame(counts), file.path(cluster_dir, "cluster_by_sample_counts.csv"), row.names = FALSE)
-  write.csv(coverage, file.path(cluster_dir, "cluster_sample_coverage.csv"), row.names = FALSE)
+            file.path(cluster_dir, "Clustering_parameters.csv"), row.names = FALSE)
+  write.csv(as.data.frame(counts), file.path(cluster_dir, "Cluster_by_sample_counts.csv"), row.names = FALSE)
+  write.csv(coverage, file.path(cluster_dir, "Cluster_sample_coverage.csv"), row.names = FALSE)
 }
 
 # 每个阶段用统一坐标范围输出样本着色和按样本分面两张图。
@@ -161,7 +162,7 @@ if (run_cluster || mode %in% c("redraw", "batch_umap")) {
   sample_colors <- npg_colors(levels(factor(sc$samples)), NULL)
   if (mode != "batch_umap") {
     p <- DimPlot(sc, reduction = "umap", group.by = "seurat_clusters", label = TRUE, repel = TRUE, cols = cluster_colors)
-    alias <- if (mode == "from_pca") file.path(step_fig, paste0(route, "_UMAP_clusters")) else character()
+    alias <- if (mode == "from_pca") file.path(step_fig, paste0(plot_route, "_UMAP_clusters")) else character()
     save_plot(p + coord_fixed(), file.path(cluster_dir, "UMAP_clusters"), 12, 9, alias)
   }
   for (stage in c("before", "after")) {
@@ -172,7 +173,7 @@ if (run_cluster || mode %in% c("redraw", "batch_umap")) {
     p <- DimPlot(sc, reduction = use, group.by = "samples", pt.size = 1, raster = TRUE, cols = sample_colors) +
       ggtitle(paste(stage, "batch correction"))
     alias <- if (stage == "after") file.path(cluster_dir, "UMAP_by_sample") else character()
-    if (stage == "after" && mode == "from_pca") alias <- c(alias, file.path(step_fig, paste0(route, "_UMAP_by_sample")))
+    if (stage == "after" && mode == "from_pca") alias <- c(alias, file.path(step_fig, paste0(plot_route, "_UMAP_by_sample")))
     save_plot(p + fixed, paste0(stem, "_by_sample"), 12, 9, alias)
     p <- DimPlot(sc, reduction = use, group.by = "seurat_clusters", split.by = "samples",
                  ncol = 5, pt.size = 1.5, raster = TRUE, cols = cluster_colors)
@@ -210,5 +211,5 @@ if ((run_cluster || mode %in% c("redraw", "contamination")) && "Contamination" %
     labs(title = title, color = "Contamination",
          subtitle = sprintf("Median %.3f | P95 %.3f | %d of %d cells below cutoff",
                             summary_table$median, summary_table$p95, ncol(sc) - above, ncol(sc)))
-  save_plot(p + coord_fixed(), file.path(cluster_dir, "Feature_Contamination"), 12, 9)
+  save_plot(p + coord_fixed(), file.path(cluster_dir, "Feature_contamination"), 12, 9)
 }

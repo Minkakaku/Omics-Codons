@@ -145,9 +145,9 @@ amino = c('A','C','D','E','F','G','H','I','K','L','M','N','P','Q','R','S','T','V
 lapply(sites,function(x){
   out.data=site.model(motif.file,amino,x,width)
   out.plot=site.heatmap(out.data,color1 = diverging[1],color2 = diverging[2],color3 = diverging[3],n = 20)
-  fwrite(out.data,paste0(out.dir, "/Table 7. ",x,".motif.model.xls"),sep="\t")
-  ggsave(plot = out.plot,filename = paste0(out.dir,"/Figure 7. Heatmap of ",x,".motif.model.pdf"),width = 6,height = 5)
-  ggsave(plot = out.plot,filename = paste0(out.dir,"/Figure 7. Heatmap of ",x,".motif.model.png"),width = 6,height = 5,bg = 'white')
+  fwrite(out.data,paste0(out.dir, "/Table_7_",x,"_motif_model.xls"),sep="\t")
+  ggsave(plot = out.plot,filename = paste0(out.dir,"/Figure_7_heatmap_",x,"_motif_model.pdf"),width = 6,height = 5)
+  ggsave(plot = out.plot,filename = paste0(out.dir,"/Figure_7_heatmap_",x,"_motif_model.png"),width = 6,height = 5,bg = 'white')
 })
 
 result=rbindlist(lapply(sites,function(x){
@@ -167,4 +167,4 @@ result=rbindlist(lapply(sites,function(x){
   }
 }))
 
-fwrite(result,file.path(out.dir,"Table 7. Motif-x.xls"),sep="\t",quote = F)
+fwrite(result,file.path(out.dir,"Table_7_motif_x.xls"),sep="\t",quote = F)

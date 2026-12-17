@@ -129,7 +129,7 @@ if (cfg$contrast == "all") {
     rename(Sample = SampleID, Group = Group, Seqs_sampled = Depth, Value = Richness)
   write.table(
     plot_out_df,
-    file = file.path(out,"curve.tsv"),
+    file = file.path(out,"Curve.tsv"),
     row.names = FALSE,
     col.names = TRUE,
     quote = FALSE,
@@ -183,13 +183,13 @@ get_palette <- npg_colors
     guides(color = guide_legend(override.aes = list(alpha = 1)))
 
   ggsave(
-    filename = file.path(out,"curve.pdf"),
+    filename = file.path(out,"Curve.pdf"),
     plot = p,
     width = 10,
     height = 9
   )
   ggsave(
-    filename = file.path(out,"curve.png"),
+    filename = file.path(out,"Curve.png"),
     plot = p,
     width = 10,
     height = 9
@@ -234,7 +234,7 @@ get_palette <- npg_colors
     rename(Group = Group, Seqs_sampled = Depth, Value = mean_value)
   write.table(
     plot_out_df,
-    file = file.path(out,"curve.tsv"),
+    file = file.path(out,"Curve.tsv"),
     row.names = FALSE,
     col.names = TRUE,
     quote = FALSE,
@@ -274,13 +274,13 @@ get_palette <- npg_colors
     )
 
   ggsave(
-    filename = file.path(out,"curve.pdf"),
+    filename = file.path(out,"Curve.pdf"),
     plot = p,
     width = 10,
     height = 9
   )
   ggsave(
-    filename = file.path(out,"curve.png"),
+    filename = file.path(out,"Curve.png"),
     plot = p,
     width = 10,
     height = 9

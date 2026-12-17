@@ -112,7 +112,7 @@ for (column in plot_columns) {
   common <- intersect(names(fixed), labels)
   if (length(common)) colors[common] <- unlist(fixed[common])
   p <- p + scale_color_manual(values = colors)
-  save_plot(p, file.path(output_dir, paste0("trajectory_", column)))
+  save_plot(p, file.path(output_dir, paste0("Trajectory_", column)))
 }
 
 p <- plot_cells(
@@ -122,7 +122,7 @@ p <- plot_cells(
   label_leaves = TRUE,
   label_branch_points = TRUE
 ) + coord_fixed() + scale_color_gradientn(colours = unlist(palette_cfg$sequential), na.value = palette_cfg$missing)
-save_plot(p, file.path(output_dir, "trajectory_pseudotime"))
+save_plot(p, file.path(output_dir, "Trajectory_pseudotime"))
 
 pseudotime_table <- data.frame(
   cell = colnames(cds),
@@ -130,12 +130,12 @@ pseudotime_table <- data.frame(
   as.data.frame(colData(cds))[colnames(cds), plot_columns, drop = FALSE],
   check.names = FALSE
 )
-write.csv(pseudotime_table, file.path(output_dir, "pseudotime_metadata.csv"), row.names = FALSE)
+write.csv(pseudotime_table, file.path(output_dir, "Pseudotime_metadata.csv"), row.names = FALSE)
 
 graph_test_result <- graph_test(cds, neighbor_graph = "principal_graph", cores = workers)
 graph_test_result$gene <- rownames(graph_test_result)
 graph_test_result <- graph_test_result[order(graph_test_result$q_value), , drop = FALSE]
-write.csv(graph_test_result, file.path(output_dir, "trajectory_genes_graph_test.csv"), row.names = FALSE)
+write.csv(graph_test_result, file.path(output_dir, "Trajectory_genes_graph_test.csv"), row.names = FALSE)
 
 object_path <- file.path(object_dir, "monocle3_cds.rds")
 saveRDS(cds, object_path)
@@ -151,4 +151,4 @@ writeLines(c(
   paste0("- Monocle3 CDS：", object_path),
   "- root 必须由已知生物学起点指定；pseudotime 表示图上的相对顺序，不等于真实时间。"
 ), file.path(output_dir, "README_results_CN.md"))
-capture.output(sessionInfo(), file = file.path(output_dir, "sessionInfo.txt"))
+capture.output(sessionInfo(), file = file.path(output_dir, "Session_info.txt"))

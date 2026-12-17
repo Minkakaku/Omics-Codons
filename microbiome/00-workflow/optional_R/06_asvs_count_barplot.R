@@ -2,7 +2,7 @@ source("00-workflow/standard_R/00_setup.R")
 
 # R script to generate barplot of ASVs count distribution
 # by Yewei on 2024.4.24
-# Output: {opts$outdir}/{opts$prefix}.ASVs_count.barplot.{png,pdf,xls}
+# Output: {opts$outdir}/{opts$prefix}_ASVs_count_barplot.{png,pdf,xls}
 
 library(optparse)
 library(dplyr)
@@ -27,7 +27,7 @@ if (TRUE){
                 help="Display samples in contrast groups ('all' or 'A-vs-B') [default %default]"),
     make_option(c("-o", "--outdir"), type="character", default="06-ASVs_count_barplot",
                 help="Output directory [default %default]"),
-    make_option(c("-p", "--prefix"), type="character", default="output",
+    make_option(c("-p", "--prefix"), type="character", default="Output",
                 help="Output file name prefix [default %default]"),
     make_option(c("-f", "--font"), type="integer", default=12,
                 help="Font size for sample names (12 does a good job for sample size less than 30) [default %default]"),
@@ -108,14 +108,14 @@ p <- ggplot(plot_df, aes(y=ASVs_count, x=Sample)) +
 # Output
 
 write.table(plot_df,
-            file=file.path(opts$outdir, glue("{opts$prefix}.ASVs_count.barplot.xls")),
+            file=file.path(opts$outdir, glue("{opts$prefix}_ASVs_count_barplot.xls")),
             row.names = FALSE, col.names = TRUE, quote = FALSE, sep = "\t")
-ggsave(filename = file.path(opts$outdir, glue("{opts$prefix}.ASVs_count.barplot.png")),
+ggsave(filename = file.path(opts$outdir, glue("{opts$prefix}_ASVs_count_barplot.png")),
        device = "png",
        plot = p,
        width = opts$plot_width,
        height = opts$plot_height)
-ggsave(filename = file.path(opts$outdir, glue("{opts$prefix}.ASVs_count.barplot.pdf")),
+ggsave(filename = file.path(opts$outdir, glue("{opts$prefix}_ASVs_count_barplot.pdf")),
        device = "pdf",
        plot = p,
        width = opts$plot_width,

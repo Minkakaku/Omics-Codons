@@ -176,5 +176,5 @@ p <- ggplot(df, aes(x=Position, y=AA, fill=Score)) +
     legend.key.height = unit(1.2, "cm"),
     legend.key.width  = unit(0.6, "cm")
   )
-write.table(df,file.path(out,"position_scores.tsv"),sep="\t",row.names=FALSE,quote=FALSE)
-save_pair(p,file.path(out,"site_heatmap"),11,7)
+write.table(df,file.path(out,"Position_scores.tsv"),sep="\t",row.names=FALSE,quote=FALSE)
+save_pair(p,file.path(out,"Site_heatmap"),11,7)

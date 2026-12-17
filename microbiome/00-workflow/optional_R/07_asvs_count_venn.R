@@ -2,7 +2,7 @@ source("00-workflow/standard_R/00_setup.R")
 
 # R script to generate venn plot of ASVs count distribution
 # by Yewei on 2024.4.24
-# Output: {opts$outdir}/{opts$prefix}.ASVs_count.venn.{png,pdf,xls}
+# Output: {opts$outdir}/{opts$prefix}_ASVs_count_Venn.{png,pdf,xls}
 
 library(optparse)
 library(dplyr)
@@ -25,7 +25,7 @@ if (TRUE){
                 help="Display samples in contrast groups ('all' or 'A-vs-B') [default %default]"),
     make_option(c("-o", "--outdir"), type="character", default="07-ASVs_count_Venn",
                 help="Output directory [default %default]"),
-    make_option(c("-p", "--prefix"), type="character", default="output",
+    make_option(c("-p", "--prefix"), type="character", default="Output",
                 help="Output file name prefix [default %default]"),
     make_option(c("-e", "--ellipse"), type="logical", action="store_true", default=FALSE,
                 help="Whether to force the shape to an ellipse, where possible [default %default]")
@@ -77,10 +77,10 @@ names(venn_list) <- group_list
 # Output
 
 write.table(plot_df,
-            file=file.path(opts$outdir, glue("{opts$prefix}.ASVs_count.venn.xls")),
+            file=file.path(opts$outdir, glue("{opts$prefix}_ASVs_count_Venn.xls")),
             row.names = FALSE, col.names = TRUE, quote = FALSE, sep = "\t")
 
-pdf(file = file.path(opts$outdir, glue("{opts$prefix}.ASVs_count.venn.pdf")),
+pdf(file = file.path(opts$outdir, glue("{opts$prefix}_ASVs_count_Venn.pdf")),
     width = 10,
     height = 10)
 venn(venn_list,
@@ -93,7 +93,7 @@ venn(venn_list,
      ellipse = opts$ellipse)
 dev.off()
 
-png(filename = file.path(opts$outdir, glue("{opts$prefix}.ASVs_count.venn.png")),
+png(filename = file.path(opts$outdir, glue("{opts$prefix}_ASVs_count_Venn.png")),
     width = 10,
     height = 10,
     units = "in",

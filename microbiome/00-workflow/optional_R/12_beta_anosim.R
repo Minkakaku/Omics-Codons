@@ -2,7 +2,7 @@ source("00-workflow/standard_R/00_setup.R")
 
 # R script to perform Anosim analysis based on beta distance matrix among samples
 # by Yewei on 2024.4.16
-# Output: {opts$outdir}/{opts$prefix}.Anosim.{png,pdf,xls}
+# Output: {opts$outdir}/{opts$prefix}_ANOSIM.{png,pdf,xls}
 
 library(optparse)
 library(dplyr)
@@ -27,7 +27,7 @@ if (TRUE){
                 help="Sample variable name in metadata [default %default]"),
     make_option(c("-o", "--outdir"), type="character", default="12-Beta_ANOSIM",
                 help="Output directory [default %default]"),
-    make_option(c("-p", "--prefix"), type="character", default="output",
+    make_option(c("-p", "--prefix"), type="character", default="Output",
                 help="Output file name prefix [default %default]"),
     make_option(c("-e", "--perms"), type="integer", default=9999,
                 help="Number of permutations performed in Anosim [default %default]")
@@ -82,19 +82,19 @@ anosim_results$class.vec <- factor(anosim_results$class.vec, levels=c("Between",
 color_count <- length(groups) + 1
 get_palette <- npg_colors
 
-output_png <- file.path(opts$outdir, glue("{opts$prefix}.anosim.png"))
+output_png <- file.path(opts$outdir, glue("{opts$prefix}_ANOSIM.png"))
 png(output_png, height=900, width=1000, res=100)
 plot(anosim_results, col = get_palette(color_count),
      main=glue("Anosim: R={R}, P={P}"), xlab="Group", ylab=glue("{dist_type} Rank"))
 dev.off()
 
-output_pdf <- file.path(opts$outdir, glue("{opts$prefix}.anosim.pdf"))
+output_pdf <- file.path(opts$outdir, glue("{opts$prefix}_ANOSIM.pdf"))
 pdf(output_pdf, height=9, width=10)
 plot(anosim_results, col = get_palette(color_count),
      main=glue("Anosim: R={R}, P={P}"), xlab="Group", ylab=glue("{dist_type} Rank"))
 dev.off()
 
-output_xls <- file.path(opts$outdir, glue("{opts$prefix}.anosim.xls"))
+output_xls <- file.path(opts$outdir, glue("{opts$prefix}_ANOSIM.xls"))
 output_df <- data.frame(list("Contrast"=opts$contrast, "R"=R, "P"=P))
 write.table(output_df,
             file=output_xls,

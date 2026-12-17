@@ -74,8 +74,8 @@ adata.uns["cell_type_colors"] = project_colors(adata.obs["cell_type"].cat.catego
 adata.write_h5ad(processed / "04_adata_annotated.h5ad")
 
 used = adata.obs.groupby(["cluster", "cell_type"], observed=True).size().reset_index(name="cells")
-used.to_csv(out_dir / "celltype_annotation_used.csv", index=False)
-adata.obs.to_csv(out_dir / "all_cells_features.csv")
+used.to_csv(out_dir / "Celltype_annotation_used.csv", index=False)
+adata.obs.to_csv(out_dir / "All_cells_features.csv")
 
 xlim, ylim = umap_limits(adata)
 sc.pl.umap(
@@ -88,7 +88,7 @@ sc.pl.umap(
     show=False,
 )
 fix_umap_axes(plt.gca(), xlim, ylim)
-save_figure(out_dir / "umap_dimplot_celltype")
+save_figure(out_dir / "UMAP_DimPlot_celltype")
 
 levels = adata.obs["group"].drop_duplicates().tolist()
 if len(levels) > 1:
@@ -105,7 +105,7 @@ if len(levels) > 1:
             show=False,
         )
     fix_umap_axes(axes, xlim, ylim)
-    save_figure(out_dir / "umap_split_group_celltype", fig)
+    save_figure(out_dir / "UMAP_split_group_celltype", fig)
 
 sc.pl.umap(
     adata,
@@ -118,7 +118,7 @@ sc.pl.umap(
 for ax in plt.gcf().axes:
     if ax.get_xlabel().startswith("UMAP"):
         ax.set_aspect("equal")
-save_figure(out_dir / "umap_cluster_celltype")
+save_figure(out_dir / "UMAP_cluster_celltype")
 
 # Use the same folder for proportions during annotation and standalone redraws.
 import_module("07_proportion").plot_proportions(adata)
