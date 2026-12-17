@@ -4,6 +4,42 @@
 
 按方法选择 [envs](envs/) 中对应的环境文件。环境文件列出依赖，CellChat 和 R SCENIC 本体需按各自安装说明补装。脚本放在 `00-workflow/` 中，编号结果目录与它同级，重跑时复用原位置。需要原始计数的方法请核对 RNA counts 或对应输入，Scanpy 的 `--use-raw` 在这里读取全基因 log 表达。
 
+## scANVI 半监督整合
+
+从已完成质控的 Seurat 对象开始。先核对 RNA 原始整数计数、细胞编号和批次含义。跨物种分析需事先统一一对一同源基因。这里的 scVI 和 scANVI 使用原始计数，标准化表达保留给后续 marker 复核。详见 [scANVI 模型说明](https://docs.scvi-tools.org/en/stable/user_guide/models/scanvi.html)。
+
+### 逐样本聚类和大类注释
+
+已有审核过的种子表可以跳过这一步。否则用 [逐样本脚本](00-workflow/scANVI/00_samples.R) 生成候选 marker。CSV 需有 `sample,path` 两列，每行给出一个质控后单样本 Seurat RDS。可使用各样本的完整基因矩阵。细胞 ID 须跨样本唯一，且与合并对象一致。
+
+```sh
+Rscript 00-workflow/scANVI/00_samples.R cluster 00-data/summary/sample_objects.csv
+# 核对表达和标记，填写 config/scANVI_review.csv 后再继续。
+Rscript 00-workflow/scANVI/00_samples.R annotate 00-data/summary/sample_objects.csv
+```
+
+每个样本内单独进行 LogNormalize、高变基因选择、缩放、PCA、聚类和 UMAP。有有效的 `percent.mt` 列时回归该项。按表达倍数和检出率差对候选标记做描述性排序。以样本和簇编号共同作为审核键。在 `cell_type` 填写统一的大类名，在 `confidence` 填写 `supported`、`provisional` 或 `uncertain`。仅从 supported 细胞中按样本和大类抽取至多 20%，每层上限 200。输出 `00-data/summary/sample_annotations.csv`、`seeds.csv` 和逐样本 UMAP。已有同名表时先备份。
+
+如需排除经审核的细胞，先按细胞 ID 保存剔除清单和原审阅表。另存过滤后的单样本与合并对象，再从逐样本聚类开始，核对新簇号和标记，重新选择种子与整合基因。回写时如有逐样本注释表，将核对细胞与种子并保存人工大类、分级与样本内簇。使用其他种子表前应归档过时的逐样本注释表。
+
+### 训练和回写
+
+1. 将输入对象保存为 `00-data/processed/input.rds`。RNA 需有单个 counts 层。批次列须来自技术设计，示例使用 `batch`。批次和疾病重合时，模型可能同时消除真实差异。
+2. 准备私有的 `00-data/summary/seeds.csv`，只需 `cell_id,seed_label` 两列。上一步已生成种子表时直接沿用。手工制作时只填审核过的种子细胞，未列出的细胞自动设为 `Unknown`。至少两类，每类至少两个种子，建议每类提供足够标签以覆盖训练与验证切分。预留一部分细胞不提供标签。不要把待验证的参考注释整列当作训练标签。
+3. 准备 `00-data/summary/features.csv`，只有 `feature` 列，按希望使用的顺序列出基因，不得重复。省略最后一个参数时，脚本取 RNA 当前高变基因的前 3,000 个。三个步骤从同一项目根目录运行。换输入或特征后应依次重跑全部步骤，已有同名输出会更新。
+
+```sh
+Rscript 00-workflow/scANVI/01_prepare.R 00-data/processed/input.rds 00-data/summary/seeds.csv batch 00-data/summary/features.csv
+python -u 00-workflow/scANVI/02_train.py --accelerator gpu
+Rscript 00-workflow/scANVI/03_umap.R 00-data/processed/input.rds
+```
+
+R 使用 [Seurat 环境](envs/Seurat.yaml)。Python 使用单独环境，可参考 [训练依赖](envs/scANVI.txt)。先按硬件安装匹配的 PyTorch，确认 `torch.cuda.is_available()` 返回真。默认要求 GPU，CPU 运行需显式传入 `--accelerator cpu`。训练参数用 `--help` 查看。默认 scVI 预训练 40 轮，scANVI 微调 20 轮，使用 20 维潜变量。训练和验证记录用于判断是否需要增加轮次。
+
+- [导出](00-workflow/scANVI/01_prepare.R)将基因 × 细胞的稀疏矩阵、带批次和种子标签的细胞表、基因表写入 `00-data/processed/scANVI/input/`。[训练](00-workflow/scANVI/02_train.py)核对行列总数，保存模型、训练历史、`latent.csv` 和 `probabilities.csv`。跨机器运行时完整复制 input，运行结束将同一目录的上级目录及训练输出取回。保持文件原有行序。
+- [回写](00-workflow/scANVI/03_umap.R)在原对象副本上增加 `scanvi`、`umap.scanvi`、`cluster_scANVI`、`seed_scANVI`、`split_scANVI`、`prediction_scANVI` 和 `probability_scANVI`。保存到 `00-data/processed/scANVI/annotated_scANVI.rds`。图表和逐细胞坐标放在配置指定的聚类目录下的 `scANVI/`。模型权重、表达矩阵、预测表和标签留在私有项目。
+- 分类器只能预测种子类别。未覆盖的细胞类型也会被分到已有类别，最大概率不能替代标记基因证据。按样本、细胞类型报告未提供标签的细胞与参考标签的一致性。它们的表达参与模型拟合，不能当作外部验证。检查批次混合时也应检查细胞身份保留程度。
+
 ## 细胞通讯
 
 [CellChat](00-workflow/communication/R/cellchat.R) 在文件开头设置物种、分组列和比较组，默认按 `group` 比较 CON 和 EXP，输出 `10-CellChat`。比较时各组配体受体结果合并在 `tables/All_groups_ligand_receptor.csv`，按 `dataset` 区分。设 `export_group_tables <- TRUE` 可另存分组表。单组结果和各组通路表照常保存。[CellPhoneDB](00-workflow/communication/Python/cellphonedb.py) 需要另备数据库，小鼠样本还需同源基因表。
