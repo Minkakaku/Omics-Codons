@@ -31,7 +31,7 @@ if (TRUE){
                 help="Sample variable name in metadata [default %default]"),
     make_option(c("-l", "--level"), type="character", default="Genus",
                 help="Taxonomic level (Kingdom, Phylum, Class, Order, Family, Genus, Species) [default %default]"),
-    make_option(c("-o", "--outdir"), type="character", default="16-diff_abundance_test",
+    make_option(c("-o", "--outdir"), type="character", default="16-Diff_abundance_test",
                 help="Output directory [default %default]"),
     make_option(c("-t", "--type"), type="character", default="rank_sum",
                 help="Differential abundance test type (rank_sum or anova) [default %default]"),

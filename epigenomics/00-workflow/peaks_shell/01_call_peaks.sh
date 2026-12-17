@@ -13,7 +13,7 @@ case "$assay" in
   chip) opts=(-B -q 0.05) ;;
   *) echo "assay 应为 atac、cut_tag 或 chip" >&2; exit 1 ;;
 esac
-out=00-peaks/$assay/$id
+out=00-Peaks/$assay/$id
 mkdir -p "$out"
 samtools flagstat "$bam" > "$out/$id.flagstat.txt"
 if [[ "$assay" == chip ]]; then

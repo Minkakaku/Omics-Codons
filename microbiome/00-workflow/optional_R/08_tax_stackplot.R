@@ -24,7 +24,7 @@ if (TRUE){
                 help="Sample variable name in metadata [default %default]"),
     make_option(c("-l", "--level"), type="character", default="Genus",
                 help="Taxonomic level (Kingdom, Phylum, Class, Order, Family, Genus, Species) [default %default]"),
-    make_option(c("-o", "--outdir"), type="character", default="08-tax_stackplot",
+    make_option(c("-o", "--outdir"), type="character", default="08-Tax_stackplot",
                 help="Output directory [default %default]"),
     make_option(c("-t", "--topn"), type="integer", default=10,
                 help="Top N items with highest abundance to present [default %default]"),

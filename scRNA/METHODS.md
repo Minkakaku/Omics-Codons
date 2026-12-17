@@ -6,11 +6,11 @@
 
 ## 细胞通讯
 
-[CellChat](00-workflow/communication/R/cellchat.R) 在文件开头设置物种、分组列和比较组，默认按 `group` 比较 CON 和 EXP，输出 `10-cellchat`。比较时各组配体受体结果合并在 `tables/all_groups_ligand_receptor.csv`，按 `dataset` 区分。设 `export_group_tables <- TRUE` 可另存分组表。单组结果和各组通路表照常保存。[CellPhoneDB](00-workflow/communication/Python/cellphonedb.py) 需要另备数据库，小鼠样本还需同源基因表。
+[CellChat](00-workflow/communication/R/cellchat.R) 在文件开头设置物种、分组列和比较组，默认按 `group` 比较 CON 和 EXP，输出 `10-CellChat`。比较时各组配体受体结果合并在 `tables/all_groups_ligand_receptor.csv`，按 `dataset` 区分。设 `export_group_tables <- TRUE` 可另存分组表。单组结果和各组通路表照常保存。[CellPhoneDB](00-workflow/communication/Python/cellphonedb.py) 需要另备数据库，小鼠样本还需同源基因表。
 
 ```sh
 Rscript 00-workflow/communication/R/cellchat.R
-python 00-workflow/communication/Python/cellphonedb.py --input 00-data/processed/04_adata_annotated.h5ad --use-raw --database 00-data/reference/cellphonedb.zip --output 11-cellphonedb
+python 00-workflow/communication/Python/cellphonedb.py --input 00-data/processed/04_adata_annotated.h5ad --use-raw --database 00-data/reference/cellphonedb.zip --output 11-CellPhoneDB
 ```
 
 ## 富集与基因集打分
@@ -20,9 +20,9 @@ python 00-workflow/communication/Python/cellphonedb.py --input 00-data/processed
 [GSVA](00-workflow/enrichment/R/gsva.R) 先按样本和细胞类型汇总表达。[Module score](00-workflow/enrichment/Python/module_score.py) 先计算细胞分数，再按样本比较。两者的组间比较针对 CON 和 EXP，需要独立生物学重复。GMT 每行依次是集合名、说明和基因，使用制表符分隔。
 
 ```sh
-Rscript 00-workflow/enrichment/R/enrichment.R --input 00-data/processed/differential_expression.csv --species human --output 20-enrichment
-Rscript 00-workflow/enrichment/R/gsva.R --input 00-data/processed/annotated.rds --gmt 00-data/reference/signatures.gmt --workers 1 --output 21-gsva
-python 00-workflow/enrichment/Python/module_score.py --input 00-data/processed/04_adata_annotated.h5ad --use-raw --gmt 00-data/reference/signatures.gmt --output 22-module_score
+Rscript 00-workflow/enrichment/R/enrichment.R --input 00-data/processed/differential_expression.csv --species human --output 20-Enrichment
+Rscript 00-workflow/enrichment/R/gsva.R --input 00-data/processed/annotated.rds --gmt 00-data/reference/signatures.gmt --workers 1 --output 21-GSVA
+python 00-workflow/enrichment/Python/module_score.py --input 00-data/processed/04_adata_annotated.h5ad --use-raw --gmt 00-data/reference/signatures.gmt --output 22-Module_score
 ```
 
 另有可选的 [AUCell](00-workflow/enrichment/R/aucell_scores.R) 片段。在 R 中加载该文件后，用 `aucell_score_block(expr, gene_sets, auc_max_rank)` 给指定的基因集打分，输入为基因 × 细胞的原始表达矩阵、命名基因集列表和指定的排名上限。
@@ -60,17 +60,17 @@ python 00-workflow/enrichment/Python/score_all.py --input 00-data/processed/04_a
 [Monocle2](00-workflow/trajectory/R/monocle2.R)、[Monocle3](00-workflow/trajectory/R/monocle3.R) 和 [Slingshot](00-workflow/trajectory/R/slingshot.R) 是独立方案。[tradeSeq](00-workflow/trajectory/R/tradeseq.R) 可从注释对象内部拟合 Slingshot。按研究问题选择相关谱系和有依据的起始群，示例中的 `Progenitor` 需要替换。Monocle3 的 RDS 适合查看本次结果，若需保留近邻索引，请另用包内的 `save_monocle_objects()`。
 
 ```sh
-Rscript 00-workflow/trajectory/R/monocle2.R --rds 00-data/processed/annotated.rds --cluster seurat_clusters --root_col cell_type --root_group Progenitor --output 30-monocle2 --object_dir 00-data/processed/monocle2
-Rscript 00-workflow/trajectory/R/monocle3.R --input 00-data/processed/annotated.rds --root-col cell_type --root-groups Progenitor --output 31-monocle3 --object-dir 00-data/processed/monocle3
-Rscript 00-workflow/trajectory/R/slingshot.R --input 00-data/processed/annotated.rds --cluster-col cell_type --start-cluster Progenitor --output 32-slingshot --object-dir 00-data/processed/slingshot
-Rscript 00-workflow/trajectory/R/tradeseq.R --input 00-data/processed/annotated.rds --input-type seurat --start-cluster Progenitor --output 33-tradeseq
+Rscript 00-workflow/trajectory/R/monocle2.R --rds 00-data/processed/annotated.rds --cluster seurat_clusters --root_col cell_type --root_group Progenitor --output 30-Monocle2 --object_dir 00-data/processed/monocle2
+Rscript 00-workflow/trajectory/R/monocle3.R --input 00-data/processed/annotated.rds --root-col cell_type --root-groups Progenitor --output 31-Monocle3 --object-dir 00-data/processed/monocle3
+Rscript 00-workflow/trajectory/R/slingshot.R --input 00-data/processed/annotated.rds --cluster-col cell_type --start-cluster Progenitor --output 32-Slingshot --object-dir 00-data/processed/slingshot
+Rscript 00-workflow/trajectory/R/tradeseq.R --input 00-data/processed/annotated.rds --input-type seurat --start-cluster Progenitor --output 33-tradeSeq
 ```
 
 [PAGA](00-workflow/trajectory/Python/paga.py) 要求不同群之间存在近邻连接。指定 `--root-group` 后才计算 DPT。[scVelo](00-workflow/trajectory/Python/scvelo.py) 必须另备具有 `spliced`、`unspliced` 层和注释的对象，普通 10x 表达矩阵无法提供这些信息。
 
 ```sh
-python 00-workflow/trajectory/Python/paga.py --input-h5ad 00-data/processed/04_adata_annotated.h5ad --groupby cell_type --output-dir 34-paga --object-out 00-data/processed/34_paga.h5ad
-python 00-workflow/trajectory/Python/scvelo.py --input-h5ad 00-data/processed/velocity.h5ad --groupby cell_type --mode stochastic --output-dir 35-scvelo --object-out 00-data/processed/35_scvelo.h5ad
+python 00-workflow/trajectory/Python/paga.py --input-h5ad 00-data/processed/04_adata_annotated.h5ad --groupby cell_type --output-dir 34-PAGA --object-out 00-data/processed/34_paga.h5ad
+python 00-workflow/trajectory/Python/scvelo.py --input-h5ad 00-data/processed/velocity.h5ad --groupby cell_type --mode stochastic --output-dir 35-scVelo --object-out 00-data/processed/35_scvelo.h5ad
 ```
 
 [轨迹重绘片段](00-workflow/trajectory/R/trajectory_plot.R) 仅用于已有坐标和路径。加载后调用 `plot_existing_trajectory(result, "pseudotime")`，其中 `result` 需含 `method`、`cells` 和 `segments`，各列要求见文件开头。
@@ -80,8 +80,8 @@ python 00-workflow/trajectory/Python/scvelo.py --input-h5ad 00-data/processed/ve
 [CopyKAT](00-workflow/CNV/R/copykat.R) 按样本分别运行。预测结果汇总在 `copykat_predictions_all_samples.csv`，加 `--export-sample-tables` 可另存逐样本表。[inferCNV](00-workflow/CNV/R/infercnv.R) 需要无表头的基因坐标表，列顺序为基因、染色体、起点、终点。[infercnvpy](00-workflow/CNV/Python/infercnvpy.py) 可提供 GTF。请核对物种、基因组版本、基因标识和正常参考群。
 
 ```sh
-Rscript 00-workflow/CNV/R/copykat.R --input 00-data/processed/annotated.rds --sample-col orig.ident --references "T cell,B cell" --output 40-copykat
-Rscript 00-workflow/CNV/R/infercnv.R --input 00-data/processed/annotated.rds --gene-order 00-data/reference/gene_order.tsv --references "T cell,B cell" --output 41-infercnv
+Rscript 00-workflow/CNV/R/copykat.R --input 00-data/processed/annotated.rds --sample-col orig.ident --references "T cell,B cell" --output 40-CopyKAT
+Rscript 00-workflow/CNV/R/infercnv.R --input 00-data/processed/annotated.rds --gene-order 00-data/reference/gene_order.tsv --references "T cell,B cell" --output 41-inferCNV
 python 00-workflow/CNV/Python/infercnvpy.py --input-h5ad 00-data/processed/04_adata_annotated.h5ad --use-raw --gtf 00-data/reference/genes.gtf --references "T cell,B cell" --output-dir 42-infercnvpy --object-out 00-data/processed/42_infercnvpy.h5ad
 ```
 
@@ -90,6 +90,6 @@ python 00-workflow/CNV/Python/infercnvpy.py --input-h5ad 00-data/processed/04_ad
 [R SCENIC](00-workflow/SCENIC/R/scenic.R) 和 [pySCENIC](00-workflow/SCENIC/Python/pyscenic.py) 需要与物种及基因标识匹配的 cisTarget 数据库。Python 还需转录因子列表及 motif 注释表。请替换示例文件名。
 
 ```sh
-Rscript 00-workflow/SCENIC/R/scenic.R --input 00-data/processed/annotated.rds --organism hgnc --database-dir 00-data/reference/cisTarget --databases db1.feather,db2.feather --output 50-scenic
-python 00-workflow/SCENIC/Python/pyscenic.py --input 00-data/processed/04_adata_annotated.h5ad --use-raw --tf-list 00-data/reference/allTFs.txt --databases 00-data/reference/cisTarget/db1.feather 00-data/reference/cisTarget/db2.feather --motif-annotations 00-data/reference/motifs.tbl --output 51-pyscenic
+Rscript 00-workflow/SCENIC/R/scenic.R --input 00-data/processed/annotated.rds --organism hgnc --database-dir 00-data/reference/cisTarget --databases db1.feather,db2.feather --output 50-SCENIC
+python 00-workflow/SCENIC/Python/pyscenic.py --input 00-data/processed/04_adata_annotated.h5ad --use-raw --tf-list 00-data/reference/allTFs.txt --databases 00-data/reference/cisTarget/db1.feather 00-data/reference/cisTarget/db2.feather --motif-annotations 00-data/reference/motifs.tbl --output 51-pySCENIC
 ```

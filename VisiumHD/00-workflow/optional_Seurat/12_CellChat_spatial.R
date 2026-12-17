@@ -3,7 +3,7 @@ source("00-workflow/standard_Seurat/00_setup.R")
 suppressPackageStartupMessages(library(CellChat))
 params <- yaml::read_yaml("config/CellChat.yaml")
 chat <- readRDS(file.path("00-data/processed/CellChat", params$analysis, "netP.rds"))
-out <- file.path("10-spatial_CellChat", params$analysis)
+out <- file.path("10-Spatial_CellChat", params$analysis)
 links <- read.csv(file.path(out, "interactions.csv"), check.names = FALSE)
 pathways <- unlist(params$pathways) %||% chat@netP$pathways
 pairs <- unlist(params$pairs) %||% unique(links$interaction_name)

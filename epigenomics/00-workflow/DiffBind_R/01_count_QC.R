@@ -1,5 +1,5 @@
 source("00-workflow/DiffBind_R/00_setup.R")
-out <- file.path("01-count_QC",label)
+out <- file.path("01-Count_QC",label)
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 stopifnot(all(file.exists(samples$bamReads)), all(file.exists(samples$Peaks)))
 db <- dba(sampleSheet=samples, minOverlap=cfg$min_overlap)

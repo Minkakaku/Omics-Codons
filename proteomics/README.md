@@ -48,6 +48,6 @@ Rscript 00-workflow/standard_R/06_enrichment_cluster.R
 | `Rscript 00-workflow/standard_R/10_multi_database.R 1` | 扩展功能富集，补充 Reactome、InterPro、Wikipathways 的 `<库名>_annotation.tsv` |
 | `Rscript 00-workflow/standard_R/11_PTM_heatmap.R` | PTM 赖氨酸位点热图，`00-data/raw/motif.txt` 每行一条中心为 K 的 13 肽，背景用 `sequence.fasta`。图中显著性使用 Fisher 原始 P 值 |
 
-每个编号目录下按 `level` 分开保存，定量表在 `01-quantification/protein/` 或 `01-quantification/PTM/`，差异结果在 `02-differential/protein/` 或 `02-differential/PTM/`。沿用旧命名的 `.xls` 表实际为制表符文本。用模拟 MaxQuant 输入跑通两条分支的 01–06、08、10 和 PTM 的 11。已修正分类图重复使用同一图对象的问题。未运行在线 STRING、09 和其他搜索软件的真实导出文件。
+每个编号目录下按 `level` 分开保存，定量表在 `01-Quantification/protein/` 或 `01-Quantification/PTM/`，差异结果在 `02-Differential/protein/` 或 `02-Differential/PTM/`。沿用旧命名的 `.xls` 表实际为制表符文本。用模拟 MaxQuant 输入跑通两条分支的 01–06、08、10 和 PTM 的 11。已修正分类图重复使用同一图对象的问题。未运行在线 STRING、09 和其他搜索软件的真实导出文件。
 
 图形默认采用 [Nature/NPG](config/palette.yaml)。把版本、参数和执行结果记入 [操作总记录](logs/README.md)。重跑会覆盖同路径文件。若改变比较组或关闭某项输出，旧文件可能仍在，请按本次记录取用。

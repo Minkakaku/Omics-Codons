@@ -1,6 +1,6 @@
 source("00-workflow/DiffBind_R/00_setup.R")
 stopifnot(requireNamespace("edgeR", quietly=TRUE), requireNamespace("DESeq2", quietly=TRUE))
-out <- file.path("02-differential",label)
+out <- file.path("02-Differential",label)
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 obj <- readRDS(file.path(object_dir, "01_counts.rds"))
 if (!identical(samples,obj$samples) || cfg$group_by != obj$group_by) stop("样本或分组已更改，请重跑 01")

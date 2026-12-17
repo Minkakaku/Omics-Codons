@@ -7,7 +7,7 @@ contrast: all  # 也可以填 EXP-vs-CON
 metric: observed_features  # 或 shannon
 color: group
 rarefaction_step: 200
-alpha_table: 02-alpha/indices.tsv
+alpha_table: 02-Alpha/indices.tsv
 table_pairwise_test_method: wilcox.test
 table_pairwise_test_p_adjust_method: BH
 plot_pairwise_test: "False"

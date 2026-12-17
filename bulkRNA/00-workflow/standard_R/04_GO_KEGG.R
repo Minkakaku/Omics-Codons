@@ -29,7 +29,7 @@ option_list <- list(
     make_option("--keytype", type = "character", default = "SYMBOL", help = "Gene identifier type for OrgDb."),
     make_option("--orgdb", type = "character", default = "org.Mm.eg.db", help = "OrgDb package name."),
     make_option("--organism", type = "character", default = "mmu", help = "KEGG organism code."),
-    make_option("--outdir", type = "character", default = "04-enrichment")
+    make_option("--outdir", type = "character", default = "04-Enrichment")
 )
 
 args <- parse_args(OptionParser(option_list = option_list))

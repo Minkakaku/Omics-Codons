@@ -11,7 +11,7 @@ if (cfg$level == "PTM") fields <- c(fields, "Position", "Amino acid")
 stopifnot(nrow(comparisons) > 0, !anyDuplicated(samples$Sample),
           all(c(fields, samples$Sample) %in% names(quant)),
           cfg$diff_method %in% c("limma", "significance_B"), cfg$fc >= 1)
-out <- file.path("02-differential", cfg$level)
+out <- file.path("02-Differential", cfg$level)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
 for (i in seq_len(nrow(comparisons))) {

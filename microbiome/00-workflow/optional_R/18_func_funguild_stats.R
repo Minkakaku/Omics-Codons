@@ -1,5 +1,5 @@
 source("00-workflow/standard_R/00_setup.R")
-out <- file.path("18-func_funguild_stats", cfg$contrast)
+out <- file.path("18-Func_FUNGuild_stats", cfg$contrast)
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 if (cfg$contrast == "all") cfg$contrast <- paste(unique(read.delim("config/samples.tsv")$Group), collapse="-vs-")
 

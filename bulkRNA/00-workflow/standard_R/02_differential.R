@@ -119,7 +119,7 @@ for (i in seq_len(nrow(contrasts))) {
     if (any(table(meta$group) < 2)) stop("每组至少需要两个独立样本。")
     counts <- filter_counts(obj$counts[, sub$sample_id, drop = FALSE], cfg$min_counts, cfg$min_samples)
     if (!nrow(counts)) stop("没有保留基因。")
-    out <- file.path("02-differential", method, paste(cfg$contrast_parts, collapse = "_vs_"))
+    out <- file.path("02-Differential", method, paste(cfg$contrast_parts, collapse = "_vs_"))
     write_counts_matrix(counts, out, "counts_matrix.filtered.tsv")
     switch(method, deseq2 = run_deseq2(counts, meta, cfg, out),
            edger = run_edger(counts, meta, cfg, out),

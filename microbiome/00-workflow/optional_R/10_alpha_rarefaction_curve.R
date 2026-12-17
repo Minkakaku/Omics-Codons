@@ -1,5 +1,5 @@
 source("00-workflow/standard_R/00_setup.R")
-out <- file.path("10-alpha_rarefaction_curve", cfg$contrast, cfg$metric)
+out <- file.path("10-Alpha_rarefaction_curve", cfg$contrast, cfg$metric)
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 
 # R script to generate alpha rarefaction curve plots

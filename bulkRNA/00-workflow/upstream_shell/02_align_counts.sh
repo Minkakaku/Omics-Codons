@@ -16,7 +16,7 @@ case "$strand" in
   *) echo "STRAND 应为 0、1 或 2" >&2; exit 1 ;;
 esac
 aln=00-data/processed/align/$mode
-out=00-upstream/02-counts/$mode
+out=00-Upstream/02-Counts/$mode
 mkdir -p "$aln" "$out" logs
 tail -n +2 config/reads.tsv | tr -d '\r' | while IFS=$'\t' read -r id layout rest || [[ -n "$id" ]]; do
   fq=00-data/processed/fastp/$id

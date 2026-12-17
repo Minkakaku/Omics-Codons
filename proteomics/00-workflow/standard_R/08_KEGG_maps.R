@@ -12,7 +12,7 @@ library(XML)
 # parameter
 db.dir=cfg$db_dir
 diff.data.file=dep_file
-enrich.file=file.path("05-enrichment", cfg$level,paste0("Table 4. Functional enrichment of ",compare,".xls"))
+enrich.file=file.path("05-Enrichment", cfg$level,paste0("Table 4. Functional enrichment of ",compare,".xls"))
 out.dir=out
 
 # function defined

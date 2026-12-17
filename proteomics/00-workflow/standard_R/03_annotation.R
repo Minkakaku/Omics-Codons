@@ -1,6 +1,6 @@
 per_contrast <- TRUE
 source("00-workflow/standard_R/00_setup.R")
-out <- file.path("03-annotation", cfg$level, compare)
+out <- file.path("03-Annotation", cfg$level, compare)
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
 library(data.table)

@@ -1,5 +1,5 @@
 source("00-workflow/standard_R/00_setup.R")
-out <- file.path("11-alpha_stats", cfg$contrast)
+out <- file.path("11-Alpha_stats", cfg$contrast)
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 if (cfg$contrast == "all") cfg$contrast <- paste(unique(read.delim("config/samples.tsv")$Group), collapse="-vs-")
 

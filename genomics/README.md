@@ -19,9 +19,9 @@ Rscript 00-workflow/standard_R/03_snpeff_plots.R
 
 | 输入 | 操作及输出 |
 | --- | --- |
-| 01 在 [samples.tsv](config/samples.tsv) 填 `sample_id` 和 `bam`，每个 BAM 需有索引 | `01-alignment_QC/` 输出比对和未比对记录数、比对比例。索引按比对记录计数，可能含次要或补充比对，不能当作去重片段数 |
-| 02 填 `sample_id` 和 `vcf`，支持 .vcf 或 .vcf.gz，样本名须匹配 VCF 表头 | `02-variant_table/<样本>.tsv` 保留原 16 列，按 FORMAT 提取 DP、AD、GT，缺失填点号。每个 ANN 注释一行，未注释的记录跳过 |
-| 03 在 `00-data/raw/` 放入 `var_region.tsv`、`var_function.tsv`、`var_impact.tsv` | 每张表包含 `var_type` 和各样本的 `<样本>_count` 列。在 `03-snpeff_plots/` 输出 3 张堆叠图，各有 PNG 和 PDF |
+| 01 在 [samples.tsv](config/samples.tsv) 填 `sample_id` 和 `bam`，每个 BAM 需有索引 | `01-Alignment_QC/` 输出比对和未比对记录数、比对比例。索引按比对记录计数，可能含次要或补充比对，不能当作去重片段数 |
+| 02 填 `sample_id` 和 `vcf`，支持 .vcf 或 .vcf.gz，样本名须匹配 VCF 表头 | `02-Variant_table/<样本>.tsv` 保留原 16 列，按 FORMAT 提取 DP、AD、GT，缺失填点号。每个 ANN 注释一行，未注释的记录跳过 |
+| 03 在 `00-data/raw/` 放入 `var_region.tsv`、`var_function.tsv`、`var_impact.tsv` | 每张表包含 `var_type` 和各样本的 `<样本>_count` 列。在 `03-SnpEff_plots/` 输出 3 张堆叠图，各有 PNG 和 PDF |
 
 02 保留多等位位点原始 ALT 及 AD 顺序。多样本 VCF 会输出该样本的基因型，包括纯合参考和缺失基因型。按转录本展开的行数不能作为唯一位点数。03 使用单独汇总表。这里没有自动调用变异或运行 SnpEff。
 

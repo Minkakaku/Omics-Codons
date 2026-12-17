@@ -34,11 +34,11 @@ Rscript 00-workflow/standard_Seurat/01_load_QC.R
 
 | 步骤 | 内容 | 固定结果目录 |
 | --- | --- | --- |
-| [01 读取与 QC](00-workflow/standard_Seurat/01_load_QC.R) | 逐片核对平台，统计基因数、UMI、线粒体、核糖体和复杂度，逐样本过滤后合并 | 01-qc |
-| [02 聚类](00-workflow/standard_Seurat/02_clustering.R) | LogNormalize、HVG、PCA 拐点、多样本可选 Harmony。超过 50,000 个 bin 使用 LeverageScore 抽样，ProjectData 投射回全量 | 02-clustering |
-| [03 marker](00-workflow/standard_Seurat/03_markers.R) | 全量 assay 每群最多取 1,000 个 bin 做 Wilcoxon，保存总表、Top 3、两种 DotPlot 和作图表 | 03-markers |
-| [04 人工注释](00-workflow/standard_Seurat/04_annotation.R) | 填写 config/cluster_annotation_Seurat.tsv 的 cell_type 后运行，保存映射、全量 UMAP 与样本统计 | 04-annotation |
-| [05 空间图](00-workflow/standard_Seurat/05_spatial_plots.R) | 每片导出组织位置、标签图和 spatial_features 基因表达图，色阶 q05 至 q95 | 05-spatial |
+| [01 读取与 QC](00-workflow/standard_Seurat/01_load_QC.R) | 逐片核对平台，统计基因数、UMI、线粒体、核糖体和复杂度，逐样本过滤后合并 | 01-QC |
+| [02 聚类](00-workflow/standard_Seurat/02_clustering.R) | LogNormalize、HVG、PCA 拐点、多样本可选 Harmony。超过 50,000 个 bin 使用 LeverageScore 抽样，ProjectData 投射回全量 | 02-Clustering |
+| [03 marker](00-workflow/standard_Seurat/03_markers.R) | 全量 assay 每群最多取 1,000 个 bin 做 Wilcoxon，保存总表、Top 3、两种 DotPlot 和作图表 | 03-Markers |
+| [04 人工注释](00-workflow/standard_Seurat/04_annotation.R) | 填写 config/cluster_annotation_Seurat.tsv 的 cell_type 后运行，保存映射、全量 UMAP 与样本统计 | 04-Annotation |
+| [05 空间图](00-workflow/standard_Seurat/05_spatial_plots.R) | 每片导出组织位置、标签图和 spatial_features 基因表达图，色阶 q05 至 q95 | 05-Spatial |
 
 **Marker DotPlot**　按 cluster 绘制 Top 3 图，填写项目参考基因后另出注释图。`dotplot_top3_marker_gene` 从各流程通过筛选的正向 marker 中按 log2FC 降序取每群前 3 个，并列按基因名排序，不足 3 个按实际数量绘制。`dotplot_annotation_markers` 按 [注释参考面板](config/annotation_markers.tsv) 的顺序展示，独立于差异筛选。模板只提供表头。按本项目的物种、组织和检测面板填写，每行一个 `label`，`genes` 用分号分隔。参考表为空时跳过注释图，Top 3 照常运行。每张图保存 PNG 和 PDF，点大小表示表达比例，颜色表示按基因缩放的平均表达。`*_genes.tsv` 记录所选基因与命中情况，跨组重复基因只绘制一次，`*_data.tsv` 保存作图数值。无可用基因时只跳过对应图并提示。
 
@@ -46,10 +46,10 @@ Rscript 00-workflow/standard_Seurat/01_load_QC.R
 
 | 方法 | 输入与输出 | 固定结果目录 |
 | --- | --- | --- |
-| [06 RCTD](00-workflow/standard_Seurat/06_RCTD.R) | 准备 00-data/reference/scrna_reference.rds，默认取 RNA counts 和 cell_type。使用 spacexr 的 doublet 模式，输出首选标签、两类权重、图和对象 | 06-rctd |
-| [07 BANKSY](00-workflow/standard_Seurat/07_BANKSY.R) | 默认 λ 为 0.8，k 为 50。各切片单独建邻域再联合聚类，保留原聚类，输出空间图、域计数与 RDS | 07-banksy_domains |
-| [08 Moran’s I](00-workflow/standard_Seurat/08_spatial_statistics.R) | 每张切片单独计算最多 2,000 个高变基因的空间自相关，输出排名、前 12 个基因和表达图。大切片请提前评估内存 | 08-spatial_statistics |
-| [09 邻域组成](00-workflow/standard_Seurat/09_neighborhood.R) | 每张切片取 20 个邻居，导出相对切片标签背景的 log2 富集与热图 | 09-neighborhood |
+| [06 RCTD](00-workflow/standard_Seurat/06_RCTD.R) | 准备 00-data/reference/scrna_reference.rds，默认取 RNA counts 和 cell_type。使用 spacexr 的 doublet 模式，输出首选标签、两类权重、图和对象 | 06-RCTD |
+| [07 BANKSY](00-workflow/standard_Seurat/07_BANKSY.R) | 默认 λ 为 0.8，k 为 50。各切片单独建邻域再联合聚类，保留原聚类，输出空间图、域计数与 RDS | 07-BANKSY_domains |
+| [08 Moran’s I](00-workflow/standard_Seurat/08_spatial_statistics.R) | 每张切片单独计算最多 2,000 个高变基因的空间自相关，输出排名、前 12 个基因和表达图。大切片请提前评估内存 | 08-Spatial_statistics |
+| [09 邻域组成](00-workflow/standard_Seurat/09_neighborhood.R) | 每张切片取 20 个邻居，导出相对切片标签背景的 log2 富集与热图 | 09-Neighborhood |
 
 04 的注释映射只记录本次使用的群和标签，按样本的 bin 计数见 `annotation_bin_counts.csv`。空间图附表默认保留坐标、样本、组别和作图标签。若需全部元数据，将 `config/Seurat.yaml` 中 `spatial_plot` 下的 `export_full_metadata` 设为 `true`。
 
@@ -57,7 +57,7 @@ Rscript 00-workflow/standard_Seurat/01_load_QC.R
 
 ### 可选的空间通信和 KEGG 富集
 
-空间通信从 04 的注释对象开始。核对 [CellChat.yaml](config/CellChat.yaml) 的物种、样本和分析名。默认联合所选切片估计一套分泌信号网络，距离按切片分别计算。各片的图展示该网络在对应切片上的位置。若要分组建网，逐组填写 `samples` 和 `analysis`，每组从 10 开始运行。输出在 `10-spatial_CellChat/<analysis>/`。bin 可能混合多类细胞，网络结果需要结合组织学解释。
+空间通信从 04 的注释对象开始。核对 [CellChat.yaml](config/CellChat.yaml) 的物种、样本和分析名。默认联合所选切片估计一套分泌信号网络，距离按切片分别计算。各片的图展示该网络在对应切片上的位置。若要分组建网，逐组填写 `samples` 和 `analysis`，每组从 10 开始运行。输出在 `10-Spatial_CellChat/<analysis>/`。bin 可能混合多类细胞，网络结果需要结合组织学解释。
 
 | 步骤 | 依赖与输出 |
 | --- | --- |
@@ -65,7 +65,7 @@ Rscript 00-workflow/standard_Seurat/01_load_QC.R
 | [11 网络图](00-workflow/optional_Seurat/11_CellChat_networks.R) | 读取 10 的对象，画总网络、分发送者环图、传出和传入热图 |
 | [12 切片通信图](00-workflow/optional_Seurat/12_CellChat_spatial.R) | 读取 10 的对象和互作表。每片画通路图和配体受体表达图。单基因配体与受体另画二值图，阈值 0.05 |
 | [13 通信模式](00-workflow/optional_Seurat/13_CellChat_patterns.R) | 读取 10 的对象，输出 NMF 贡献热图、河流图、点图、功能与结构相似性全图和分面图 |
-| [14 marker KEGG](00-workflow/optional_Seurat/14_marker_KEGG.R) | 只需要 03 的 marker，逐群导出富集表和前 10 条显著通路的 DotPlot，保存在 `03-markers/KEGG/` |
+| [14 marker KEGG](00-workflow/optional_Seurat/14_marker_KEGG.R) | 只需要 03 的 marker，逐群导出富集表和前 10 条显著通路的 DotPlot，保存在 `03-Markers/KEGG/` |
 
 12 默认画全部通路和互作，图量较大时从 10 的表中选择 `pathways` 和 `pairs`。13 的 `patterns` 至少为 2，不能超过标签数或通路数，少于 5 条通路时跳过相似性嵌入。
 

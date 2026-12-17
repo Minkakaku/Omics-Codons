@@ -1,5 +1,5 @@
 source("00-workflow/standard_R/00_setup.R")
-out <- file.path("04-fastq_qc_plot", tools::file_path_sans_ext(basename(cfg$fastp_json)))
+out <- file.path("04-FASTQ_QC_plot", tools::file_path_sans_ext(basename(cfg$fastp_json)))
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 
 library(dplyr)

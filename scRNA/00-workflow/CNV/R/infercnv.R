@@ -111,7 +111,7 @@ output_dir <- arg_value("--output")
 object_dir <- arg_value("--object-dir", file.path("00-data/processed", "infercnv"))
 dir.create(object_dir, recursive = TRUE, showWarnings = FALSE)
 if (is.null(input_rds) || is.null(gene_order_file) || is.null(output_dir)) {
-  stop("用法：Rscript 00-workflow/CNV/R/infercnv.R --input annotated.rds --gene-order gene_order.tsv --output 41-infercnv --references 'T cell,B cell'")
+  stop("用法：Rscript 00-workflow/CNV/R/infercnv.R --input annotated.rds --gene-order gene_order.tsv --output 41-inferCNV --references 'T cell,B cell'")
 }
 
 run_infercnv(

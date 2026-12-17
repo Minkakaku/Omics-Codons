@@ -174,7 +174,7 @@ output_dir <- arg_value("--output")
 object_dir <- arg_value("--object-dir", file.path("00-data/processed", "copykat"))
 dir.create(object_dir, recursive = TRUE, showWarnings = FALSE)
 if (is.null(input_rds) || is.null(output_dir)) {
-  stop("用法：Rscript 00-workflow/CNV/R/copykat.R --input annotated.rds --output 40-copykat --sample-col orig.ident")
+  stop("用法：Rscript 00-workflow/CNV/R/copykat.R --input annotated.rds --output 40-CopyKAT --sample-col orig.ident")
 }
 
 run_copykat(

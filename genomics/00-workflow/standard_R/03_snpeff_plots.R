@@ -1,7 +1,7 @@
 # SnpEff 汇总表为独立输入，保留原有三类堆叠图。
 library(ggplot2)
 library(tidyr)
-out <- "03-snpeff_plots"
+out <- "03-SnpEff_plots"
 dir.create(out, recursive=TRUE, showWarnings=FALSE)
 npg <- unlist(yaml::read_yaml("config/palette.yaml")$categorical)
 for (kind in c("var_region", "var_function", "var_impact")) {
