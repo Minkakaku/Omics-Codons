@@ -6,7 +6,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from settings import categorical_palette, save_figure
+from settings import categorical_palette, palette, save_figure
+from violin import violin_panels
 
 
 STANDARD_METRICS = (
@@ -130,34 +131,17 @@ def _value(reference, sample, column):
 
 
 # 绘制基因数、计数、线粒体比例和复杂度的小提琴图，并叠加参考阈值。
-def _violin(data, samples, colors, reference, title, path, dpi):
-    import matplotlib.pyplot as plt
-
+def _violin(data, samples, reference, title, path, dpi):
     panels = (
         ("n_genes_by_counts", "Detected genes", ("min_genes", "max_genes")),
         ("total_counts", "Total counts", ("min_total_counts_reference",)),
         ("pct_counts_mt", "Mitochondrial counts (%)", ("max_pct_counts_mt",)),
         ("log10GenesPerUMI", "log10 genes per UMI", ("min_log10GenesPerUMI",)),
     )
-    fig, axes = plt.subplots(1, 4, figsize=(15.5, 4.8))
-    for axis, (metric, label, threshold_columns) in zip(axes, panels):
-        values = [
-            data.loc[data["sample"] == sample, metric].dropna().to_numpy()
-            for sample in samples
-        ]
-        parts = axis.violinplot(
-            values,
-            positions=np.arange(len(samples)),
-            widths=0.78,
-            showmedians=True,
-            showextrema=False,
-        )
-        for body, sample in zip(parts["bodies"], samples):
-            body.set_facecolor(colors[sample])
-            body.set_edgecolor("black")
-            body.set_alpha(0.78)
-            body.set_linewidth(0.35)
-        parts["cmedians"].set_color("black")
+    fields = {metric: label for metric, label, _ in panels}
+    fig, axes = violin_panels(data["sample"], data, fields, palette["violin"], path.name,
+                              (15.5, 4.8), samples=samples)
+    for axis, (_, _, threshold_columns) in zip(axes, panels):
         for position, sample in enumerate(samples):
             for column in threshold_columns:
                 threshold = _value(reference, sample, column)
@@ -170,10 +154,6 @@ def _violin(data, samples, colors, reference, title, path, dpi):
                         linestyle="--",
                         linewidth=1.05,
                     )
-        axis.set_xticks(np.arange(len(samples)), samples, rotation=90)
-        axis.set(xlabel="", ylabel=label, title=label)
-        axis.spines[["top", "right"]].set_visible(False)
-        axis.grid(False)
     fig.suptitle(title, fontsize=14, y=1.01)
     fig.tight_layout()
     save_figure(path, fig, dpi=dpi)
@@ -412,7 +392,7 @@ def plot_qc_review(
     stage = "Unfiltered" if prefix == "raw" else "Filtered"
 
     _violin(
-        data, samples, colors, reference, f"{stage} Visium HD QC",
+        data, samples, reference, f"{stage} Visium HD QC",
         out_dir / f"{prefix.capitalize()}_QC_violin", dpi,
     )
     _scatter(
@@ -429,7 +409,7 @@ def plot_qc_review(
         )
         safe_sample = re.sub(r"[^0-9A-Za-z._-]+", "_", sample).strip("_") or "sample"
         _violin(
-            sample_data, [sample], colors, sample_reference,
+            sample_data, [sample], sample_reference,
             f"{sample}: {stage.lower()} QC",
             out_dir / f"{prefix.capitalize()}_QC_violin_{safe_sample}", dpi,
         )

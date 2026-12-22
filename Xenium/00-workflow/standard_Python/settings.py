@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import yaml
+from violin import violin_panels
 from matplotlib.colors import LinearSegmentedColormap, to_hex
 
 resolution_key = "res_0.3"  # 核对 10 的聚类结果后，11 和 20 使用同一列
@@ -68,18 +69,13 @@ def plot_qc_panel(adata, out_dir, prefix):
     import matplotlib.pyplot as plt
     import scanpy as sc
 
-    sc.pl.violin(
-        adata,
-        ["n_genes_by_counts", "total_counts", "log10GenesPerUMI"],
-        groupby="sample",
-        jitter=False,
-        rotation=90,
-        multi_panel=True,
-        show=False,
-    )
-    for ax in plt.gcf().get_axes():
-        ax.grid(False)
-    save_figure(Path(out_dir) / f"{prefix.capitalize()}_nCount_nFeature_violin")
+    stem = f"{prefix.capitalize()}_nCount_nFeature_violin"
+    fields = {key: key for key in ["n_genes_by_counts", "total_counts", "log10GenesPerUMI"]}
+    groups = adata.obs["sample"]
+    samples = groups.astype("category").cat.remove_unused_categories().cat.categories
+    fig, _ = violin_panels(groups, adata.obs, fields, palette["violin"], stem, (16, 5), samples=samples)
+    fig.tight_layout()
+    save_figure(Path(out_dir) / stem, fig)
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 7))
     sc.pl.scatter(

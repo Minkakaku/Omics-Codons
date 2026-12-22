@@ -4,6 +4,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import yaml
+from violin import violin_panels
 from matplotlib.colors import LinearSegmentedColormap, to_hex
 
 # 默认按阶段保留总表。单独交付时可开启拆表。
@@ -83,21 +84,13 @@ QC_COLUMNS = [
 def plot_qc(adata, out_dir, prefix):
     import scanpy as sc
 
-    sc.pl.violin(
-        adata,
-        QC_COLUMNS,
-        jitter=False,
-        groupby="sample",
-        rotation=45,
-        multi_panel=True,
-        show=False,
-    )
-    for ax in plt.gcf().axes:
-        ax.grid(False)
-    save_figure(
-        Path(out_dir) / f"{prefix.capitalize()}_nCount_nFeature_violin",
-        fig_size={"width": 25, "height": 10},
-    )
+    stem = f"{prefix.capitalize()}_nCount_nFeature_violin"
+    fields = {key: key for key in QC_COLUMNS}
+    groups = adata.obs["sample"]
+    samples = groups.astype("category").cat.remove_unused_categories().cat.categories
+    fig, _ = violin_panels(groups, adata.obs, fields, palette["violin"], stem, (25, 10), samples=samples)
+    fig.tight_layout()
+    save_figure(Path(out_dir) / stem, fig)
 
     fig, axes = plt.subplots(1, 2, figsize=(16, 8))
     sc.pl.scatter(

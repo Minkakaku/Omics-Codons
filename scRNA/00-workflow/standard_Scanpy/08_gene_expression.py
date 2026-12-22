@@ -3,7 +3,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import scanpy as sc
 from scipy.sparse import issparse
-from settings import processed, result_dirs, sequential, save_figure, umap_limits
+from settings import processed, result_dirs, sequential, save_figure, umap_limits, palette
+from violin import violin_panels
 
 genes = ["CD3D", "MS4A1", "EPCAM"]
 groupby = "cell_type"
@@ -46,17 +47,8 @@ plot_data.to_csv(out_dir / f"{stem}_plot_data.csv")
 save_figure(out_dir / stem)
 
 groupby = groupby or ("cell_type" if "cell_type" in adata.obs else "cluster")
-fig, axes = plt.subplots(len(genes), 1, figsize=(10, max(4, len(genes) * 4)), squeeze=False)
-for ax, gene in zip(axes.ravel(), genes):
-    sc.pl.violin(
-        adata,
-        gene,
-        groupby=groupby,
-        stripplot=False,
-        inner="box",
-        ax=ax,
-        show=False,
-        use_raw=use_raw,
-    )
-    ax.grid(False)
+fig, _ = violin_panels(
+    adata.obs[groupby], plot_data, {gene: gene for gene in genes}, palette["violin"],
+    f"{stem}_violin", (10, max(4, len(genes) * 4)), vertical=True,
+)
 save_figure(out_dir / f"{stem}_violin", fig)

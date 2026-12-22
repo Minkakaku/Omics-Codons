@@ -1,10 +1,12 @@
 """从全基因 log 表达中找 marker，生成待填写的注释表。"""
 from pathlib import Path
 
+import matplotlib.pyplot as plt
 import pandas as pd
 import scanpy as sc
 from marker_dotplots import marker_dotplots
-from settings import export_cluster_markers, processed, result_dirs, save_figure, diverging
+from settings import export_cluster_markers, processed, result_dirs, save_figure, diverging, palette
+from violin import draw_violin, format_violin, violin_colors
 
 method = "wilcoxon"
 logfc, fdr, pct = 1.0, 0.05, 0.25
@@ -43,15 +45,27 @@ for cluster in adata.obs["cluster"].cat.categories:
 
     top_genes = markers["names"].head(5).tolist()
     if top_genes:
-        sc.pl.rank_genes_groups_violin(
-            adata,
-            groups=[cluster],
-            gene_names=top_genes,
-            jitter=False,
-            size=0,
-            show=False,
-        )
-        save_figure(cluster_dir / "Top5_genes_violin")
+        # 与原排名一致，每个基因并列展示当前群和其余细胞。
+        params = adata.uns["rank_genes_groups"]["params"]
+        expr = sc.get.obs_df(adata, keys=top_genes, use_raw=params["use_raw"])
+        groups = adata.obs[params["groupby"]].astype(str)
+        target = groups.eq(str(cluster)).to_numpy()
+        rest = (~target if params["reference"] == "rest"
+                else groups.eq(str(params["reference"])).to_numpy())
+        style = palette["violin"]
+        labels = [str(cluster), str(params["reference"])]
+        colors = violin_colors(style, labels)
+        fig, ax = plt.subplots(figsize=(max(6, 1.65 * len(top_genes)), 5))
+        annotated = False
+        for i, gene in enumerate(top_genes):
+            key = f"{cluster_dir.name}/Top5_genes_violin/{gene}"
+            letters = style.get("letters", {}).get(key, {})
+            annotated |= bool(letters)
+            for label, mask, offset in zip(labels, (target, rest), (-0.23, 0.23)):
+                draw_violin(ax, expr[gene].to_numpy()[mask], i + offset, colors[label],
+                            letters.get(label), width=0.46)
+        format_violin(ax, top_genes, "Expression", colors, annotated)
+        save_figure(cluster_dir / "Top5_genes_violin", fig)
 
 all_markers = pd.concat(all_diff, ignore_index=True)
 all_markers = all_markers.rename(columns={"names": "Symbol"})

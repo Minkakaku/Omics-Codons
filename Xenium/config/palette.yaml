@@ -18,3 +18,8 @@ cell_types: {}
 sequential: ["#FFF5F0", "#F39B7F", "#E64B35", "#7A0019"]
 diverging: ["#3C5488", "#FFFFFF", "#E64B35"]
 missing: "#C8C8C8"
+
+# Python 小提琴图。字母需按图、按横轴名称填写。
+violin:
+  colors: ["#2b81b8", "#33a02c", "#fb9a99", "#e31a1c", "#fdbf6f", "#b2df8a", "#a6cee3"]
+  letters: {}
