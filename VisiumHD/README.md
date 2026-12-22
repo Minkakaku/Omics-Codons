@@ -145,3 +145,9 @@ python 00-workflow/standard_Scanpy/12_HE_fields.py --sample S01 --side-um 500 --
 ## 项目记录
 
 两条路线都复用项目根目录下各自的编号目录，图成对保存为 PNG 和 PDF，旧参数独有的文件不会自动清空。每次操作追加到 [logs/README.md](logs/README.md)。原版与改动见[代码来源](SOURCES.md)。
+
+## R 小提琴图
+
+[配色文件](config/palette.yaml) 中的 `violin.colors` 专用于小提琴的填充和轮廓。白底黑框箱线展示中位数与四分位数。单值或恒定类别只画箱线，默认不添加显著性标注。
+
+如有独立统计结果，可将 `violin` 下的 `letters: {}` 替换为 `letters: {"样本名_before_filter_QC/percent.mt": {"类别名": "a"}}`。图名可用 `样本名_before_filter_QC/percent.mt`、`样本名_after_filter_QC/percent.ribo`。请按实际图名和横轴类别填写，多个指标或阶段分别对应各自的结果。字母与该类别同色，仅用于显示，不执行检验。

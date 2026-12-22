@@ -193,9 +193,8 @@ qc.plot=ggplot(data.o,aes(Sample,value,fill=Group))+geom_col()+facet_grid(`Metab
 annot=data.frame(Group = sample$Group,row.names = sample$Sample)
 annot_color=list(Group=n.color)
 names(annot_color$Group)=unique(sample$Group)
-quant.qc1=ggplot(data.long,aes(Sample,value,fill=Group))+geom_violin()+
-    geom_boxplot(fill='white',width=0.3,outlier.shape = NA)+theme_classic(base_size = as.numeric(12))+
-    theme(axis.text.x = element_text(angle = 45,hjust=1))+scale_fill_manual(values=n.color)
+quant.qc1 <- qc_violin(data.long$Sample, data.long$value, paste0(workflow, "_density"),
+                       "Value", group = data.long$Group)
 
 if(min(table(sample$Group)) < 2) {
   quant.qc2 = ggplot()+theme(panel.background = element_blank())

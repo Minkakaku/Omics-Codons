@@ -132,3 +132,9 @@ S02	EXP	00-data/raw/S02/outs/filtered_feature_bc_matrix.h5
 ## 本地记录
 
 所有结果路径都相对于项目根目录。编号跟随分析点，调整参数、补图或重跑复用原目录。中间对象写入 `00-data/processed/`。把阈值、注释决策、版本、命令和结果核对情况依次写入 [项目总记录](logs/README.md)。来源见 [原始仓库版本](SOURCES.md)。
+
+## R 小提琴图
+
+[配色文件](config/palette.yaml) 中的 `violin.colors` 专用于小提琴的填充和轮廓。白底黑框箱线展示中位数与四分位数。单值或恒定类别只画箱线，默认不添加显著性标注。
+
+如有独立统计结果，可将 `violin` 下的 `letters: {}` 替换为 `letters: {"QC_violin_before/nFeature_RNA": {"类别名": "a"}}`。图名可用 `QC_violin_before/nFeature_RNA`、`QC_violin_after/nCount_RNA`、`QC_contamination_before`、`QC_contamination_after`。请按实际图名和横轴类别填写，多个指标或阶段分别对应各自的结果。字母与该类别同色，仅用于显示，不执行检验。

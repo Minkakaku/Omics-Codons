@@ -20,6 +20,8 @@ pathway_ids <- function() {
 }
 # 项目内统一使用 Nature/NPG。对照与实验的颜色可按名称设定。
 palette_config <- yaml::read_yaml("config/palette.yaml")
+violin_style <- palette_config$violin
+source("00-workflow/standard_R/violin.R")
 npg <- unlist(palette_config$categorical)
 diverging <- unlist(palette_config$diverging)
 sequential <- unlist(palette_config$sequential)

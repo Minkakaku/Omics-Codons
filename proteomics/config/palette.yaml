@@ -18,3 +18,8 @@ cell_types: {}
 sequential: ["#FFF5F0", "#F39B7F", "#E64B35", "#7A0019"]
 diverging: ["#3C5488", "#FFFFFF", "#E64B35"]
 missing: "#C8C8C8"
+# R 小提琴图专用。letters 按图名、横轴类别填写经核实的字母，默认不标注。
+# 图名示例：protein_density、protein_CV、PTM_density、PTM_CV、TMT_intensity、experiment_intensity
+violin:
+  colors: ["#2b81b8", "#33a02c", "#fb9a99", "#e31a1c", "#fdbf6f", "#b2df8a", "#a6cee3"]
+  letters: {}
