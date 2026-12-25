@@ -54,11 +54,16 @@ evidence.plot3=function(data.evidence.sub){
     reporter.intensity=subset(data.evidence.sub,select = c("id",quant.header))
     colnames(reporter.intensity)=c("id",sub(quant.header,pattern = "Reporter intensity ",replacement = ""))
     reporter.intensity=melt(reporter.intensity,id.vars="id") %>% filter(value>0)
-    qc_violin(reporter.intensity$variable, log2(reporter.intensity$value),
-              "TMT_intensity", "Log2 intensity", xlab = "TMT label channel")
+    ggplot(reporter.intensity,aes(variable,log2(value)))+
+      geom_violin(aes(fill=variable))+geom_boxplot(width=0.3)+theme_test(base_size = 14)+
+      theme(legend.position = "none")+labs(title = "Reporter intensity distribution",y="Log2 intensity",x="TMT label channel")+
+      scale_fill_manual(values = colorRampPalette(npg)(length(unique(reporter.intensity$variable))))
   }else{
-    qc_violin(data.evidence.sub$Experiment, log2(data.evidence.sub$Intensity),
-              "experiment_intensity", "Log2 intensity", xlab = "Experiment sample")
+    ggplot(data.evidence.sub,aes(Experiment,log2(Intensity)))+
+      geom_violin(aes(fill=Experiment))+geom_boxplot(width=0.3)+theme_test(base_size = 14)+
+      theme(axis.text.x=element_text(angle=60,hjust=1),legend.position = "none")+
+      labs(title = "Intensity distribution",y="Log2 intensity",x="Experiment sample")+
+      scale_fill_manual(values = colorRampPalette(npg)(length(unique(data.evidence.sub$Experiment))))
   }
 }
 evidence.plot4=function(data.evidence.sub,db.dir){
@@ -194,10 +199,8 @@ quant.qc.plot=function(data.protein,sample){
   values=list()
   values[["quant.repeat4"]]=ggarrange(p.repeat4$gtable)+theme(plot.margin = unit(c(0,max(stringr::str_length(sample$Group))*1.5+8,0,0),'mm'))
   values[["quant.repeat3"]]=ggplot(pca.d,aes(PC1,PC2,color=Group))+geom_point(size=3)+geom_text_repel(aes(label=Sample))+theme(legend.position = "right",legend.direction = 'vertical')+scale_color_manual(values = n.color)+theme_classic(base_size = 14)
-  values[["quant.repeat2"]] <- qc_violin(cv.data$Group, cv.data$cv,
-                                         "protein_CV", "SD", reference = 0.1)
-  values[["quant.repeat1"]] <- qc_violin(data.wid$Sample, data.wid$value,
-                                         "protein_density", "Value", group = data.wid$Group, reference = 0)
+  values[["quant.repeat2"]]=ggplot(cv.data,aes(Group,cv,fill=Group))+geom_violin(width=0.8)+geom_boxplot(width=0.3,fill="white")+geom_hline(yintercept = 0.1,color=npg[1],linetype=2)+theme_classic(base_size = 14)+scale_fill_manual(values = n.color)+theme(axis.text.x=element_text(angle = 45,hjust = 1),legend.position = "none")
+  values[["quant.repeat1"]]=ggplot(data.wid,aes(Sample,value,fill=Group))+geom_violin(width=0.8)+geom_boxplot(width=0.3,fill="white")+geom_hline(yintercept = 0,color=npg[1],linetype=2)+theme_classic(base_size = 14)+scale_fill_manual(values = n.color)+theme(axis.text.x=element_text(angle = 45,hjust = 1),legend.position = "none")
 
   return(values)
 }

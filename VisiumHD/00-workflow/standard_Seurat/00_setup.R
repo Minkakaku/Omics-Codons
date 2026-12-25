@@ -7,8 +7,6 @@ suppressPackageStartupMessages({
 })
 cfg <- yaml::read_yaml("config/Seurat.yaml")
 palette_config <- yaml::read_yaml("config/palette.yaml")
-violin_style <- palette_config$violin
-source("00-workflow/standard_Seurat/violin.R")
 HONGF_NPG <- unlist(palette_config$categorical)
 HONGF_NPG_SEQUENTIAL <- unlist(palette_config$sequential)
 HONGF_NPG_DIVERGING <- unlist(palette_config$diverging)

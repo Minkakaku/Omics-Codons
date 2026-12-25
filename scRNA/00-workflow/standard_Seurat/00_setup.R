@@ -28,8 +28,6 @@ sample_groups <- function(obj, required = TRUE) {
 }
 
 palette_cfg <- yaml::read_yaml("config/palette.yaml")
-violin_style <- palette_cfg$violin
-source("00-workflow/standard_Seurat/violin.R")
 npg <- unlist(palette_cfg$categorical, use.names = FALSE)
 group_cols <- unlist(palette_cfg$groups)
 sequential <- unlist(palette_cfg$sequential)
@@ -73,11 +71,7 @@ plot_qc <- function(obj, stage, out_dir) {
   fields <- c("nFeature_RNA", "nCount_RNA", "percent.mt", "percent.hb", "log10GenesPerUMI")
   stem <- function(name) file.path(out_dir, paste0("QC_", name, "_", stage))
   colors <- npg_colors(levels(Idents(obj)))
-  panels <- lapply(fields, function(field) {
-    qc_violin(Idents(obj), obj[[field, drop = TRUE]],
-              paste0(basename(stem("violin")), "/", field), field)
-  })
-  save_plot(patchwork::wrap_plots(panels, ncol = 5, guides = "collect"), stem("violin"), 16, 5)
+  save_plot(VlnPlot(obj, features = fields, ncol = 5, pt.size = 0.1, cols = colors), stem("violin"), 16, 5)
   save_plot(FeatureScatter(obj, "nCount_RNA", "nFeature_RNA", cols = colors), stem("scatter_gene_UMI"), 10, 5)
   save_plot(FeatureScatter(obj, "nCount_RNA", "percent.mt", cols = colors), stem("scatter_mt"), 10, 5)
   rotate <- theme(axis.text.x = element_text(angle = 45, hjust = 1))
@@ -89,9 +83,8 @@ plot_qc <- function(obj, stage, out_dir) {
     save_plot(p, stem("doublet_ratio"), 10, 5)
   }
   if ("Contamination" %in% names(obj[[]])) {
-    p <- qc_violin(obj$orig.ident, obj$Contamination,
-                   basename(stem("contamination")), "Contamination")
-    save_plot(p, stem("contamination"), 10, 5)
+    save_plot(VlnPlot(obj, "Contamination", group.by = "orig.ident", pt.size = 0, cols = colors) + rotate,
+              stem("contamination"), 10, 5)
   }
 }
 

@@ -46,9 +46,3 @@ Rscript 00-workflow/standard_R/05_KEGG_maps.R   # 仅代谢组，需有本地通
 使用 10 个样本、120 个特征的模拟数据验证两条流程和独立 PC1 图。通路着色使用模拟底图。实际项目应核对参考库版本、内标和统计模型适用性。
 
 图形默认采用 [Nature/NPG](config/palette.yaml)。把版本、参数和执行结果记入 [操作总记录](logs/README.md)。重跑会覆盖同路径文件。若改变比较组或关闭某项输出，旧文件可能仍在，请按本次记录取用。
-
-## R 小提琴图
-
-[配色文件](config/palette.yaml) 中的 `violin.colors` 专用于小提琴的填充和轮廓。白底黑框箱线展示中位数与四分位数。单值或恒定类别只画箱线，默认不添加显著性标注。
-
-如有独立统计结果，可将 `violin` 下的 `letters: {}` 替换为 `letters: {"Metabolomics_density": {"类别名": "a"}}`。图名可用 `Metabolomics_density`、`Lipidomics_density`。请按实际图名和横轴类别填写，多个指标或阶段分别对应各自的结果。字母与该类别同色，仅用于显示，不执行检验。

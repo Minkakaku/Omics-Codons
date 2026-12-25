@@ -51,11 +51,3 @@ Rscript 00-workflow/standard_R/06_enrichment_cluster.R
 每个编号目录下按 `level` 分开保存，定量表在 `01-Quantification/protein/` 或 `01-Quantification/PTM/`，差异结果在 `02-Differential/protein/` 或 `02-Differential/PTM/`。沿用旧命名的 `.xls` 表实际为制表符文本。用模拟 MaxQuant 输入跑通两条分支的 01–06、08、10 和 PTM 的 11。已修正分类图重复使用同一图对象的问题。未运行在线 STRING、09 和其他搜索软件的真实导出文件。
 
 图形默认采用 [Nature/NPG](config/palette.yaml)。把版本、参数和执行结果记入 [操作总记录](logs/README.md)。重跑会覆盖同路径文件。若改变比较组或关闭某项输出，旧文件可能仍在，请按本次记录取用。
-
-## R 小提琴图
-
-[配色文件](config/palette.yaml) 中的 `violin.colors` 专用于小提琴的填充和轮廓。白底黑框箱线展示中位数与四分位数。单值或恒定类别只画箱线，默认不添加显著性标注。
-
-如有独立统计结果，可将 `violin` 下的 `letters: {}` 替换为 `letters: {"protein_density": {"类别名": "a"}}`。图名可用 `protein_density`、`protein_CV`、`PTM_density`、`PTM_CV`、`TMT_intensity`、`experiment_intensity`。请按实际图名和横轴类别填写，多个指标或阶段分别对应各自的结果。字母与该类别同色，仅用于显示，不执行检验。
-
-蛋白组和 PTM 的离散程度图沿用原文件名中的 `CV`。脚本实际计算标准差，纵轴标为 SD。

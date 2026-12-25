@@ -137,9 +137,8 @@ p.repeat4 = pheatmap(cor(subset(data,select=sample$Sample),use = "pairwise.compl
 
 p4=ggarrange(p.repeat4$gtable)+theme(plot.margin = unit(c(0,max(stringr::str_length(sample$Group))*1.5+8,0,0),'mm'))
 p3=ggplot(pca.d,aes(PC1,PC2,color=Group))+geom_point(size=3)+geom_text_repel(aes(label=Sample))+theme(legend.position = "right",legend.direction = 'vertical')+scale_color_manual(values = n.color)+theme_classic(base_size = 14)
-p2 <- with(cv.data[cv < 1], qc_violin(Group, cv, "PTM_CV", "SD", reference = 0))
-p1 <- with(data.wid[abs(value) < 5], qc_violin(Sample, value, "PTM_density", "Value",
-                                              group = Group, reference = 0))
+p2=ggplot(cv.data[cv<1],aes(Group,cv,fill=Group))+geom_violin(width=0.8)+geom_boxplot(width=0.3,fill="white")+geom_hline(yintercept = 0,color=npg[1],linetype=2)+theme_classic(base_size = 14)+scale_fill_manual(values = n.color)+theme(axis.text.x=element_text(angle = 45,hjust = 1),legend.position = "none")
+p1=ggplot(data.wid[abs(value)<5,],aes(Sample,value,fill=Group))+geom_violin(width=0.8)+geom_boxplot(width=0.3,fill="white")+geom_hline(yintercept = 0,color=npg[1],linetype=2)+theme_classic(base_size = 14)+scale_fill_manual(values = n.color)+theme(axis.text.x=element_text(angle = 45,hjust = 1),legend.position = "none")
 
 ## output
 

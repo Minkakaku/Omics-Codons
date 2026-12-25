@@ -133,10 +133,10 @@ S02	EXP	00-data/raw/S02/outs/filtered_feature_bc_matrix.h5
 
 所有结果路径都相对于项目根目录。编号跟随分析点，调整参数、补图或重跑复用原目录。中间对象写入 `00-data/processed/`。把阈值、注释决策、版本、命令和结果核对情况依次写入 [项目总记录](logs/README.md)。来源见 [原始仓库版本](SOURCES.md)。
 
-## R 与 Python 小提琴图
+## Python 小提琴图
 
 [配色文件](config/palette.yaml) 中的 `violin.colors` 专用于小提琴的填充和轮廓。白底黑框箱线展示中位数与四分位数。单值或恒定类别只画箱线，默认不添加显著性标注。
 
-如有独立统计结果，可将 `violin` 下的 `letters: {}` 替换为 `letters: {"QC_violin_before/nFeature_RNA": {"类别名": "a"}}`。图名可用 `QC_violin_before/nFeature_RNA`、`QC_violin_after/nCount_RNA`、`QC_contamination_before`、`QC_contamination_after`。请按实际图名和横轴类别填写，多个指标或阶段分别对应各自的结果。字母与该类别同色，仅用于显示，不执行检验。
+如有已核实的统计结果，可在配色文件的 `violin` 下设置 `letters: {"Raw_nCount_nFeature_violin/total_counts": {"样本名": "a"}}`。字母只用于展示，不执行检验。
 
 Python 的 QC 图按样本表顺序配色，单样本与全体样本保持一致。字母按 `文件名（不含扩展名）/指标` 匹配，例如 `Raw_nCount_nFeature_violin/total_counts`，过滤后改用 `Filtered` 前缀。类别名按实际样本名填写，数字名称需加引号。基因图用 `基因列表_violin/基因名`，按细胞类型填写。Top 5 图保留当前群与其余细胞的比较，每个基因并排两把小提琴。字母用 `cluster_0/Top5_genes_violin/基因名`，分别匹配 `"0"` 和 `"rest"`，按实际群号替换。

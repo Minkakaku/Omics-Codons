@@ -215,16 +215,20 @@ save_spatial_qc_plot <- function(obj, sample_name, stage) {
     obj
   }
 
-  stem <- paste0(sample_name, "_", stage, "_QC")
-  panels <- lapply(unlist(cols, use.names = FALSE), function(field) {
-    qc_violin(Seurat::Idents(plot_obj), plot_obj[[field, drop = TRUE]],
-              paste0(stem, "/", field), field)
-  })
-  p <- patchwork::wrap_plots(panels, ncol = 5, guides = "collect") +
-    patchwork::plot_annotation(title = paste(sample_name, stage))
+  p <- Seurat::VlnPlot(
+    plot_obj,
+    features = c(
+      cols$feature, cols$count, cols$mt,
+      cols$ribo, cols$complexity
+    ),
+    ncol = 5,
+    cols = HONGF_NPG[1],
+    pt.size = 0
+  ) + patchwork::plot_annotation(title = paste(sample_name, stage))
 
   save_plot(
-    p, file.path(QC_DIR, stem),
+    p,
+    file.path(QC_DIR, paste0(sample_name, "_", stage, "_QC")),
     width = 18, height = 5
   )
 }
